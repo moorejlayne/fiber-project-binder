@@ -181,8 +181,11 @@ test('fixed choices accept only the exact camelCase code', async () => {
     database.query(`update projects set ${column} = $1 where id = $2`, [value, projectId])
   await update('fiber', 'tencelBamboo')
   await update('status', 'inProgress')
-  await rejects(() => update('fiber', 'Cotton'), /check/)
-  await rejects(() => update('status', 'in_progress'), /check/)
+  await rejects(() => update('fiber', 'Cotton'), /invalid input value for enum fiber/)
+  await rejects(
+    () => update('status', 'in_progress'),
+    /invalid input value for enum project_status/,
+  )
 })
 test('sort keys order the way JavaScript orders them', async () => {
   const projectId = await createProject()
@@ -229,7 +232,7 @@ const importYarns = (added: object[], updated: object[], removed: string[]) =>
 test('editing a catalog yarn makes a custom copy; projects move only when asked', async () => {
   const libraryYarnId = await createCatalogYarn()
   const projectYarnId = await createProjectYarn(await createProject(), libraryYarnId)
-  await save(libraryYarnId, { hex: '#111111', fiber: '' }, false, false)
+  await save(libraryYarnId, { hex: '#111111', fiber: null }, false, false)
   assert.equal((await libraryYarn(libraryYarnId)).hex, '#35496B')
   assert.deepEqual(
     [

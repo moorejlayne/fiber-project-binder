@@ -52,6 +52,7 @@ Changes made to tables in Studio exist only on your computer. To keep one, write
 ```sh
 npx supabase migration new add_something   # creates an empty file in supabase/migrations/
 npm run db:reset                           # applies it to the local copy
+npm run db:types                           # updates the TypeScript types to match
 ```
 
 Once a migration has run on the hosted project, never edit it. Add another one instead.

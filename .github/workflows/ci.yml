@@ -59,6 +59,8 @@ jobs:
           CYPRESS_INSTALL_BINARY: 0
       - run: npx supabase db start
       - run: npm run test:db
+      - name: Generated types match the migrations
+        run: npm run db:types && git diff --exit-code
 
   deploy:
     needs: [check, database]

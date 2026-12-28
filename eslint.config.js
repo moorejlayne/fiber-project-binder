@@ -8,7 +8,7 @@ import globals from 'globals'
 import typescriptEslint from 'typescript-eslint'
 
 export default defineConfig([
-  globalIgnores(['dist', 'coverage', '.nyc_output']),
+  globalIgnores(['dist', 'coverage', '.nyc_output', '**/*.types.ts']),
   javascript.configs.recommended,
   typescriptEslint.configs.recommended,
   {
