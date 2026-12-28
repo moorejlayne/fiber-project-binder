@@ -21,6 +21,18 @@ export default defineConfig([
     extends: [cypress.configs.recommended],
     rules: { 'react-refresh/only-export-components': 'off' },
   },
+  {
+    rules: {
+      'prefer-arrow-callback': 'error',
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: 'FunctionDeclaration, :not(MethodDefinition) > FunctionExpression',
+          message: 'Use an arrow function.',
+        },
+      ],
+    },
+  },
   { rules: { 'id-length': ['error', { min: 2, properties: 'never' }] } },
   prettier,
 ])

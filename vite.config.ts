@@ -8,15 +8,15 @@ import istanbul from 'vite-plugin-istanbul'
  * GitHub Pages serves 404.html for any path without a file, so a copy of the
  * app there lets page links and refreshes reach the client-side router.
  */
-function pagesFallback(): Plugin {
+const pagesFallback = (): Plugin => {
   let outputDirectory = ''
   return {
     name: 'pages-fallback',
     apply: 'build',
-    configResolved(config) {
+    configResolved: (config) => {
       outputDirectory = join(config.root, config.build.outDir)
     },
-    closeBundle() {
+    closeBundle: () => {
       copyFileSync(join(outputDirectory, 'index.html'), join(outputDirectory, '404.html'))
     },
   }
@@ -25,8 +25,12 @@ function pagesFallback(): Plugin {
 export default defineConfig(({ mode }) => {
   const coverage = mode === 'coverage' || process.env.VITE_COVERAGE === 'true'
   return {
-    // Coverage reports are written while the tests run; watching them would reload the page mid-test.
-    server: { watch: { ignored: ['**/coverage/**', '**/.nyc_output/**'] } },
+    server: {
+      // Reports are written while tests run; watching them would reload the page mid-test.
+      watch: { ignored: ['**/coverage/**', '**/.nyc_output/**'] },
+      // Hot reload adds its own code to each component, which would count as uncovered.
+      ...(coverage && { hmr: false }),
+    },
     plugins: [
       react(),
       pagesFallback(),

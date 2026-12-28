@@ -6,7 +6,7 @@ There is no server code of our own.
 
 ## Commands
 
-- `npm run dev`: dev server at http://localhost:5173
+- `npm run dev`: dev server at http://localhost:5173, using the local database (`npm run db:start`)
 - `npm test`: all Cypress tests, then the coverage gate
 - `npm run test:component` and `npm run test:e2e`: one kind of test; add `-- --spec <path>` to the first for one file
 - `npm run db:start`, then `npm run test:db`: database tests on local Supabase (needs Docker)
@@ -33,10 +33,17 @@ There is no server code of our own.
   injection would expose it.
 - **Keep dependencies few**, for the same reason.
 
+## Pull requests
+
+- Reply to review comments, but never resolve them. The owner does that.
+
 ## Coding style
 
 - Use full words for all variables, even in tests and anonymous functions. For example,
   `for (const elementName of allElements)` instead of `for (const i of arr1)`.
+- Always use arrow functions, for components, hooks and helpers too. The lint check enforces this.
+  If something only works as a `function`, such as code that needs its own `this`, disable the rule on
+  that line and say why.
 - When adding new files, nest them inside a hierarchical file structure instead of keeping everything
   at the root level. Only files that a tool looks for at the root belong there.
 - Values with a fixed set of choices are camelCase codes, such as `inProgress` or `tencelBamboo`, in

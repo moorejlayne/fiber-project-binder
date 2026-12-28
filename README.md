@@ -8,6 +8,7 @@ Needs Node 22.12 or newer.
 
 ```sh
 npm install
+npm run db:start   # local database; needs Docker, see "Database" below
 npm run dev        # http://localhost:5173
 npm run cypress    # Cypress in interactive mode
 npm test           # component and end-to-end tests, then the 90% coverage gate
@@ -22,8 +23,8 @@ hosted project. The Supabase tools require that folder name.
 - `config.jsonc`: settings, such as public sign-ups being off
 - `tests/`: checks that run only against the local copy
 
-Data is never shared: the local copy starts empty, and nothing you enter there reaches the hosted
-project.
+Data is never shared. `npm run dev` uses the local copy, which starts empty, and only the published
+app uses the hosted project.
 
 ### Work on the local copy
 
@@ -41,7 +42,8 @@ To view or edit tables, open Supabase Studio at http://127.0.0.1:54323 while it 
 `postgresql://postgres:postgres@127.0.0.1:54322/postgres`. Both bypass the access rules, so they show
 every row.
 
-Rows need an `owner_id`, so first add a user in Studio under **Authentication**.
+To sign in to the local app, first add a user in Studio under **Authentication**. `npm run db:reset`
+erases it, so you need to add it again afterwards.
 
 ### Change the tables
 
