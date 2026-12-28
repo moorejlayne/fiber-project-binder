@@ -1,0 +1,371 @@
+// Runs against the local Supabase database: npm run db:start, then npm run test:db
+import assert from 'node:assert/strict'
+import { after, afterEach, before, beforeEach, test } from 'node:test'
+import pg from 'pg'
+
+const OWNER = '00000000-0000-0000-0000-00000000000a'
+const OTHER_ACCOUNT = '00000000-0000-0000-0000-00000000000b'
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- rows are asserted, not typed
+type Row = any
+
+// Fixed to the local database on purpose, so these tests can never reach the hosted one.
+const database = new pg.Client('postgresql://postgres:postgres@127.0.0.1:54322/postgres')
+const firstRow = async (statement: string, parameters?: unknown[]): Promise<Row> =>
+  (await database.query(statement, parameters)).rows[0]
+const asRole = async (role: 'anon' | 'authenticated', user = '') => {
+  await database.query('reset role')
+  await database.query(`select set_config('request.jwt.claims', $1, true)`, [
+    JSON.stringify({ role, ...(user && { sub: user }) }),
+  ])
+  await database.query(`set local role ${role}`)
+}
+const as = (user: string) => asRole('authenticated', user)
+
+/** Expects a statement to fail, then carries on with the test's transaction. */
+const rejects = async (run: () => Promise<unknown>, pattern: RegExp) => {
+  await database.query('savepoint expected_failure')
+  await assert.rejects(run, pattern)
+  await database.query('rollback to savepoint expected_failure')
+}
+
+before(() => database.connect())
+after(() => database.end())
+// Every test runs in a transaction that is rolled back, so nothing is left behind.
+beforeEach(async () => {
+  await database.query('begin')
+  await database.query('insert into auth.users (id) values ($1), ($2)', [OWNER, OTHER_ACCOUNT])
+  await as(OWNER)
+})
+afterEach(() => database.query('rollback'))
+
+const createProject = async () =>
+  (await firstRow(`insert into projects(type,sort_key) values('weaving','a0') returning id`)).id
+const createCatalogYarn = async () =>
+  (
+    await firstRow(
+      `insert into library_yarns(origin,brand,line,color_name,hex) values('default','Louet','Euroflax','Indigo','#35496B') returning id`,
+    )
+  ).id
+const createProjectYarn = async (projectId: string, libraryYarnId: string | null = null) =>
+  (
+    await firstRow(
+      `insert into project_yarns(project_id,library_yarn_id,hex,color_name) values($1,$2,'#35496B','Indigo') returning id`,
+      [projectId, libraryYarnId],
+    )
+  ).id
+
+test('another account sees nothing and cannot write as the owner', async () => {
+  await createProject()
+  await as(OTHER_ACCOUNT)
+  assert.equal((await firstRow('select count(*)::int as count from projects')).count, 0)
+  await rejects(
+    () =>
+      database.query(`insert into projects(type,sort_key,owner_id) values('weaving','a0',$1)`, [
+        OWNER,
+      ]),
+    /row-level security/,
+  )
+})
+test('Final Design requires Yarn Options, and blocks removing it there', async () => {
+  const projectYarnId = await createProjectYarn(await createProject())
+  const addToFinalDesign = () =>
+    database.query(`insert into final_design_yarns(project_yarn_id,sort_key) values($1,'a0')`, [
+      projectYarnId,
+    ])
+  await rejects(addToFinalDesign, /foreign key/)
+  await database.query(`insert into yarn_options(project_yarn_id,sort_key) values($1,'a0')`, [
+    projectYarnId,
+  ])
+  await addToFinalDesign()
+  await rejects(
+    () => database.query('delete from yarn_options where project_yarn_id=$1', [projectYarnId]),
+    /foreign key/,
+  )
+  await database.query('delete from final_design_yarns where project_yarn_id=$1', [projectYarnId])
+  assert.equal((await firstRow('select count(*)::int as count from yarn_options')).count, 1)
+  await database.query('delete from yarn_options where project_yarn_id=$1', [projectYarnId])
+})
+test('deleting a project removes everything under it', async () => {
+  const projectId = await createProject()
+  const projectYarnId = await createProjectYarn(projectId)
+  await database.query(`insert into yarn_options(project_yarn_id,sort_key) values($1,'a0')`, [
+    projectYarnId,
+  ])
+  await database.query(`insert into final_design_yarns(project_yarn_id,sort_key) values($1,'a0')`, [
+    projectYarnId,
+  ])
+  const paletteId = (
+    await firstRow(`insert into palettes(project_id,sort_key) values($1,'a0') returning id`, [
+      projectId,
+    ])
+  ).id
+  await database.query(
+    `insert into palette_swatches(palette_id,project_yarn_id,sort_key) values($1,$2,'a0')`,
+    [paletteId, projectYarnId],
+  )
+  const photoId = (
+    await firstRow(`insert into photos(project_id,storage_path) values($1,'x') returning id`, [
+      projectId,
+    ])
+  ).id
+  await database.query('update projects set cover_photo_id=$1 where id=$2', [photoId, projectId])
+  await database.query('delete from projects where id=$1', [projectId])
+  for (const tableName of [
+    'project_yarns',
+    'yarn_options',
+    'final_design_yarns',
+    'palettes',
+    'palette_swatches',
+    'photos',
+  ])
+    assert.equal(
+      (await firstRow(`select count(*)::int as count from ${tableName}`)).count,
+      0,
+      tableName,
+    )
+})
+test('deleting a library yarn detaches project yarns and keeps their values', async () => {
+  const libraryYarnId = await createCatalogYarn()
+  const projectYarnId = await createProjectYarn(await createProject(), libraryYarnId)
+  await database.query('delete from library_yarns where id=$1', [libraryYarnId])
+  assert.deepEqual(
+    await firstRow('select library_yarn_id, color_name from project_yarns where id=$1', [
+      projectYarnId,
+    ]),
+    { library_yarn_id: null, color_name: 'Indigo' },
+  )
+})
+test('the catalog refuses a duplicate brand, line and color', async () => {
+  await createCatalogYarn()
+  await rejects(() => createCatalogYarn(), /unique/)
+})
+test('cards only hold the kinds their section allows', async () => {
+  const projectId = await createProject()
+  const add = (section: string, kind: string) =>
+    database.query(`insert into cards(project_id,section,kind,sort_key) values($1,$2,$3,'a0')`, [
+      projectId,
+      section,
+      kind,
+    ])
+  await add('sketches', 'note')
+  await add('sketches', 'image')
+  await add('progress_notes', 'note')
+  await rejects(() => add('progress_notes', 'image'), /check/)
+  await rejects(() => add('final_wifs', 'wif'), /check/) // a WIF card needs a draft
+  const draftId = (
+    await firstRow(
+      `insert into drafts(project_id,filename,wif_text,shed,drive) values($1,'a.wif','[WIF]','rising','liftplan') returning id`,
+      [projectId],
+    )
+  ).id
+  await database.query(
+    `insert into cards(project_id,section,kind,draft_id,sort_key) values($1,'final_wifs','wif',$2,'a0')`,
+    [projectId, draftId],
+  )
+})
+test('sort keys order the way JavaScript orders them', async () => {
+  const projectId = await createProject()
+  const sortKeys = ['a0', 'Zz', 'a1', 'a0V']
+  for (const sortKey of sortKeys)
+    await database.query(`insert into palettes(project_id,sort_key) values($1,$2)`, [
+      projectId,
+      sortKey,
+    ])
+  assert.deepEqual(
+    (await database.query('select sort_key from palettes order by sort_key')).rows.map(
+      (palette) => palette.sort_key,
+    ),
+    [...sortKeys].sort(),
+  )
+})
+
+// ---- Library functions ----
+const NEW_YARN_ID = '00000000-0000-0000-0000-0000000000f1'
+const libraryYarn = (id: string) => firstRow('select * from library_yarns where id=$1', [id])
+const projectYarn = (id: string) =>
+  firstRow('select library_yarn_id, color_name, hex from project_yarns where id=$1', [id])
+const save = (id: string, fields: object, saveAsNew: boolean, propagate: boolean) =>
+  database.query('select save_library_yarn($1,$2,$3,$4,$5)', [
+    id,
+    fields,
+    NEW_YARN_ID,
+    saveAsNew,
+    propagate,
+  ])
+const createCustomYarn = async () =>
+  (
+    await firstRow(
+      `insert into library_yarns(origin,color_name,hex) values('custom','Sage','#7C8B6F') returning id`,
+    )
+  ).id
+const importYarns = (added: object[], updated: object[], removed: string[]) =>
+  database.query('select import_library_yarns($1,$2,$3)', [
+    JSON.stringify(added),
+    JSON.stringify(updated),
+    removed,
+  ])
+
+test('editing a catalog yarn makes a custom copy; projects move only when asked', async () => {
+  const libraryYarnId = await createCatalogYarn()
+  const projectYarnId = await createProjectYarn(await createProject(), libraryYarnId)
+  await save(libraryYarnId, { hex: '#111111', fiber: '' }, false, false)
+  assert.equal((await libraryYarn(libraryYarnId)).hex, '#35496B')
+  assert.deepEqual(
+    [
+      (await libraryYarn(NEW_YARN_ID)).origin,
+      (await libraryYarn(NEW_YARN_ID)).hex,
+      (await libraryYarn(NEW_YARN_ID)).brand,
+      (await libraryYarn(NEW_YARN_ID)).fiber,
+    ],
+    ['custom', '#111111', 'Louet', null],
+  )
+  assert.equal((await projectYarn(projectYarnId)).library_yarn_id, libraryYarnId)
+  await save(libraryYarnId, { hex: '#111111' }, false, true) // same new id: a retry, no second copy
+  assert.equal((await firstRow('select count(*)::int as count from library_yarns')).count, 2)
+  assert.deepEqual(await projectYarn(projectYarnId), {
+    library_yarn_id: NEW_YARN_ID,
+    color_name: 'Indigo',
+    hex: '#111111',
+  })
+})
+test('editing a custom yarn in place: propagate syncs, otherwise projects detach', async () => {
+  const customYarnId = await createCustomYarn()
+  const projectId = await createProject()
+  const projectYarnId = await createProjectYarn(projectId, customYarnId)
+  await save(customYarnId, { color_name: 'Sage 2' }, false, true)
+  assert.deepEqual(await projectYarn(projectYarnId), {
+    library_yarn_id: customYarnId,
+    color_name: 'Sage 2',
+    hex: '#7C8B6F',
+  })
+  await save(customYarnId, { color_name: 'Sage 3' }, false, false)
+  assert.deepEqual(
+    [(await libraryYarn(customYarnId)).color_name, await projectYarn(projectYarnId)],
+    ['Sage 3', { library_yarn_id: null, color_name: 'Sage 2', hex: '#7C8B6F' }],
+  )
+})
+test('saving a custom yarn as new keeps the old one', async () => {
+  const customYarnId = await createCustomYarn()
+  const projectYarnId = await createProjectYarn(await createProject(), customYarnId)
+  await save(customYarnId, { color_name: 'Moss' }, true, true)
+  assert.deepEqual(
+    [
+      (await libraryYarn(customYarnId)).color_name,
+      (await projectYarn(projectYarnId)).library_yarn_id,
+      (await projectYarn(projectYarnId)).color_name,
+    ],
+    ['Sage', NEW_YARN_ID, 'Moss'],
+  )
+})
+test('a save cannot change the owner, origin or id through the fields', async () => {
+  const customYarnId = await createCustomYarn()
+  await save(
+    customYarnId,
+    { owner_id: OTHER_ACCOUNT, origin: 'default', id: NEW_YARN_ID, color_name: 'X' },
+    false,
+    false,
+  )
+  const saved = await libraryYarn(customYarnId)
+  assert.deepEqual([saved.owner_id, saved.origin, saved.color_name], [OWNER, 'custom', 'X'])
+})
+test('import adds, updates linked projects, and hides removed colors', async () => {
+  const libraryYarnId = await createCatalogYarn()
+  const projectId = await createProject()
+  const projectYarnId = await createProjectYarn(projectId, libraryYarnId)
+  await importYarns(
+    [{ brand: 'Louet', line: 'Euroflax', color_name: 'Weld', hex: '#C9A227', fiber: 'Other' }],
+    [{ id: libraryYarnId, hex: '#34495F', size: '20/2' }],
+    [],
+  )
+  assert.deepEqual(
+    [
+      (await libraryYarn(libraryYarnId)).hex,
+      (await libraryYarn(libraryYarnId)).size,
+      (await projectYarn(projectYarnId)).hex,
+    ],
+    ['#34495F', '20/2', '#34495F'],
+  )
+  assert.equal(
+    (await firstRow(`select count(*)::int as count from library_yarns where origin='default'`))
+      .count,
+    2,
+  )
+  await importYarns([], [], [libraryYarnId])
+  assert.ok((await libraryYarn(libraryYarnId)).hidden_at)
+  assert.deepEqual(await projectYarn(projectYarnId), {
+    library_yarn_id: null,
+    color_name: 'Indigo',
+    hex: '#34495F',
+  })
+})
+test('a deleted color cannot slip back in as new, but can be restored', async () => {
+  const libraryYarnId = await createCatalogYarn()
+  await database.query('update library_yarns set hidden_at=now() where id=$1', [libraryYarnId])
+  await rejects(
+    () =>
+      importYarns(
+        [{ brand: 'Louet', line: 'Euroflax', color_name: 'Indigo', hex: '#35496B' }],
+        [],
+        [],
+      ),
+    /unique/,
+  )
+  await rejects(() => save(libraryYarnId, {}, false, false), /not found/)
+  await importYarns([], [{ id: libraryYarnId }], [])
+  assert.equal((await libraryYarn(libraryYarnId)).hidden_at, null)
+})
+test('one bad entry cancels the whole import', async () => {
+  await rejects(
+    () =>
+      importYarns(
+        [
+          { color_name: 'Good', hex: '#111111' },
+          { color_name: 'Bad', hex: 'blue' },
+        ],
+        [],
+        [],
+      ),
+    /check/,
+  )
+  assert.equal((await firstRow('select count(*)::int as count from library_yarns')).count, 0)
+})
+test('another account cannot edit or import over this library', async () => {
+  const libraryYarnId = await createCatalogYarn()
+  await as(OTHER_ACCOUNT)
+  await rejects(() => save(libraryYarnId, {}, false, false), /not found/)
+  await rejects(() => importYarns([], [{ id: libraryYarnId }], []), /not found/)
+  await importYarns([], [], [libraryYarnId])
+  await as(OWNER)
+  assert.equal((await libraryYarn(libraryYarnId)).hidden_at, null)
+})
+
+test('signed-out visitors can reach no table and no function', async () => {
+  const open = await database.query(`
+    select relation.relname as name from pg_class relation
+    where relation.relnamespace = 'public'::regnamespace and relation.relkind in ('r', 'v', 'm', 'p')
+      and has_table_privilege('anon', relation.oid, 'select, insert, update, delete, truncate')
+    union all
+    select routine.proname from pg_proc routine
+    where routine.pronamespace = 'public'::regnamespace and has_function_privilege('anon', routine.oid, 'execute')`)
+  assert.deepEqual(open.rows, [])
+  await asRole('anon')
+  await rejects(() => database.query('select * from projects'), /permission denied/)
+})
+test('every table has row level security and a policy', async () => {
+  const bare = await database.query(`
+    select relation.relname from pg_class relation
+    where relation.relnamespace = 'public'::regnamespace and relation.relkind = 'r'
+      and (not relation.relrowsecurity or not exists (select from pg_policy policy where policy.polrelid = relation.oid))`)
+  assert.deepEqual(bare.rows, [])
+})
+test('a new table is unreachable until a migration grants access', async () => {
+  await database.query('reset role')
+  await database.query('create table later_table (id int)')
+  for (const role of ['anon', 'authenticated'])
+    assert.equal(
+      (await firstRow(`select has_table_privilege($1, 'later_table', 'select') as allowed`, [role]))
+        .allowed,
+      false,
+    )
+})

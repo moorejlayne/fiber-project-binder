@@ -5,6 +5,8 @@ coverage
 cypress/screenshots
 cypress/videos
 cypress/downloads
+supabase/.temp
+supabase/.branches
 *.log
 .DS_Store
 

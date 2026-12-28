@@ -9,6 +9,8 @@ There is no server code of our own.
 - `npm run dev`: dev server at http://localhost:5173
 - `npm test`: all Cypress tests, then the coverage gate
 - `npm run test:component` and `npm run test:e2e`: one kind of test; add `-- --spec <path>` to the first for one file
+- `npm run db:start`, then `npm run test:db`: database tests on local Supabase (needs Docker)
+- `npm run db:reset`: rebuild the local database after changing a migration
 - `npm run lint`, `npm run format`, `npm run build` (the build also type-checks)
 
 ## Rules
@@ -19,7 +21,10 @@ There is no server code of our own.
 - **All code has tests.** CI fails under 90% for lines, branches, functions or statements. Files no
   test loads count as uncovered.
 - **Tests are Cypress.** Component and logic tests sit beside the code as `*.cy.tsx` or `*.cy.ts`.
-  Whole-app tests are in `cypress/e2e/`.
+  Whole-app tests are in `cypress/e2e/`. Database tests use Node's own test runner.
+- **Database changes are migrations** in `supabase/migrations/`, with tests in `supabase/tests/`. Never
+  edit a migration that has reached the hosted project; add a new one. A new table needs
+  `owner_id`, row level security, the `owner_only` policy and an explicit grant to `authenticated`.
 - **The app has its own subdomain,** `fiber.moorejlayne.com`, so other sites on the main domain cannot
   read its browser storage. Do not move it to a sub-path.
 - **User text is never rendered as raw HTML.** The login token is in browser storage, so a script

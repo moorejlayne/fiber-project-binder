@@ -1,0 +1,13 @@
+{
+  "$schema": "https://supabase.com/schemas/config/v1.json",
+  "project_id": "fiber-project-binder",
+  "api": {
+    "schemas": ["public"],
+    // New tables stay unreachable until a migration grants access.
+    "auto_expose_new_tables": false,
+  },
+  "db": { "major_version": 17 },
+  // One owner, added in the Supabase dashboard; nobody can sign up.
+  // This file configures the local copy only. The hosted project has its own setting.
+  "auth": { "enable_signup": false },
+}
