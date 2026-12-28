@@ -10,8 +10,8 @@
   },
   "db": {
     "major_version": 17,
-    // There is no starting data to load.
-    "seed": { "enabled": false },
+    // A test login and sample projects, for the local copy only.
+    "seed": { "enabled": true, "sql_paths": ["./seed.sql"] },
   },
   // One owner, added in the Supabase dashboard; nobody can sign up.
   "auth": {

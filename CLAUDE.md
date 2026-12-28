@@ -11,8 +11,9 @@ There is no server code of our own.
 - `npm run test:component` and `npm run test:e2e`: one kind of test; add `-- --spec <path>` to the first for one file
 - `npm run db:start`, then `npm run test:db`: database tests on local Supabase (needs Docker)
 - `npm run db:migrate`, then `npm run db:types` (while the local database is running): apply new migrations to the local database, keeping its
-  data, and update the generated types. `npm run db:reset` erases local data and logins, so use it only
-  after editing a migration that the local database has already run
+  data, and update the generated types. `npm run db:reset` erases local data and
+  restores the test login and sample projects in `supabase/seed.sql`, so use it only after editing that file
+  or a migration that the local database has already run
 - `npm run lint`, `npm run format`, `npm run build` (the build also type-checks)
 
 ## Rules
