@@ -6,10 +6,10 @@ import type { AuthenticationClient } from './useSession'
 type Listener = (event: string, session: Session | null) => void
 
 /** A stand-in for Supabase. Like the real one, it reports the session just after subscribing. */
-function createFakeClient({
+const createFakeClient = ({
   signInError = null,
   isRestoring = false,
-}: { signInError?: Error | null; isRestoring?: boolean } = {}) {
+}: { signInError?: Error | null; isRestoring?: boolean } = {}) => {
   const listeners = new Set<Listener>()
   const report = (session: Session | null) =>
     listeners.forEach((listener) => listener('CHANGED', session))

@@ -2,11 +2,19 @@ import { isAuthApiError } from '@supabase/supabase-js'
 import { useState } from 'react'
 import type { AuthenticationClient } from './useSession'
 
-export function SignInForm({ client }: { client: AuthenticationClient }) {
+const describe = (error: Error) => {
+  if (!isAuthApiError(error))
+    return 'Could not reach the server. Check your connection and try again.'
+  if (error.code === 'invalid_credentials') return 'That email and password do not match.'
+  if (error.status === 429) return 'Too many attempts. Wait a few minutes and try again.'
+  return 'Could not sign in. Try again in a moment.'
+}
+
+export const SignInForm = ({ client }: { client: AuthenticationClient }) => {
   const [message, setMessage] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
 
-  async function signIn(form: FormData) {
+  const signIn = async (form: FormData) => {
     setIsSubmitting(true)
     setMessage('')
     const { error } = await client.auth.signInWithPassword({
@@ -41,12 +49,4 @@ export function SignInForm({ client }: { client: AuthenticationClient }) {
       </form>
     </main>
   )
-}
-
-function describe(error: Error) {
-  if (!isAuthApiError(error))
-    return 'Could not reach the server. Check your connection and try again.'
-  if (error.code === 'invalid_credentials') return 'That email and password do not match.'
-  if (error.status === 429) return 'Too many attempts. Wait a few minutes and try again.'
-  return 'Could not sign in. Try again in a moment.'
 }

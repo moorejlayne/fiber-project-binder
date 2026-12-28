@@ -41,6 +41,9 @@ There is no server code of our own.
 
 - Use full words for all variables, even in tests and anonymous functions. For example,
   `for (const elementName of allElements)` instead of `for (const i of arr1)`.
+- Always use arrow functions, for components, hooks and helpers too. The lint check enforces this.
+  If something only works as a `function`, such as code that needs its own `this`, disable the rule on
+  that line and say why.
 - When adding new files, nest them inside a hierarchical file structure instead of keeping everything
   at the root level. Only files that a tool looks for at the root belong there.
 - Values with a fixed set of choices are camelCase codes, such as `inProgress` or `tencelBamboo`, in

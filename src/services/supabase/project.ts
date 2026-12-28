@@ -11,6 +11,5 @@ const localProject = {
 }
 
 /** The published app uses the hosted project. Development uses the local copy, never real data. */
-export function selectProject(isPublishedBuild: boolean) {
-  return isPublishedBuild ? hostedProject : localProject
-}
+export const selectProject = (isPublishedBuild: boolean) =>
+  isPublishedBuild ? hostedProject : localProject

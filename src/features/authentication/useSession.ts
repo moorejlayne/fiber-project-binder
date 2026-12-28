@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 export type AuthenticationClient = Pick<SupabaseClient, 'auth'>
 
 /** The current session: undefined while it is being restored, null when signed out. */
-export function useSession(client: AuthenticationClient): Session | null | undefined {
+export const useSession = (client: AuthenticationClient): Session | null | undefined => {
   const [session, setSession] = useState<Session | null>()
 
   useEffect(() => {
