@@ -1,0 +1,35 @@
+import { copyFileSync } from 'node:fs'
+import { join } from 'node:path'
+import react from '@vitejs/plugin-react'
+import { defineConfig, type Plugin } from 'vite'
+import istanbul from 'vite-plugin-istanbul'
+
+/**
+ * GitHub Pages serves 404.html for any path without a file, so a copy of the
+ * app there lets page links and refreshes reach the client-side router.
+ */
+function pagesFallback(): Plugin {
+  let outDir = ''
+  return {
+    name: 'pages-fallback',
+    apply: 'build',
+    configResolved(config) {
+      outDir = join(config.root, config.build.outDir)
+    },
+    closeBundle() {
+      copyFileSync(join(outDir, 'index.html'), join(outDir, '404.html'))
+    },
+  }
+}
+
+export default defineConfig(({ mode }) => {
+  const coverage = mode === 'coverage' || process.env.VITE_COVERAGE === 'true'
+  return {
+    base: '/fiber-project-binder/',
+    plugins: [
+      react(),
+      pagesFallback(),
+      ...(coverage ? [istanbul({ include: 'src/**/*', exclude: ['**/*.cy.*'] })] : []),
+    ],
+  }
+})
