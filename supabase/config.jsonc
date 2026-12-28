@@ -1,0 +1,18 @@
+{
+  "$schema": "https://supabase.com/schemas/config/v1.json",
+  // Settings for the local copy, and for the hosted project when pushed (see "Database" in the README).
+  // Hosted settings that are not listed here stay as they are in the dashboard.
+  "project_id": "fiber-project-binder",
+  "api": {
+    "schemas": ["public"],
+    // New tables stay unreachable until a migration grants access.
+    "auto_expose_new_tables": false,
+  },
+  "db": {
+    "major_version": 17,
+    // There is no starting data to load.
+    "seed": { "enabled": false },
+  },
+  // One owner, added in the Supabase dashboard; nobody can sign up.
+  "auth": { "enable_signup": false },
+}

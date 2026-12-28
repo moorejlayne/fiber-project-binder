@@ -45,8 +45,23 @@ jobs:
         with:
           path: dist
 
+  database:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+        env:
+          CYPRESS_INSTALL_BINARY: 0
+      - run: npx supabase db start
+      - run: npm run test:db
+
   deploy:
-    needs: check
+    needs: [check, database]
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
