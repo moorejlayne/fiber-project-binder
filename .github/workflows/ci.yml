@@ -57,8 +57,14 @@ jobs:
       - run: npm ci
         env:
           CYPRESS_INSTALL_BINARY: 0
+      # Linux hands out ports from this range to outgoing connections, such as the image downloads, so
+      # one can take the database's port (54322) just before it starts.
+      - name: Keep Supabase's ports free
+        run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=54320-54329
       - run: npx supabase db start
       - run: npm run test:db
+      - name: Generated types match the migrations
+        run: npm run db:types && git diff --exit-code
 
   deploy:
     needs: [check, database]

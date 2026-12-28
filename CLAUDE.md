@@ -10,7 +10,9 @@ There is no server code of our own.
 - `npm test`: all Cypress tests, then the coverage gate
 - `npm run test:component` and `npm run test:e2e`: one kind of test; add `-- --spec <path>` to the first for one file
 - `npm run db:start`, then `npm run test:db`: database tests on local Supabase (needs Docker)
-- `npm run db:reset`: rebuild the local database after changing a migration
+- `npm run db:migrate`, then `npm run db:types` (while the local database is running): apply new migrations to the local database, keeping its
+  data, and update the generated types. `npm run db:reset` erases local data and logins, so use it only
+  after editing a migration that the local database has already run
 - `npm run lint`, `npm run format`, `npm run build` (the build also type-checks)
 
 ## Rules
@@ -46,9 +48,11 @@ There is no server code of our own.
   that line and say why.
 - When adding new files, nest them inside a hierarchical file structure instead of keeping everything
   at the root level. Only files that a tool looks for at the root belong there.
-- Values with a fixed set of choices are camelCase codes, such as `inProgress` or `tencelBamboo`, in
+- Values with a fixed set of choices are Postgres enums of camelCase codes, such as `inProgress` or `tencelBamboo`, in
   the database and in code. The interface maps them to display text. Column names stay snake_case,
   because Postgres lowercases unquoted names.
+- In code, use the enums in `src/enums/`, such as `ProjectStatus.inProgress`, never the bare text. The
+  migrations define the choices, and the build fails if the two differ.
 
 ## Deployment
 
