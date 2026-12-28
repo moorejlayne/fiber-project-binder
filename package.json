@@ -15,7 +15,7 @@
     "lint": "eslint . --max-warnings 0",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "coverage:clean": "node -e \"for (const d of ['.nyc_output','coverage']) fs.rmSync(d,{recursive:true,force:true})\"",
+    "coverage:clean": "node -e \"for (const directory of ['.nyc_output','coverage']) fs.rmSync(directory,{recursive:true,force:true})\"",
     "coverage:check": "nyc report --reporter=text --check-coverage",
     "test:component": "cypress run --component",
     "test:e2e": "start-server-and-test dev:coverage http://localhost:5173 \"cypress run --e2e\"",

@@ -9,15 +9,15 @@ import istanbul from 'vite-plugin-istanbul'
  * app there lets page links and refreshes reach the client-side router.
  */
 function pagesFallback(): Plugin {
-  let outDir = ''
+  let outputDirectory = ''
   return {
     name: 'pages-fallback',
     apply: 'build',
     configResolved(config) {
-      outDir = join(config.root, config.build.outDir)
+      outputDirectory = join(config.root, config.build.outDir)
     },
     closeBundle() {
-      copyFileSync(join(outDir, 'index.html'), join(outDir, '404.html'))
+      copyFileSync(join(outputDirectory, 'index.html'), join(outputDirectory, '404.html'))
     },
   }
 }

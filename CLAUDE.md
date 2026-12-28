@@ -26,6 +26,13 @@ There is no server code of our own.
   injection would expose it.
 - **Keep dependencies few**, for the same reason.
 
+## Coding style
+
+- Use full words for all variables, even in tests and anonymous functions. For example,
+  `for (const elementName of allElements)` instead of `for (const i of arr1)`.
+- When adding new files, nest them inside a hierarchical file structure instead of keeping everything
+  at the root level. Only files that a tool looks for at the root belong there.
+
 ## Deployment
 
 A push to `main` runs CI, then publishes `dist` to GitHub Pages. The domain is set in
