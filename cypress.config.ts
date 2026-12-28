@@ -17,7 +17,7 @@ export default defineConfig({
     setupNodeEvents,
   },
   e2e: {
-    baseUrl: 'http://localhost:5173/fiber-project-binder/',
+    baseUrl: 'http://localhost:5173',
     specPattern: 'cypress/e2e/**/*.cy.ts',
     setupNodeEvents,
   },

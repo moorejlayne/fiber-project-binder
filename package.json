@@ -18,7 +18,7 @@
     "coverage:clean": "node -e \"for (const d of ['.nyc_output','coverage']) fs.rmSync(d,{recursive:true,force:true})\"",
     "coverage:check": "nyc report --reporter=text --check-coverage",
     "test:component": "cypress run --component",
-    "test:e2e": "start-server-and-test dev:coverage http://localhost:5173/fiber-project-binder/ \"cypress run --e2e\"",
+    "test:e2e": "start-server-and-test dev:coverage http://localhost:5173 \"cypress run --e2e\"",
     "test": "npm run coverage:clean && npm run test:component && npm run test:e2e && npm run coverage:check",
     "dev:coverage": "vite --mode coverage --strictPort",
     "cypress": "cypress open"

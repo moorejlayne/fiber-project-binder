@@ -25,7 +25,8 @@ function pagesFallback(): Plugin {
 export default defineConfig(({ mode }) => {
   const coverage = mode === 'coverage' || process.env.VITE_COVERAGE === 'true'
   return {
-    base: '/fiber-project-binder/',
+    // Coverage reports are written while the tests run; watching them would reload the page mid-test.
+    server: { watch: { ignored: ['**/coverage/**', '**/.nyc_output/**'] } },
     plugins: [
       react(),
       pagesFallback(),
