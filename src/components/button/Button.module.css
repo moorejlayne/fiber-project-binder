@@ -1,0 +1,26 @@
+.button {
+  display: inline-block;
+  padding: 9px 15px;
+  border: 1px solid var(--color-fiber);
+  border-radius: 8px;
+  background: transparent;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.button:hover {
+  background: var(--color-paper-raised);
+}
+
+.primary,
+.primary:hover {
+  border-color: var(--color-ink);
+  background: var(--color-ink);
+  color: var(--color-paper);
+}
+
+.button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}

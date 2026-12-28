@@ -1,5 +1,7 @@
 import { isAuthApiError } from '@supabase/supabase-js'
 import { useState } from 'react'
+import buttonStyles from '../../components/button/Button.module.css'
+import styles from './SignInForm.module.css'
 import type { AuthenticationClient } from './useSession'
 
 const describe = (error: Error) => {
@@ -26,26 +28,36 @@ export const SignInForm = ({ client }: { client: AuthenticationClient }) => {
   }
 
   return (
-    <main>
+    <main className={styles.page}>
+      <title>Sign in · Fiber Project Binder</title>
       <h1>Fiber Project Binder</h1>
       <form
+        className={styles.form}
         onSubmit={(event) => {
           event.preventDefault()
           void signIn(new FormData(event.currentTarget))
         }}
       >
-        <label>
+        <label className={styles.field}>
           Email
           <input name="email" type="email" autoComplete="username" required />
         </label>
-        <label>
+        <label className={styles.field}>
           Password
           <input name="password" type="password" autoComplete="current-password" required />
         </label>
-        <button type="submit" disabled={isSubmitting}>
+        <button
+          type="submit"
+          disabled={isSubmitting}
+          className={`${buttonStyles.button} ${buttonStyles.primary}`}
+        >
           {isSubmitting ? 'Signing in…' : 'Sign in'}
         </button>
-        {message && <p role="alert">{message}</p>}
+        {message && (
+          <p role="alert" className={styles.error}>
+            {message}
+          </p>
+        )}
       </form>
     </main>
   )

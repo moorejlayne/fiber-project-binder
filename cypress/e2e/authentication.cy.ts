@@ -1,15 +1,8 @@
+import { account, session } from '../support/signedInAccount'
+
 // Every Supabase request is answered here, so these tests need no database.
 const supabaseRequests = 'http://127.0.0.1:54321/**'
 const signInRequest = 'http://127.0.0.1:54321/auth/v1/token?grant_type=password'
-
-const account = { id: '00000000-0000-0000-0000-00000000000a', email: 'weaver@example.com' }
-const session = {
-  access_token: 'made-up-access-token',
-  refresh_token: 'made-up-refresh-token',
-  token_type: 'bearer',
-  expires_in: 3600,
-  user: account,
-}
 
 const submitCredentials = () => {
   cy.contains('label', 'Email').find('input').type(account.email)

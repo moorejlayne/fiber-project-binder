@@ -1,5 +1,6 @@
 import '@cypress/code-coverage/support'
 import { mount } from 'cypress/react'
+import '../../src/styles'
 
 declare global {
   // eslint-disable-next-line @typescript-eslint/no-namespace

@@ -53,6 +53,8 @@ There is no server code of our own.
   because Postgres lowercases unquoted names.
 - In code, use the enums in `src/enums/`, such as `ProjectStatus.inProgress`, never the bare text. The
   migrations define the choices, and the build fails if the two differ.
+- Styles are CSS modules beside each component. Colors and fonts come from the variables in
+  `src/styles/theme.css`; each color has one meaning.
 
 ## Deployment
 

@@ -1,0 +1,5 @@
+import '@fontsource-variable/inter/index.css'
+import '@fontsource-variable/source-serif-4/index.css'
+import '@fontsource/ibm-plex-mono/400.css'
+import './theme.css'
+import './base.css'

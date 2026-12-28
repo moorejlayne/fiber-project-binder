@@ -1,0 +1,30 @@
+.bar,
+.page {
+  max-width: 1148px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 16px;
+  padding-bottom: 16px;
+}
+
+.name {
+  color: var(--color-ink-muted);
+  font-family: var(--font-metadata);
+  font-size: 12px;
+  text-decoration: none;
+}
+
+.name:hover {
+  color: var(--color-ink);
+}
+
+.page {
+  padding-top: 16px;
+  padding-bottom: 64px;
+}
