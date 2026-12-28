@@ -6,7 +6,7 @@ There is no server code of our own.
 
 ## Commands
 
-- `npm run dev`: dev server at http://localhost:5173
+- `npm run dev`: dev server at http://localhost:5173, using the local database (`npm run db:start`)
 - `npm test`: all Cypress tests, then the coverage gate
 - `npm run test:component` and `npm run test:e2e`: one kind of test; add `-- --spec <path>` to the first for one file
 - `npm run db:start`, then `npm run test:db`: database tests on local Supabase (needs Docker)
@@ -32,6 +32,10 @@ There is no server code of our own.
 - **User text is never rendered as raw HTML.** The login token is in browser storage, so a script
   injection would expose it.
 - **Keep dependencies few**, for the same reason.
+
+## Pull requests
+
+- Reply to review comments, but never resolve them. The owner does that.
 
 ## Coding style
 

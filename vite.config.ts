@@ -25,8 +25,12 @@ function pagesFallback(): Plugin {
 export default defineConfig(({ mode }) => {
   const coverage = mode === 'coverage' || process.env.VITE_COVERAGE === 'true'
   return {
-    // Coverage reports are written while the tests run; watching them would reload the page mid-test.
-    server: { watch: { ignored: ['**/coverage/**', '**/.nyc_output/**'] } },
+    server: {
+      // Reports are written while tests run; watching them would reload the page mid-test.
+      watch: { ignored: ['**/coverage/**', '**/.nyc_output/**'] },
+      // Hot reload adds its own code to each component, which would count as uncovered.
+      ...(coverage && { hmr: false }),
+    },
     plugins: [
       react(),
       pagesFallback(),
