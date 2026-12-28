@@ -11,10 +11,74 @@ npm install
 npm run dev        # http://localhost:5173
 npm run cypress    # Cypress in interactive mode
 npm test           # component and end-to-end tests, then the 90% coverage gate
-
-npm run db:start   # local Supabase database; needs Docker
-npm run test:db    # database tests
 ```
+
+## Database
+
+`supabase/` holds everything that defines the database, for both the copy on your computer and the
+hosted project. The Supabase tools require that folder name.
+
+- `migrations/`: the tables, access rules and functions, as SQL files applied in order
+- `config.jsonc`: settings, such as public sign-ups being off
+- `tests/`: checks that run only against the local copy
+
+Data is never shared: the local copy starts empty, and nothing you enter there reaches the hosted
+project.
+
+### Work on the local copy
+
+Needs [Docker](https://docs.docker.com/desktop/) running.
+
+```sh
+npm run db:start   # start it, applying migrations the first time
+npm run test:db    # database tests
+npm run db:reset   # rebuild it from the migrations, erasing local data
+npm run db:stop    # stop it, keeping local data
+```
+
+To view or edit tables, open Supabase Studio at http://127.0.0.1:54323 while it is running and choose
+**Table Editor**. Any other database app can connect to
+`postgresql://postgres:postgres@127.0.0.1:54322/postgres`. Both bypass the access rules, so they show
+every row.
+
+Rows need an `owner_id`, so first add a user in Studio under **Authentication**.
+
+### Change the tables
+
+Changes made to tables in Studio exist only on your computer. To keep one, write it as a migration:
+
+```sh
+npx supabase migration new add_something   # creates an empty file in supabase/migrations/
+npm run db:reset                           # applies it to the local copy
+```
+
+Once a migration has run on the hosted project, never edit it. Add another one instead.
+
+### Update the hosted project
+
+Merging does not change the hosted database. Do this once per computer, using the project reference
+from the address of its Supabase dashboard:
+
+```sh
+npx supabase login
+npx supabase link <project reference>
+```
+
+Then, after merging:
+
+```sh
+npm run hosted:preview    # list the migrations that would run, changing nothing
+npm run hosted:migrate    # run them, after asking you to confirm
+```
+
+If `config.jsonc` changed, compare and apply the settings too:
+
+```sh
+npx supabase config diff
+npx supabase config push
+```
+
+## Deployment
 
 Merging to `main` runs the same checks, then publishes to GitHub Pages at
 https://fiber.moorejlayne.com.

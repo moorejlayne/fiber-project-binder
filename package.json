@@ -22,9 +22,11 @@
     "test": "npm run coverage:clean && npm run test:component && npm run test:e2e && npm run coverage:check",
     "dev:coverage": "vite --mode coverage --strictPort",
     "cypress": "cypress open",
-    "db:start": "supabase db start",
+    "db:start": "supabase start --exclude realtime,edge-runtime,logflare,vector,imgproxy,mailpit",
     "db:reset": "supabase db reset",
     "db:stop": "supabase stop",
+    "hosted:preview": "supabase db push --remote --dry-run",
+    "hosted:migrate": "supabase db push --remote",
     "test:db": "node --test supabase/tests/*.test.ts"
   },
   "dependencies": {

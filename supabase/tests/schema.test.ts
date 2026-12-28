@@ -150,19 +150,39 @@ test('cards only hold the kinds their section allows', async () => {
     ])
   await add('sketches', 'note')
   await add('sketches', 'image')
-  await add('progress_notes', 'note')
-  await rejects(() => add('progress_notes', 'image'), /check/)
-  await rejects(() => add('final_wifs', 'wif'), /check/) // a WIF card needs a draft
-  const draftId = (
+  await add('progressNotes', 'note')
+  await rejects(() => add('progressNotes', 'image'), /check/)
+  await rejects(() => add('finalWifs', 'wif'), /check/) // a WIF card needs a file
+  const wifId = (
     await firstRow(
-      `insert into drafts(project_id,filename,wif_text,shed,drive) values($1,'a.wif','[WIF]','rising','liftplan') returning id`,
+      `insert into wifs(project_id,filename,wif_text,shed,drive) values($1,'a.wif','[WIF]','rising','liftplan') returning id`,
       [projectId],
     )
   ).id
   await database.query(
-    `insert into cards(project_id,section,kind,draft_id,sort_key) values($1,'final_wifs','wif',$2,'a0')`,
-    [projectId, draftId],
+    `insert into cards(project_id,section,kind,wif_id,sort_key) values($1,'finalWifs','wif',$2,'a0')`,
+    [projectId, wifId],
   )
+})
+test('weaving without shafts is allowed, with optional tablet details', async () => {
+  const addDetails = async (columns: string, values: string) =>
+    database.query(`insert into weaving_details(project_id,${columns}) values($1,${values})`, [
+      await createProject(),
+    ])
+  await addDetails('structure', `'Tapestry'`)
+  await addDetails('tablet_count,holes_per_tablet', '24,4')
+  await addDetails('shafts', '8')
+  await rejects(() => addDetails('tablet_count', '0'), /check/)
+  await rejects(() => addDetails('holes_per_tablet', '0'), /check/)
+})
+test('fixed choices accept only the exact camelCase code', async () => {
+  const projectId = await createProject()
+  const update = (column: string, value: string) =>
+    database.query(`update projects set ${column} = $1 where id = $2`, [value, projectId])
+  await update('fiber', 'tencelBamboo')
+  await update('status', 'inProgress')
+  await rejects(() => update('fiber', 'Cotton'), /check/)
+  await rejects(() => update('status', 'in_progress'), /check/)
 })
 test('sort keys order the way JavaScript orders them', async () => {
   const projectId = await createProject()
@@ -274,7 +294,7 @@ test('import adds, updates linked projects, and hides removed colors', async () 
   const projectId = await createProject()
   const projectYarnId = await createProjectYarn(projectId, libraryYarnId)
   await importYarns(
-    [{ brand: 'Louet', line: 'Euroflax', color_name: 'Weld', hex: '#C9A227', fiber: 'Other' }],
+    [{ brand: 'Louet', line: 'Euroflax', color_name: 'Weld', hex: '#C9A227', fiber: 'other' }],
     [{ id: libraryYarnId, hex: '#34495F', size: '20/2' }],
     [],
   )

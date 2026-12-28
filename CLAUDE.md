@@ -25,6 +25,8 @@ There is no server code of our own.
 - **Database changes are migrations** in `supabase/migrations/`, with tests in `supabase/tests/`. Never
   edit a migration that has reached the hosted project; add a new one. A new table needs
   `owner_id`, row level security, the `owner_only` policy and an explicit grant to `authenticated`.
+- **`supabase/` defines both the local and the hosted database.** Never change the hosted tables or
+  settings by hand; the README has the steps to apply them.
 - **The app has its own subdomain,** `fiber.moorejlayne.com`, so other sites on the main domain cannot
   read its browser storage. Do not move it to a sub-path.
 - **User text is never rendered as raw HTML.** The login token is in browser storage, so a script
@@ -37,6 +39,9 @@ There is no server code of our own.
   `for (const elementName of allElements)` instead of `for (const i of arr1)`.
 - When adding new files, nest them inside a hierarchical file structure instead of keeping everything
   at the root level. Only files that a tool looks for at the root belong there.
+- Values with a fixed set of choices are camelCase codes, such as `inProgress` or `tencelBamboo`, in
+  the database and in code. The interface maps them to display text. Column names stay snake_case,
+  because Postgres lowercases unquoted names.
 
 ## Deployment
 
