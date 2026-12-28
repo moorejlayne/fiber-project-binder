@@ -35,6 +35,29 @@ describe('Authentication', () => {
     cy.contains('button', 'Sign in').should('be.visible')
   })
 
+  it('opens a reset link, saves a new password and shows the app', () => {
+    cy.intercept('GET', 'http://127.0.0.1:54321/auth/v1/user', { body: account })
+    cy.intercept('PUT', 'http://127.0.0.1:54321/auth/v1/user*', { body: account }).as('save')
+    const { access_token, refresh_token, token_type, expires_in } = session
+    const link = new URLSearchParams({ access_token, refresh_token, token_type, type: 'recovery' })
+    cy.visit(`/#${link}&expires_in=${expires_in}`)
+    cy.contains('h1', 'Choose a new password').should('be.visible')
+    cy.contains('label', 'Repeat new password').find('input').type('new password')
+    cy.get('input[name=password]').type('new password')
+    cy.contains('button', 'Save password').click()
+    cy.wait('@save').its('request.body').should('include', { password: 'new password' })
+    cy.contains('button', 'Sign out').should('be.visible')
+  })
+
+  it('explains an expired reset link, once', () => {
+    cy.visit('/#error=access_denied&error_code=otp_expired&error_description=Expired')
+    cy.contains('[role=alert]', 'has expired or was already used').should('be.visible')
+    cy.location('hash').should('equal', '')
+    cy.reload()
+    cy.contains('button', 'Sign in').should('be.visible')
+    cy.get('[role=alert]').should('not.exist')
+  })
+
   it('refuses a wrong password', () => {
     cy.intercept('POST', signInRequest, {
       statusCode: 400,
