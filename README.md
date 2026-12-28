@@ -32,6 +32,8 @@ Needs [Docker](https://docs.docker.com/desktop/) running.
 
 ```sh
 npm run db:start   # start it, applying migrations the first time
+
+# these need it to be running
 npm run test:db    # database tests
 npm run db:migrate # apply new migrations, keeping local data
 npm run db:reset   # rebuild it from the migrations, erasing local data
@@ -52,12 +54,14 @@ Changes made to tables in Studio exist only on your computer. To keep one, write
 
 ```sh
 npx supabase migration new add_something   # creates an empty file in supabase/migrations/
+
+# these need the local copy to be running (npm run db:start)
 npm run db:migrate                         # applies it to the local copy, keeping its data
 npm run db:types                           # updates the TypeScript types to match
 ```
 
-If you edit a migration that your local copy has already run, `db:migrate` skips it; use
-`npm run db:reset` instead.
+If a migration that your local copy has already run is edited, for example during review, `db:migrate`
+skips the edit, and a later migration may then fail. Use `npm run db:reset` instead.
 
 A new choice in an enum also goes in the matching file in `src/enums/`. The build fails until it does.
 
