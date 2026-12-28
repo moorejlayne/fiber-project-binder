@@ -1,0 +1,30 @@
+.page {
+  max-width: 360px;
+  margin: 0 auto;
+  padding: 15vh 24px 64px;
+}
+
+.form {
+  display: grid;
+  gap: 16px;
+  margin-top: 24px;
+}
+
+.field {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+}
+
+.field input {
+  padding: 9px 12px;
+  border: 1px solid var(--color-fiber);
+  border-radius: 8px;
+  background: var(--color-paper-raised);
+  font-size: 16px; /* smaller text makes iPhones zoom in */
+}
+
+.error {
+  margin: 0;
+  color: var(--color-status-in-progress);
+}
