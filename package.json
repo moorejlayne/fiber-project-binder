@@ -22,7 +22,7 @@
     "test": "npm run coverage:clean && npm run test:component && npm run test:e2e && npm run coverage:check",
     "dev:coverage": "vite --mode coverage --strictPort",
     "cypress": "cypress open",
-    "db:start": "supabase start --exclude realtime,edge-runtime,logflare,vector,imgproxy,mailpit",
+    "db:start": "supabase start --exclude realtime,edge-runtime,logflare,vector,imgproxy",
     "db:migrate": "supabase migration up",
     "db:reset": "supabase db reset",
     "db:stop": "supabase stop",

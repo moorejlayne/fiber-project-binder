@@ -14,5 +14,10 @@
     "seed": { "enabled": false },
   },
   // One owner, added in the Supabase dashboard; nobody can sign up.
-  "auth": { "enable_signup": false },
+  "auth": {
+    "enable_signup": false,
+    // Emailed links may only open these addresses. The second one is for development.
+    "site_url": "https://fiber.moorejlayne.com",
+    "additional_redirect_urls": ["http://localhost:5173"],
+  },
 }

@@ -1,64 +1,58 @@
-import { isAuthApiError } from '@supabase/supabase-js'
-import { useState } from 'react'
-import buttonStyles from '../../components/button/Button.module.css'
-import styles from './SignInForm.module.css'
+import { useEffect, useState } from 'react'
+import {
+  AuthenticationField,
+  AuthenticationForm,
+  AuthenticationLinkButton,
+} from './AuthenticationForm'
+import { describeError } from './describeError'
 import type { AuthenticationClient } from './useSession'
 
-const describe = (error: Error) => {
-  if (!isAuthApiError(error))
-    return 'Could not reach the server. Check your connection and try again.'
-  if (error.code === 'invalid_credentials') return 'That email and password do not match.'
-  if (error.status === 429) return 'Too many attempts. Wait a few minutes and try again.'
-  return 'Could not sign in. Try again in a moment.'
-}
+/** Supabase adds the error to the address when an emailed link has expired or was already used. */
+const describeLinkError = () =>
+  new URLSearchParams(window.location.hash.slice(1)).has('error_code')
+    ? 'That link has expired or was already used. Choose “Forgot password?” for a new one.'
+    : ''
 
-export const SignInForm = ({ client }: { client: AuthenticationClient }) => {
-  const [message, setMessage] = useState('')
-  const [isSubmitting, setIsSubmitting] = useState(false)
+export const SignInForm = ({
+  client,
+  onForgotPassword,
+}: {
+  client: AuthenticationClient
+  onForgotPassword: () => void
+}) => {
+  const [linkError] = useState(describeLinkError)
 
-  const signIn = async (form: FormData) => {
-    setIsSubmitting(true)
-    setMessage('')
-    const { error } = await client.auth.signInWithPassword({
-      email: String(form.get('email')).trim(),
-      password: String(form.get('password')),
-    })
-    setIsSubmitting(false)
-    if (error) setMessage(describe(error))
-  }
+  useEffect(() => {
+    // Otherwise the message would come back after a reload.
+    if (linkError) window.history.replaceState(null, '', window.location.pathname)
+  }, [linkError])
 
   return (
-    <main className={styles.page}>
-      <title>Sign in · Fiber Project Binder</title>
-      <h1>Fiber Project Binder</h1>
-      <form
-        className={styles.form}
-        onSubmit={(event) => {
-          event.preventDefault()
-          void signIn(new FormData(event.currentTarget))
-        }}
-      >
-        <label className={styles.field}>
-          Email
-          <input name="email" type="email" autoComplete="username" required />
-        </label>
-        <label className={styles.field}>
-          Password
-          <input name="password" type="password" autoComplete="current-password" required />
-        </label>
-        <button
-          type="submit"
-          disabled={isSubmitting}
-          className={`${buttonStyles.button} ${buttonStyles.primary}`}
-        >
-          {isSubmitting ? 'Signing in…' : 'Sign in'}
-        </button>
-        {message && (
-          <p role="alert" className={styles.error}>
-            {message}
-          </p>
-        )}
-      </form>
-    </main>
+    <AuthenticationForm
+      heading="Sign in"
+      submitLabel="Sign in"
+      submittingLabel="Signing in…"
+      initialMessage={linkError}
+      onSubmit={async (form) => {
+        const { error } = await client.auth.signInWithPassword({
+          email: String(form.get('email')).trim(),
+          password: String(form.get('password')),
+        })
+        return error ? describeError(error, 'Could not sign in.') : undefined
+      }}
+      footer={
+        <AuthenticationLinkButton onClick={onForgotPassword}>
+          Forgot password?
+        </AuthenticationLinkButton>
+      }
+    >
+      <AuthenticationField label="Email" name="email" type="email" autoComplete="username" />
+      <AuthenticationField
+        label="Password"
+        name="password"
+        type="password"
+        autoComplete="current-password"
+      />
+    </AuthenticationForm>
   )
 }

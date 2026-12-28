@@ -46,7 +46,8 @@ To view or edit tables, open Supabase Studio at http://127.0.0.1:54323 while it 
 every row.
 
 To sign in to the local app, first add a user in Studio under **Authentication**. `npm run db:reset`
-erases it, so you need to add it again afterwards.
+erases it, so you need to add it again afterwards. The local copy sends no real email; read password
+reset messages at http://127.0.0.1:54324.
 
 ### Change the tables
 
