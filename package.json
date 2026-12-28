@@ -1,0 +1,54 @@
+{
+  "name": "fiber-project-binder",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc -b",
+    "lint": "eslint . --max-warnings 0",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "coverage:clean": "node -e \"for (const directory of ['.nyc_output','coverage']) fs.rmSync(directory,{recursive:true,force:true})\"",
+    "coverage:check": "nyc report --reporter=text --check-coverage",
+    "test:component": "cypress run --component",
+    "test:e2e": "start-server-and-test dev:coverage http://localhost:5173 \"cypress run --e2e\"",
+    "test": "npm run coverage:clean && npm run test:component && npm run test:e2e && npm run coverage:check",
+    "dev:coverage": "vite --mode coverage --strictPort",
+    "cypress": "cypress open"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.29.21",
+    "@babel/preset-env": "^7.29.20",
+    "@cypress/code-coverage": "^4.1.4",
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^22.20.8",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "cypress": "^16.7.0",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
+    "eslint-plugin-cypress": "^7.3.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.8",
+    "globals": "^17.15.1",
+    "nyc": "^18.0.0",
+    "prettier": "^3.10.3",
+    "start-server-and-test": "^3.0.13",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.77.0",
+    "vite": "^8.4.6",
+    "vite-plugin-istanbul": "^9.0.1"
+  }
+}

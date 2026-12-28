@@ -1,0 +1,22 @@
+node_modules
+dist
+coverage
+.nyc_output
+cypress/screenshots
+cypress/videos
+cypress/downloads
+*.log
+.DS_Store
+
+# Secrets
+.env
+.env.*
+*.pem
+.claude/settings.local.json
+
+# Kept out of this public repository on purpose: planning documents and real drafts
+decisions.md
+phases.md
+/docs/
+/planning/
+*.[wW][iI][fF]
