@@ -1,5 +1,5 @@
 import { type ReactNode, useState } from 'react'
-import buttonStyles from '../../components/button/Button.module.css'
+import { Button } from '../../../components/button/Button'
 import styles from './AuthenticationForm.module.css'
 
 /** The page around every login form: heading, fields, submit button and error message. */
@@ -43,13 +43,9 @@ export const AuthenticationForm = ({
         }}
       >
         {children}
-        <button
-          type="submit"
-          disabled={isSubmitting}
-          className={`${buttonStyles.button} ${buttonStyles.primary}`}
-        >
-          {isSubmitting ? submittingLabel : submitLabel}
-        </button>
+        <Button type="submit" variant="primary" isBusy={isSubmitting} busyLabel={submittingLabel}>
+          {submitLabel}
+        </Button>
         {message && (
           <p role="alert" className={styles.error}>
             {message}
@@ -89,17 +85,4 @@ export const AuthenticationField = ({
     {label}
     <input {...inputProperties} required />
   </label>
-)
-
-/** A button that looks like a link, for moving between the login forms. */
-export const AuthenticationLinkButton = ({
-  onClick,
-  children,
-}: {
-  onClick: () => void
-  children: ReactNode
-}) => (
-  <button type="button" className={styles.linkButton} onClick={onClick}>
-    {children}
-  </button>
 )

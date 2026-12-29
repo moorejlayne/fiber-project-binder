@@ -1,6 +1,6 @@
 import { AuthenticationField, AuthenticationForm } from './AuthenticationForm'
 import { describeError } from './describeError'
-import type { AuthenticationClient } from './useSession'
+import type { AuthenticationClient } from '../session/useSession'
 
 /** Shown after opening an emailed reset link, which has already signed the person in. */
 export const NewPasswordForm = ({ client }: { client: AuthenticationClient }) => (

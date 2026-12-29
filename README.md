@@ -97,3 +97,6 @@ npx supabase config push
 
 Merging to `main` runs the same checks, then publishes to GitHub Pages at
 https://fiber.moorejlayne.com.
+
+The app's footer shows its version, such as `0.1.25`. The last number is the CI run that built it; the
+rest is set in `.github/workflows/ci.yml`. Local copies show "Development version".

@@ -1,19 +1,31 @@
-/* Colors are named after natural dyes. Each has one meaning, so use it only for that. */
+/*
+ * The dyes are the colors themselves. Use them only in this file. Everywhere else, use a --color
+ * variable, which says what the color means.
+ */
 :root {
+  --cochineal: #9c4f63;
+  --indigo: #35496b;
+  --logwood: #6b5b7a;
+  --madder: #a8443c;
+  --osage: #c4772e;
+  --walnut: #8a6d4b;
+  --weld: #8c7a2e;
+
   --color-paper: #f6f4ef;
   --color-paper-raised: #ffffff;
   --color-ink: #2b2a28;
   --color-ink-muted: #6e6b63;
   --color-fiber: #dedad0; /* neutral borders */
 
-  --color-status-planning: #35496b; /* indigo */
-  --color-status-in-progress: #a8443c; /* madder */
-  --color-status-completed: #8c7a2e; /* weld */
-  --color-favorite: #9c4f63; /* cochineal */
+  --color-status-planning: var(--indigo);
+  --color-status-in-progress: var(--madder);
+  --color-status-completed: var(--weld);
+  --color-warning: var(--madder); /* errors, and buttons that permanently remove something */
+  --color-favorite: var(--cochineal);
 
-  --color-type-weaving: #8a6d4b; /* walnut */
-  --color-type-spinning: #6b5b7a; /* logwood */
-  --color-type-dyeing: #c4772e; /* osage */
+  --color-type-weaving: var(--walnut);
+  --color-type-spinning: var(--logwood);
+  --color-type-dyeing: var(--osage);
 
   --font-heading: 'Source Serif 4 Variable', serif;
   --font-body: 'Inter Variable', sans-serif;

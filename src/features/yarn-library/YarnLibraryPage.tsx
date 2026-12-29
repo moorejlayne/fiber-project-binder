@@ -1,5 +1,5 @@
-import { PageHeader } from '../../components/layout/PageHeader'
-import { StatusMessage } from '../../components/layout/StatusMessage'
+import { PageHeader } from '../../components/layout/page-header/PageHeader'
+import { StatusMessage } from '../../components/layout/messages/StatusMessage'
 
 export const YarnLibraryPage = () => (
   <>

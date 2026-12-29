@@ -1,11 +1,8 @@
 import { useEffect, useState } from 'react'
-import {
-  AuthenticationField,
-  AuthenticationForm,
-  AuthenticationLinkButton,
-} from './AuthenticationForm'
+import { Button } from '../../../components/button/Button'
+import { AuthenticationField, AuthenticationForm } from './AuthenticationForm'
 import { describeError } from './describeError'
-import type { AuthenticationClient } from './useSession'
+import type { AuthenticationClient } from '../session/useSession'
 
 /** Supabase adds the error to the address when an emailed link has expired or was already used. */
 const describeLinkError = () =>
@@ -41,9 +38,9 @@ export const SignInForm = ({
         return error ? describeError(error, 'Could not sign in.') : undefined
       }}
       footer={
-        <AuthenticationLinkButton onClick={onForgotPassword}>
+        <Button variant="tertiary" onClick={onForgotPassword}>
           Forgot password?
-        </AuthenticationLinkButton>
+        </Button>
       }
     >
       <AuthenticationField label="Email" name="email" type="email" autoComplete="username" />

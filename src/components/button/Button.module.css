@@ -1,4 +1,6 @@
-.button {
+.primary,
+.secondary,
+.warning {
   display: inline-block;
   padding: 9px 15px;
   border: 1px solid var(--color-fiber);
@@ -9,18 +11,37 @@
   cursor: pointer;
 }
 
-.button:hover {
-  background: var(--color-paper-raised);
-}
-
-.primary,
-.primary:hover {
+.primary {
   border-color: var(--color-ink);
   background: var(--color-ink);
   color: var(--color-paper);
 }
 
-.button:disabled {
+.secondary:hover,
+.warning:hover {
+  background: var(--color-paper-raised);
+}
+
+.warning {
+  border-color: var(--color-warning);
+  color: var(--color-warning);
+}
+
+.tertiary {
+  justify-self: start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-ink-muted);
+  font-size: 13px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.primary:disabled,
+.secondary:disabled,
+.tertiary:disabled,
+.warning:disabled {
   opacity: 0.6;
   cursor: default;
 }

@@ -1,4 +1,4 @@
-import { PageHeader } from './PageHeader'
+import { PageHeader } from '../page-header/PageHeader'
 import { StatusMessage } from './StatusMessage'
 
 export const NotFoundPage = () => (

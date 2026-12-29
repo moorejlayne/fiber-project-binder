@@ -1,7 +1,7 @@
 import { type ReactNode, useState } from 'react'
-import { ForgotPasswordForm } from './ForgotPasswordForm'
-import { NewPasswordForm } from './NewPasswordForm'
-import { SignInForm } from './SignInForm'
+import { ForgotPasswordForm } from '../forms/ForgotPasswordForm'
+import { NewPasswordForm } from '../forms/NewPasswordForm'
+import { SignInForm } from '../forms/SignInForm'
 import { type AuthenticationClient, useSession } from './useSession'
 
 /**

@@ -1,0 +1,66 @@
+import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { generateKeyBetween } from 'fractional-indexing'
+import { ProjectType } from '../../../enums/projectType'
+import { supabase } from '../../../services/supabase/client'
+import { projectColumns, projectListQuery, projectQuery } from './projectQueries'
+
+/** Today where the person is, as the database stores dates. toISOString would give the date in UTC. */
+const todayAsIsoDate = () => {
+  const today = new Date()
+  const month = String(today.getMonth() + 1).padStart(2, '0')
+  const day = String(today.getDate()).padStart(2, '0')
+  return `${today.getFullYear()}-${month}-${day}`
+}
+
+/**
+ * Creates a blank weaving project. It takes the sort key of the first project, or null when there is
+ * none, and puts the new project before it.
+ *
+ * There is no weaving_details row yet. A project without one has the default details, and the first
+ * edit to them creates it, so this stays a single request that cannot half-finish.
+ */
+export const useCreateProject = () => {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async (firstSortKey: string | null) => {
+      const { data } = await supabase
+        .from('projects')
+        .insert({
+          id: crypto.randomUUID(),
+          type: ProjectType.weaving,
+          project_date: todayAsIsoDate(),
+          sort_key: generateKeyBetween(null, firstSortKey),
+        })
+        .select(projectColumns)
+        .single()
+        .throwOnError()
+      return data
+    },
+    onSuccess: (project) => {
+      queryClient.setQueryData(projectQuery(project.id).queryKey, project)
+      void queryClient.invalidateQueries({ queryKey: projectListQuery.queryKey, exact: true })
+    },
+  })
+}
+
+/**
+ * Deletes a project. The database removes everything that belongs to it. onDeleted runs even if the
+ * project's page has already closed.
+ */
+export const useDeleteProject = (projectId: string, onDeleted: () => void) => {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async () => {
+      await supabase.from('projects').delete().eq('id', projectId).throwOnError()
+    },
+    onSuccess: () => {
+      onDeleted()
+      // Taken out of the list straight away, so it is not shown while the list reloads.
+      queryClient.setQueryData(projectListQuery.queryKey, (projects) =>
+        projects?.filter((project) => project.id !== projectId),
+      )
+      void queryClient.invalidateQueries({ queryKey: projectListQuery.queryKey, exact: true })
+      queryClient.removeQueries({ queryKey: projectQuery(projectId).queryKey })
+    },
+  })
+}

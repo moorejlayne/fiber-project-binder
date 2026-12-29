@@ -31,6 +31,10 @@ jobs:
       - run: npm run format:check
       - run: npm run lint
       - run: npm run build
+        env:
+          # Shown in the app's footer. The run number goes up by one on every CI run, including those for
+          # pull requests, so published versions can skip numbers. Change 0.1 by hand for a larger step.
+          VITE_APP_VERSION: 0.1.${{ github.run_number }}
       - name: Tests and 90% coverage gate
         run: npm test
       - uses: actions/upload-artifact@v7
