@@ -60,9 +60,10 @@ There is no server code of our own.
   `src/components/` when a second place needs it.
 - Anything that permanently removes something is a `Button` with the `warning` variant and a
   `confirmation`.
-- Group a feature's files in folders by page, such as `project-list/`, with its database calls in `api/`.
+- Group a feature's files in subfolders, such as `project-list/` for a page and `api/` for database
+  calls. Group shared components the same way, such as `layout/footer/`.
 - Styles are CSS modules beside each component. Colors and fonts come from the variables in
-  `src/styles/theme.css`; each color has one meaning.
+  `src/styles/theme.css`. Use the `--color` variables, each with one meaning, not the dyes they are made from.
 
 ## Deployment
 

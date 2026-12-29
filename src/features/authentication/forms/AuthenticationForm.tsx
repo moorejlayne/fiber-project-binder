@@ -1,5 +1,5 @@
 import { type ReactNode, useState } from 'react'
-import { Button } from '../../components/button/Button'
+import { Button } from '../../../components/button/Button'
 import styles from './AuthenticationForm.module.css'
 
 /** The page around every login form: heading, fields, submit button and error message. */

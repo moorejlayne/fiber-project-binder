@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { Link, Outlet } from 'react-router'
-import { AppFooter } from './AppFooter'
+import { AppFooter } from '../footer/AppFooter'
 import styles from './AppLayout.module.css'
 
 /** The bar at the top of every page, with the page itself and the version below. */

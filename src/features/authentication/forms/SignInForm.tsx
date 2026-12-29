@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
-import { Button } from '../../components/button/Button'
+import { Button } from '../../../components/button/Button'
 import { AuthenticationField, AuthenticationForm } from './AuthenticationForm'
 import { describeError } from './describeError'
-import type { AuthenticationClient } from './useSession'
+import type { AuthenticationClient } from '../session/useSession'
 
 /** Supabase adds the error to the address when an emailed link has expired or was already used. */
 const describeLinkError = () =>

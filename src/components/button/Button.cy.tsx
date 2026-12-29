@@ -94,16 +94,28 @@ describe('Button with a confirmation', () => {
       .then(() => expect(onConfirm).to.have.callCount(1))
   })
 
-  it('does nothing when canceled, by button or Escape', () => {
+  it('does nothing when canceled, by button, Escape or a click on the background', () => {
     const onConfirm = cy.stub().resolves()
     mountDelete(onConfirm)
     cy.contains('dialog button', 'Cancel').click()
     cy.get('dialog').should('not.exist')
     cy.contains('button', 'Delete').click()
     cy.get('dialog').trigger('cancel')
+    cy.get('dialog').should('not.exist')
+    cy.contains('button', 'Delete').click()
+    cy.get('dialog').should('be.visible')
+    cy.get('dialog').click(-20, -20, { force: true })
     cy.get('dialog')
       .should('not.exist')
       .then(() => expect(onConfirm).to.have.callCount(0))
+  })
+
+  it('stays open when the click is inside, or only ends on the background', () => {
+    mountDelete(cy.stub().resolves())
+    cy.contains('dialog p', 'This cannot be undone.').click()
+    cy.contains('dialog p', 'This cannot be undone.').trigger('mousedown')
+    cy.get('dialog').trigger('click', { force: true })
+    cy.get('dialog').should('be.visible')
   })
 
   it('stays open while busy and after a failure, and forgets the failure once closed', () => {

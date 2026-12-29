@@ -1,8 +1,8 @@
 import { useState } from 'react'
-import { Button } from '../../components/button/Button'
+import { Button } from '../../../components/button/Button'
 import { AuthenticationField, AuthenticationForm, AuthenticationPage } from './AuthenticationForm'
 import { describeError } from './describeError'
-import type { AuthenticationClient } from './useSession'
+import type { AuthenticationClient } from '../session/useSession'
 
 /** Emails a link that signs in and opens NewPasswordForm. */
 export const ForgotPasswordForm = ({

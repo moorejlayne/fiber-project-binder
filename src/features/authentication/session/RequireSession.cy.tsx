@@ -4,7 +4,7 @@ import {
   AuthWeakPasswordError,
   type Session,
 } from '@supabase/supabase-js'
-import { Button } from '../../components/button/Button'
+import { Button } from '../../../components/button/Button'
 import { RequireSession } from './RequireSession'
 import type { AuthenticationClient } from './useSession'
 
