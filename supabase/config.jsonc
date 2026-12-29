@@ -20,4 +20,11 @@
     "site_url": "https://fiber.moorejlayne.com",
     "additional_redirect_urls": ["http://localhost:5173"],
   },
+  // The hosted project never gets the test login, even if its database is reset from here.
+  "remotes": {
+    "hosted": {
+      "project_id": "dkxhfjyrjpkdkcwdfnoy",
+      "db": { "seed": { "enabled": false } },
+    },
+  },
 }

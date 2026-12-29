@@ -2,7 +2,8 @@
 -- Runs when the local database is first created and after every `npm run db:reset`.
 --
 -- The password is public, so this must never reach the hosted project. `npm run hosted:migrate` leaves
--- this file out, and the check below stops it anywhere that already has an account.
+-- this file out, `config.jsonc` turns it off for the hosted project, and the check below stops it anywhere
+-- that already has an account.
 do $$ begin
   if exists (select from auth.users) then
     raise exception 'The database already has an account. Test data is only for a new local database.';
