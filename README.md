@@ -21,10 +21,11 @@ hosted project. The Supabase tools require that folder name.
 
 - `migrations/`: the tables, access rules and functions, as SQL files applied in order
 - `config.jsonc`: settings, such as public sign-ups being off
+- `seed.sql`: a test login and sample projects, only for the local copy
 - `tests/`: checks that run only against the local copy
 
-Data is never shared. `npm run dev` uses the local copy, which starts empty, and only the published
-app uses the hosted project.
+Data is never shared. `npm run dev` uses the local copy, which starts with made-up data, and only the
+published app uses the hosted project.
 
 ### Work on the local copy
 
@@ -36,7 +37,7 @@ npm run db:start   # start it, applying migrations the first time
 # these need it to be running
 npm run test:db    # database tests
 npm run db:migrate # apply new migrations, keeping local data
-npm run db:reset   # rebuild it from the migrations, erasing local data
+npm run db:reset   # rebuild it from the migrations and seed.sql, erasing other local data
 npm run db:stop    # stop it, keeping local data
 ```
 
@@ -45,9 +46,9 @@ To view or edit tables, open Supabase Studio at http://127.0.0.1:54323 while it 
 `postgresql://postgres:postgres@127.0.0.1:54322/postgres`. Both bypass the access rules, so they show
 every row.
 
-To sign in to the local app, first add a user in Studio under **Authentication**. `npm run db:reset`
-erases it, so you need to add it again afterwards. The local copy sends no real email; read password
-reset messages at http://127.0.0.1:54324.
+Sign in to the local app as `weaver@example.com` with the password `local-weaver`. If your local
+copy is older than this login, run `npm run db:reset` once to create it. The local copy sends no
+real email; read password reset messages at http://127.0.0.1:54324.
 
 ### Change the tables
 
