@@ -54,6 +54,13 @@ There is no server code of our own.
   because Postgres lowercases unquoted names.
 - In code, use the enums in `src/enums/`, such as `ProjectStatus.inProgress`, never the bare text. The
   migrations define the choices, and the build fails if the two differ.
+- **Prefer one shared component with options over several specific ones.** Before writing a component,
+  look in `src/components/` for one to use or extend. For example, every button is a `Button` with a
+  `variant`, not a `DeleteProjectButton`. A repeated pattern, such as a card or a field, moves to
+  `src/components/` when a second place needs it.
+- Anything that permanently removes something is a `Button` with the `warning` variant and a
+  `confirmation`.
+- Group a feature's files in folders by page, such as `project-list/`, with its database calls in `api/`.
 - Styles are CSS modules beside each component. Colors and fonts come from the variables in
   `src/styles/theme.css`; each color has one meaning.
 

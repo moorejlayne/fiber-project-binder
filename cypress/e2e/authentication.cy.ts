@@ -23,13 +23,16 @@ describe('Authentication', () => {
 
   it('signs in, stays signed in after a reload, and signs out', () => {
     cy.intercept('POST', signInRequest, { body: session }).as('signIn')
-    cy.intercept('POST', 'http://127.0.0.1:54321/auth/v1/logout*', { statusCode: 204 })
+    cy.intercept('POST', 'http://127.0.0.1:54321/auth/v1/logout*', { statusCode: 204 }).as(
+      'signOut',
+    )
     cy.visit('/')
     submitCredentials()
     cy.wait('@signIn').its('request.body').should('include', { email: account.email })
     cy.contains('button', 'Sign out').should('be.visible')
     cy.reload()
     cy.contains('button', 'Sign out').click()
+    cy.wait('@signOut').its('request.query.scope').should('equal', 'local')
     cy.contains('button', 'Sign in').should('be.visible')
     cy.reload()
     cy.contains('button', 'Sign in').should('be.visible')

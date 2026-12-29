@@ -4,8 +4,8 @@ import {
   AuthWeakPasswordError,
   type Session,
 } from '@supabase/supabase-js'
+import { Button } from '../../components/button/Button'
 import { RequireSession } from './RequireSession'
-import { SignOutButton } from './SignOutButton'
 import type { AuthenticationClient } from './useSession'
 
 type Listener = (event: string, session: Session | null) => void
@@ -48,14 +48,14 @@ const createFakeClient = ({
       updateUser,
     },
   } as unknown as AuthenticationClient
-  return { client, listeners, report, signIn, signOut, requestReset, updateUser }
+  return { client, listeners, report, signIn, requestReset, updateUser }
 }
 
 const mountGate = (client: AuthenticationClient) =>
   cy.mount(
     <RequireSession client={client}>
       <p>Private page</p>
-      <SignOutButton client={client} />
+      <Button onClick={() => void client.auth.signOut()}>Sign out</Button>
     </RequireSession>,
   )
 
@@ -79,7 +79,7 @@ describe('RequireSession', () => {
   })
 
   it('shows the page after signing in, and the form again after signing out', () => {
-    const { client, signIn, signOut } = createFakeClient()
+    const { client, signIn } = createFakeClient()
     mountGate(client)
     submitCredentials()
     cy.contains('Private page').should('be.visible')
@@ -89,7 +89,6 @@ describe('RequireSession', () => {
     })
     cy.contains('button', 'Sign out').click()
     cy.contains('Private page').should('not.exist')
-    cy.wrap(signOut).should('have.been.calledWith', { scope: 'local' })
   })
 
   const failures: [string, Error, string][] = [

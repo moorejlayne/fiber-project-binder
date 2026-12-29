@@ -1,11 +1,6 @@
-import { MemoryRouter } from 'react-router'
+import { mountApp, projectRequests } from '../../cypress/support/mountApp'
 import { ProjectStatus } from '../enums/projectStatus'
 import { ProjectType } from '../enums/projectType'
-import { AppRoutes } from './AppRoutes'
-import { DataProvider } from './DataProvider'
-
-// Every Supabase request is answered here, so these tests need no database.
-const projectRequests = 'http://127.0.0.1:54321/rest/v1/projects*'
 
 const scarf = {
   id: 'scarf-id',
@@ -20,19 +15,10 @@ const untitledDyeing = {
   title: '',
 }
 
-const mountAt = (address: string) =>
-  cy.mount(
-    <DataProvider>
-      <MemoryRouter initialEntries={[address]}>
-        <AppRoutes />
-      </MemoryRouter>
-    </DataProvider>,
-  )
-
 describe('AppRoutes', () => {
   it('groups projects by type and leaves out types without any', () => {
     cy.intercept(projectRequests, { body: [untitledDyeing, scarf] })
-    mountAt('/')
+    mountApp('/')
     cy.contains('h1', 'My projects').should('be.visible')
     cy.get('h2').then((headings) => {
       const headingTexts = [...headings].map((heading) => heading.textContent)
@@ -44,20 +30,20 @@ describe('AppRoutes', () => {
 
   it('says when projects are loading and when there are none', () => {
     cy.intercept(projectRequests, { body: [], delay: 300 })
-    mountAt('/')
+    mountApp('/')
     cy.contains('[role=status]', 'Loading…').should('be.visible')
     cy.contains('[role=status]', 'No projects yet.').should('be.visible')
   })
 
   it('says when projects cannot be loaded', () => {
     cy.intercept(projectRequests, { statusCode: 400, body: { message: 'Made-up failure' } })
-    mountAt('/')
+    mountApp('/')
     cy.contains('[role=alert]', 'could not be loaded').should('be.visible')
   })
 
   it('shows one project', () => {
     cy.intercept(projectRequests, { body: [scarf], delay: 300 }).as('project')
-    mountAt('/projects/scarf-id')
+    mountApp('/projects/scarf-id')
     cy.contains('[role=status]', 'Loading…').should('be.visible')
     cy.contains('h1', 'Twill scarf').should('be.visible')
     cy.title().should('equal', 'Twill scarf · Fiber Project Binder')
@@ -66,7 +52,7 @@ describe('AppRoutes', () => {
 
   it('says when a project does not exist', () => {
     cy.intercept(projectRequests, { body: [] })
-    mountAt('/projects/missing-id')
+    mountApp('/projects/missing-id')
     cy.contains('h1', 'Page not found').should('be.visible')
   })
 
@@ -75,13 +61,13 @@ describe('AppRoutes', () => {
       statusCode: 400,
       body: { code: '22P02', message: 'invalid input syntax for type uuid' },
     })
-    mountAt('/projects/not-an-id')
+    mountApp('/projects/not-an-id')
     cy.contains('h1', 'Page not found').should('be.visible')
   })
 
   it('says when a project cannot be loaded', () => {
     cy.intercept(projectRequests, { statusCode: 400, body: { message: 'Made-up failure' } })
-    mountAt('/projects/scarf-id')
+    mountApp('/projects/scarf-id')
     cy.contains('[role=alert]', 'could not be loaded').should('be.visible')
   })
 })

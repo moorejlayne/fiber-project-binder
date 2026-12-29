@@ -1,10 +1,6 @@
 import { useState } from 'react'
-import {
-  AuthenticationField,
-  AuthenticationForm,
-  AuthenticationLinkButton,
-  AuthenticationPage,
-} from './AuthenticationForm'
+import { Button } from '../../components/button/Button'
+import { AuthenticationField, AuthenticationForm, AuthenticationPage } from './AuthenticationForm'
 import { describeError } from './describeError'
 import type { AuthenticationClient } from './useSession'
 
@@ -18,7 +14,9 @@ export const ForgotPasswordForm = ({
 }) => {
   const [isSent, setIsSent] = useState(false)
   const backButton = (
-    <AuthenticationLinkButton onClick={onBack}>Back to sign in</AuthenticationLinkButton>
+    <Button variant="tertiary" onClick={onBack}>
+      Back to sign in
+    </Button>
   )
 
   if (isSent)

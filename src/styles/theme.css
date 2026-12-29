@@ -1,4 +1,4 @@
-/* Colors are named after natural dyes. Each has one meaning, so use it only for that. */
+/* Colors are named after natural dyes. Each name has one meaning, so use it only for that. */
 :root {
   --color-paper: #f6f4ef;
   --color-paper-raised: #ffffff;
@@ -9,6 +9,7 @@
   --color-status-planning: #35496b; /* indigo */
   --color-status-in-progress: #a8443c; /* madder */
   --color-status-completed: #8c7a2e; /* weld */
+  --color-warning: #a8443c; /* madder too: errors, and buttons that permanently remove something */
   --color-favorite: #9c4f63; /* cochineal */
 
   --color-type-weaving: #8a6d4b; /* walnut */

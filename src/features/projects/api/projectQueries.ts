@@ -1,5 +1,5 @@
 import { queryOptions } from '@tanstack/react-query'
-import { supabase } from '../../services/supabase/client'
+import { supabase } from '../../../services/supabase/client'
 
 /** What the pages load for each project. */
 export const projectColumns = 'id, type, status, title, sort_key'

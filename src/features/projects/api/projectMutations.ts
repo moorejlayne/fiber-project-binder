@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { generateKeyBetween } from 'fractional-indexing'
-import { ProjectType } from '../../enums/projectType'
-import { supabase } from '../../services/supabase/client'
+import { ProjectType } from '../../../enums/projectType'
+import { supabase } from '../../../services/supabase/client'
 import { projectColumns, projectListQuery, projectQuery } from './projectQueries'
 
 /** Today where the person is, as the database stores dates. toISOString would give the date in UTC. */
