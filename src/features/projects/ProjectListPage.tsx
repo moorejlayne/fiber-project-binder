@@ -4,6 +4,7 @@ import buttonStyles from '../../components/button/Button.module.css'
 import { PageHeader } from '../../components/layout/PageHeader'
 import { StatusMessage } from '../../components/layout/StatusMessage'
 import { ProjectType } from '../../enums/projectType'
+import { NewProjectButton } from './NewProjectButton'
 import { projectStatusLabels, projectTypeLabels, titleOrPlaceholder } from './projectLabels'
 import styles from './ProjectListPage.module.css'
 import { projectListQuery } from './projectQueries'
@@ -14,6 +15,7 @@ export const ProjectListPage = () => (
       <Link to="/yarn-library" className={buttonStyles.button}>
         Yarn library
       </Link>
+      <NewProjectButton />
     </PageHeader>
     <ProjectSections />
   </>

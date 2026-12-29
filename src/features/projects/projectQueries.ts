@@ -1,12 +1,15 @@
 import { queryOptions } from '@tanstack/react-query'
 import { supabase } from '../../services/supabase/client'
 
+/** What the pages load for each project. */
+export const projectColumns = 'id, type, status, title, sort_key'
+
 export const projectListQuery = queryOptions({
   queryKey: ['projects'],
   queryFn: async ({ signal }) => {
     const { data } = await supabase
       .from('projects')
-      .select('id, type, status, title')
+      .select(projectColumns)
       .order('sort_key')
       .abortSignal(signal)
       .throwOnError()
@@ -24,7 +27,7 @@ export const projectQuery = (projectId: string) =>
     queryFn: async ({ signal }) => {
       const { data, error } = await supabase
         .from('projects')
-        .select('id, type, status, title')
+        .select(projectColumns)
         .eq('id', projectId)
         .abortSignal(signal)
         .maybeSingle()

@@ -3,6 +3,7 @@ import { useParams } from 'react-router'
 import { NotFoundPage } from '../../components/layout/NotFoundPage'
 import { PageHeader } from '../../components/layout/PageHeader'
 import { StatusMessage } from '../../components/layout/StatusMessage'
+import { DeleteProjectButton } from './DeleteProjectButton'
 import { titleOrPlaceholder } from './projectLabels'
 import { projectQuery } from './projectQueries'
 
@@ -16,7 +17,9 @@ export const ProjectDetailPage = () => {
 
   return (
     <>
-      <PageHeader title={titleOrPlaceholder(project.title)} showBackLink />
+      <PageHeader title={titleOrPlaceholder(project.title)} showBackLink>
+        <DeleteProjectButton project={project} />
+      </PageHeader>
       <StatusMessage>Planning, progress and finishing details will go here.</StatusMessage>
     </>
   )

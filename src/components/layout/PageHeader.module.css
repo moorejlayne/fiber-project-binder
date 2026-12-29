@@ -18,3 +18,9 @@
   gap: 10px;
   margin-bottom: 20px;
 }
+
+.row h1 {
+  flex: 1;
+  min-width: min(100%, 200px);
+  overflow-wrap: anywhere;
+}
