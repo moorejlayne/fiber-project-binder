@@ -397,6 +397,7 @@ export type Database = {
         Row: {
           fringe_per_project_in: number | null
           holes_per_tablet: number | null
+          kind: Database['public']['Enums']['weaving_kind']
           loom_waste_in: number | null
           owner_id: string
           picks_per_project: number | null
@@ -422,6 +423,7 @@ export type Database = {
         Insert: {
           fringe_per_project_in?: number | null
           holes_per_tablet?: number | null
+          kind?: Database['public']['Enums']['weaving_kind']
           loom_waste_in?: number | null
           owner_id?: string
           picks_per_project?: number | null
@@ -446,6 +448,7 @@ export type Database = {
         Update: {
           fringe_per_project_in?: number | null
           holes_per_tablet?: number | null
+          kind?: Database['public']['Enums']['weaving_kind']
           loom_waste_in?: number | null
           owner_id?: string
           picks_per_project?: number | null
@@ -594,6 +597,7 @@ export type Database = {
       fiber: 'cotton' | 'tencelBamboo' | 'wool' | 'silk' | 'mixed' | 'other'
       project_status: 'planning' | 'inProgress' | 'completed'
       project_type: 'weaving' | 'spinning' | 'dyeing'
+      weaving_kind: 'multiShaft' | 'inkle' | 'tablet' | 'tapestry'
       wif_drive: 'treadled' | 'liftplan'
       wif_shed: 'rising' | 'sinking'
       yardage_role: 'warp' | 'weft' | 'both'
@@ -724,6 +728,7 @@ export const Constants = {
       fiber: ['cotton', 'tencelBamboo', 'wool', 'silk', 'mixed', 'other'],
       project_status: ['planning', 'inProgress', 'completed'],
       project_type: ['weaving', 'spinning', 'dyeing'],
+      weaving_kind: ['multiShaft', 'inkle', 'tablet', 'tapestry'],
       wif_drive: ['treadled', 'liftplan'],
       wif_shed: ['rising', 'sinking'],
       yardage_role: ['warp', 'weft', 'both'],

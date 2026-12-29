@@ -175,6 +175,18 @@ test('weaving without shafts is allowed, with optional tablet details', async ()
   await rejects(() => addDetails('tablet_count', '0'), /check/)
   await rejects(() => addDetails('holes_per_tablet', '0'), /check/)
 })
+test('weaving is multi-shaft unless told otherwise, and changing the kind keeps the other fields', async () => {
+  const projectId = await createProject()
+  await database.query('insert into weaving_details(project_id, shafts) values($1, 8)', [projectId])
+  const details = () =>
+    firstRow('select kind, shafts from weaving_details where project_id = $1', [projectId])
+  assert.deepEqual(await details(), { kind: 'multiShaft', shafts: 8 })
+
+  await database.query(`update weaving_details set kind = 'inkle' where project_id = $1`, [
+    projectId,
+  ])
+  assert.deepEqual(await details(), { kind: 'inkle', shafts: 8 })
+})
 test('fixed choices accept only the exact camelCase code', async () => {
   const projectId = await createProject()
   const update = (column: string, value: string) =>

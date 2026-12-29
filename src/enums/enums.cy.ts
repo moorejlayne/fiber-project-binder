@@ -4,6 +4,7 @@ import { CardSection } from './cardSection'
 import { Fiber } from './fiber'
 import { ProjectStatus } from './projectStatus'
 import { ProjectType } from './projectType'
+import { WeavingKind } from './weavingKind'
 import { WifDrive } from './wifDrive'
 import { WifShed } from './wifShed'
 import { YardageRole } from './yardageRole'
@@ -15,6 +16,7 @@ const enumsByDatabaseName = {
   fiber: Fiber,
   project_status: ProjectStatus,
   project_type: ProjectType,
+  weaving_kind: WeavingKind,
   wif_drive: WifDrive,
   wif_shed: WifShed,
   yardage_role: YardageRole,
