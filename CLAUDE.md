@@ -58,6 +58,8 @@ There is no server code of our own.
   look in `src/components/` for one to use or extend. For example, every button is a `Button` with a
   `variant`, not a `DeleteProjectButton`. A repeated pattern, such as a card or a field, moves to
   `src/components/` when a second place needs it.
+- Edits save by themselves through `useAutosave`, which keeps them until the database has them. There
+  are no save buttons on project pages.
 - Anything that permanently removes something is a `Button` with the `warning` variant and a
   `confirmation`.
 - Group a feature's files in subfolders, such as `project-list/` for a page and `api/` for database

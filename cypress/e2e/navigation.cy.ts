@@ -26,7 +26,7 @@ describe('Navigation', () => {
     cy.contains('a', 'Twill scarf').click()
     cy.location('pathname').should('equal', '/projects/scarf-id')
     cy.reload()
-    cy.contains('h1', 'Twill scarf').should('be.visible')
+    cy.get('h1 input').should('have.value', 'Twill scarf')
 
     cy.contains('a', 'Fiber Project Binder').click()
     cy.contains('a', 'Yarn library').click()

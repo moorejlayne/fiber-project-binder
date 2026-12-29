@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { Link, Outlet } from 'react-router'
 import { AppFooter } from '../footer/AppFooter'
+import { SaveStatus } from '../messages/SaveStatus'
 import styles from './AppLayout.module.css'
 
 /** The bar at the top of every page, with the page itself and the version below. */
@@ -10,6 +11,7 @@ export const AppLayout = ({ account }: { account: ReactNode }) => (
       <Link to="/" className={styles.name}>
         Fiber Project Binder
       </Link>
+      <SaveStatus />
       {account}
     </header>
     <main className={styles.page}>

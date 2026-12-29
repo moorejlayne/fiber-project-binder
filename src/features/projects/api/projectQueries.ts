@@ -1,15 +1,22 @@
 import { queryOptions } from '@tanstack/react-query'
 import { supabase } from '../../../services/supabase/client'
 
-/** What the pages load for each project. */
-export const projectColumns = 'id, type, status, title, sort_key'
+const listColumns = 'id, type, status, title, sort_key'
+
+/** What a project page loads from the projects table, for any type of project. */
+export const sharedDetailColumns =
+  'id, type, status, title, summary, description, project_date, fiber, favorite'
+export const weavingDetailColumns = 'kind, shafts, tablet_count, holes_per_tablet, structure'
+/** Everything a project page loads. weaving_details is null until its first edit. */
+export const detailColumns =
+  `${sharedDetailColumns}, weaving_details(${weavingDetailColumns})` as const
 
 export const projectListQuery = queryOptions({
   queryKey: ['projects'],
   queryFn: async ({ signal }) => {
     const { data } = await supabase
       .from('projects')
-      .select(projectColumns)
+      .select(listColumns)
       .order('sort_key')
       .abortSignal(signal)
       .throwOnError()
@@ -20,18 +27,22 @@ export const projectListQuery = queryOptions({
 /** Postgres reports this when an id in the address is not a valid UUID. */
 const invalidIdCode = '22P02'
 
+const loadProject = async (projectId: string, signal: AbortSignal) => {
+  const { data, error } = await supabase
+    .from('projects')
+    .select(detailColumns)
+    .eq('id', projectId)
+    .abortSignal(signal)
+    .maybeSingle()
+  if (error && error.code !== invalidIdCode) throw error
+  return data
+}
+
+export type Project = NonNullable<Awaited<ReturnType<typeof loadProject>>>
+
 /** Loads one project, or null if there is none with this id. */
 export const projectQuery = (projectId: string) =>
   queryOptions({
     queryKey: ['projects', projectId],
-    queryFn: async ({ signal }) => {
-      const { data, error } = await supabase
-        .from('projects')
-        .select(projectColumns)
-        .eq('id', projectId)
-        .abortSignal(signal)
-        .maybeSingle()
-      if (error && error.code !== invalidIdCode) throw error
-      return data
-    },
+    queryFn: ({ signal }) => loadProject(projectId, signal),
   })

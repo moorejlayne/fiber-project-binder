@@ -1,0 +1,23 @@
+.details {
+  display: grid;
+  gap: 4px;
+  margin-bottom: 28px;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 14px;
+  margin-top: 4px;
+}
+
+.type {
+  color: var(--color-ink-muted);
+  font-family: var(--font-metadata);
+  font-size: 12px;
+}
+
+.structure {
+  flex: 1 1 260px;
+}

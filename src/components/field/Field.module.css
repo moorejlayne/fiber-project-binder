@@ -1,0 +1,65 @@
+.field {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  min-width: 0;
+}
+
+.label {
+  flex: none;
+  color: var(--color-ink-muted);
+  font-family: var(--font-metadata);
+  font-size: 12px;
+}
+
+.hiddenLabel {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Quiet until used: no border, and a background only when pointed at or focused. */
+.input {
+  min-width: 0;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  field-sizing: content;
+}
+
+/* Lines the text up with the page. */
+.hiddenLabel + .input {
+  flex: 1;
+  margin: 0 -6px;
+}
+
+textarea.input {
+  resize: vertical;
+}
+
+.input:hover,
+.input:focus {
+  background: var(--color-paper-raised);
+}
+
+.input:invalid {
+  color: var(--color-warning);
+  outline: 2px solid var(--color-warning);
+}
+
+.number {
+  min-width: 4em;
+}
+
+/* Smaller text makes iPhones zoom in on a focused field. */
+@media (pointer: coarse) {
+  .input {
+    font-size: max(16px, 1em);
+  }
+}

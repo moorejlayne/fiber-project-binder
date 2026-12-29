@@ -1,0 +1,126 @@
+import { type ComponentProps, type ReactNode, useState } from 'react'
+import styles from './Field.module.css'
+
+type FieldProperties = {
+  label: string
+  /** For a field whose meaning is clear without its label. Screen readers still read it. */
+  isLabelHidden?: boolean
+}
+
+const Field = ({
+  label,
+  isLabelHidden = false,
+  children,
+}: FieldProperties & { children: ReactNode }) => (
+  <label className={styles.field}>
+    <span className={isLabelHidden ? styles.hiddenLabel : styles.label}>{label}</span>
+    {children}
+  </label>
+)
+
+/** Text on one line, or on several with isMultiline, where the box grows with the text. */
+export const TextField = ({
+  label,
+  isLabelHidden,
+  value,
+  onChange,
+  isMultiline = false,
+  placeholder,
+}: FieldProperties & {
+  value: string
+  onChange: (value: string) => void
+  isMultiline?: boolean
+  placeholder?: string
+}) => {
+  const shared = {
+    className: styles.input,
+    value,
+    placeholder,
+    onChange: (event: { target: { value: string } }) => onChange(event.target.value),
+  }
+  return (
+    <Field label={label} isLabelHidden={isLabelHidden}>
+      {isMultiline ? <textarea rows={2} {...shared} /> : <input type="text" {...shared} />}
+    </Field>
+  )
+}
+
+/** A date as the database stores it, such as 2027-01-05, or null when there is none. */
+export const DateField = ({
+  value,
+  onChange,
+  ...fieldProperties
+}: FieldProperties & { value: string | null; onChange: (value: string | null) => void }) => (
+  <Field {...fieldProperties}>
+    <input
+      type="date"
+      max="9999-12-31"
+      className={styles.input}
+      value={value ?? ''}
+      onChange={(event) => onChange(event.target.value || null)}
+    />
+  </Field>
+)
+
+/**
+ * A number, or null when empty. Text that is not an allowed number is marked and never passed on. On
+ * leaving the field, the last allowed number comes back.
+ */
+export const NumberField = ({
+  label,
+  isLabelHidden,
+  value,
+  onChange,
+  ...limits
+}: FieldProperties & {
+  value: number | null
+  onChange: (value: number | null) => void
+} & Pick<ComponentProps<'input'>, 'min' | 'max' | 'step'>) => {
+  const [typedText, setTypedText] = useState<string>()
+  return (
+    <Field label={label} isLabelHidden={isLabelHidden}>
+      <input
+        type="number"
+        className={`${styles.input} ${styles.number}`}
+        {...limits}
+        value={typedText ?? value ?? ''}
+        onChange={(event) => {
+          const { value: text, validity } = event.target
+          setTypedText(text)
+          if (validity.valid) onChange(text === '' ? null : Number(text))
+        }}
+        onBlur={() => setTypedText(undefined)}
+      />
+    </Field>
+  )
+}
+
+/** A choice from a fixed set. With emptyLabel, it can also be left unset, as null. */
+export const SelectField = <Value extends string | null>({
+  value,
+  onChange,
+  choiceLabels,
+  emptyLabel,
+  ...fieldProperties
+}: FieldProperties & {
+  value: Value
+  onChange: (value: Value) => void
+  /** The text for each choice, in the order to list them. */
+  choiceLabels: Record<NonNullable<Value>, string>
+  emptyLabel?: string
+}) => (
+  <Field {...fieldProperties}>
+    <select
+      className={styles.input}
+      value={value ?? ''}
+      onChange={(event) => onChange((event.target.value || null) as Value)}
+    >
+      {emptyLabel && <option value="">{emptyLabel}</option>}
+      {Object.entries<string>(choiceLabels).map(([choice, choiceLabel]) => (
+        <option key={choice} value={choice}>
+          {choiceLabel}
+        </option>
+      ))}
+    </select>
+  </Field>
+)

@@ -27,7 +27,7 @@ describe('New project', () => {
         expect(project.id).to.match(/^[0-9a-f-]{36}$/)
         expect(project.sort_key < scarf.sort_key).to.equal(true)
       })
-    cy.contains('h1', 'Untitled project').should('be.visible')
+    cy.get('h1 input').should('have.value', '').and('have.attr', 'placeholder', 'Untitled project')
   })
 
   it('creates the first project', () => {
@@ -36,7 +36,7 @@ describe('New project', () => {
     mountApp('/')
     cy.contains('button', 'New project').click()
     cy.wait('@create').its('request.body.sort_key').should('be.a', 'string').and('not.be.empty')
-    cy.contains('h1', 'Twill scarf').should('be.visible')
+    cy.get('h1 input').should('have.value', 'Twill scarf')
   })
 
   it('says when creating fails, and can be tried again', () => {
