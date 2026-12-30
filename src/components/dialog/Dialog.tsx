@@ -32,6 +32,9 @@ export const Dialog = ({
     return () => dialog?.close()
   }, [])
 
+  const heading = <h2 id={titleId}>{title}</h2>
+  const buttons = <div className={styles.actions}>{actions}</div>
+
   return (
     <dialog
       ref={dialogReference}
@@ -52,9 +55,21 @@ export const Dialog = ({
       }}
     >
       <div className={styles.content}>
-        <h2 id={titleId}>{title}</h2>
-        {children}
-        <div className={styles.actions}>{actions}</div>
+        {layout === 'window' ? (
+          <>
+            <div className={styles.header}>
+              {heading}
+              {buttons}
+            </div>
+            {children}
+          </>
+        ) : (
+          <>
+            {heading}
+            {children}
+            {buttons}
+          </>
+        )}
       </div>
     </dialog>
   )

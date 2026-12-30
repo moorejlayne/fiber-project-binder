@@ -2,6 +2,11 @@
   /* What a page pins goes below the bar, which is itself pinned on all but phones. */
   --app-bar-height: 48px;
   --page-top-space: 8px;
+
+  /* The footer is at the bottom of the window, or below the page if that is longer. */
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
 }
 
 .bar,

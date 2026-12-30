@@ -103,7 +103,9 @@
   background: var(--color-paper-raised);
 }
 
-.input:invalid {
+/* A required field is only marked once someone has left it or pressed the button of its form. */
+.input:invalid:not(:required),
+.input:user-invalid {
   color: var(--color-warning);
   outline: 2px solid var(--color-warning);
 }
@@ -131,5 +133,10 @@
   .input,
   .choiceWidth {
     font-size: max(16px, 1em);
+  }
+
+  /* Only the text that is typed has to be that large. */
+  .input::placeholder {
+    font-size: 14px;
   }
 }

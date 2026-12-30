@@ -63,7 +63,12 @@ export const TabPanel = ({
   selectedTab: string
   children: ReactNode
 }) => (
-  <div role="tabpanel" id={panelId(groupId)} aria-labelledby={tabId(groupId, selectedTab)}>
+  <div
+    role="tabpanel"
+    id={panelId(groupId)}
+    aria-labelledby={tabId(groupId, selectedTab)}
+    className={styles.panel}
+  >
     {children}
   </div>
 )

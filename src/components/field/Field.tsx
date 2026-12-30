@@ -7,15 +7,20 @@ type FieldProperties = {
   label: string
   /** For a field whose meaning is clear without its label. Screen readers still read it. */
   isLabelHidden?: boolean
+  /** Adds a mark to the label. A form cannot be submitted while the field is blank. */
+  isRequired?: boolean
 }
 
 const Field = ({
   label,
   isLabelHidden = false,
+  isRequired = false,
   children,
 }: FieldProperties & { children: ReactNode }) => (
   <label className={styles.field}>
-    <span className={isLabelHidden ? styles.hiddenLabel : styles.label}>{label}</span>
+    <span className={isLabelHidden ? styles.hiddenLabel : styles.label}>
+      {isRequired ? `${label} *` : label}
+    </span>
     {children}
   </label>
 )
@@ -32,6 +37,7 @@ const inputClassName = (isEmpty: boolean, extraClassName = '') =>
 export const TextField = ({
   label,
   isLabelHidden,
+  isRequired,
   value,
   onChange,
   multiline,
@@ -52,11 +58,19 @@ export const TextField = ({
     value,
     placeholder,
     autoFocus: isFocusedAtFirst,
+    required: isRequired,
     onChange: (event: { target: { value: string } }) => onChange(event.target.value),
   }
   return (
-    <Field label={label} isLabelHidden={isLabelHidden}>
-      {multiline === undefined && <input type="text" {...shared} />}
+    <Field label={label} isLabelHidden={isLabelHidden} isRequired={isRequired}>
+      {multiline === undefined && (
+        <input
+          type="text"
+          {...shared}
+          // Browsers take spaces for an answer. They add the title to their message.
+          {...(isRequired && { pattern: '.*\\S.*', title: 'More than spaces' })}
+        />
+      )}
       {multiline === 'grows' && (
         <ScrollableTextArea
           rows={4}
@@ -151,6 +165,7 @@ export const SelectField = <Value extends string | null>({
     <span className={styles.choice}>
       <select
         className={inputClassName(value === null)}
+        required={fieldProperties.isRequired}
         value={value ?? ''}
         onChange={(event) => onChange((event.target.value || null) as Value)}
       >

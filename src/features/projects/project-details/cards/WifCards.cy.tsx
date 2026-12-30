@@ -72,6 +72,15 @@ const wifFile = (text: string, fileName: string) => ({
 })
 
 describe('WIF cards', () => {
+  it('does not offer to drop files on a phone', () => {
+    cy.stub(window, 'matchMedia')
+      .callThrough()
+      .withArgs('(pointer: coarse)')
+      .returns({ matches: true })
+    showProject([])
+    section('Brainstorming').contains('button', /^\+ Add images or WIFs$/)
+  })
+
   it('show the cloth, the tie-up unless it is a liftplan, and the counts', () => {
     cy.intercept('GET', wifRequests, (request) => {
       request.reply({

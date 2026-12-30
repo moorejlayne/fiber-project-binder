@@ -4,6 +4,16 @@
   box-sizing: border-box;
 }
 
+/* The room for a scroll bar stays when it goes, so that nothing moves sideways. */
+html {
+  scrollbar-gutter: stable;
+}
+
+/* The page behind an open dialog stays where it is. */
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+
 body {
   margin: 0;
   background: var(--color-paper);

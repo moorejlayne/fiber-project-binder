@@ -211,6 +211,50 @@ describe('DraftViewer', () => {
     zoomIs('120%')
   })
 
+  it('zooms with two fingers, and moves with them', () => {
+    show(largeWif)
+    zoomIs('100%')
+    /** Two fingers, one above the other. */
+    const touch = (type: string, top: number, bottom: number, cancelable = true) =>
+      draftArea().then(($area) => {
+        const area = $area[0]!
+        const corner = area.getBoundingClientRect()
+        const touches = [top, bottom].map(
+          (distance, identifier) =>
+            new Touch({
+              identifier,
+              target: area,
+              clientX: corner.left + 300,
+              clientY: corner.top + distance,
+            }),
+        )
+        const event = new TouchEvent(type, {
+          touches: type === 'touchend' ? touches.slice(1) : touches,
+          bubbles: true,
+          cancelable,
+        })
+        area.dispatchEvent(event)
+        expect(event.defaultPrevented).to.equal(cancelable && type !== 'touchend')
+      })
+    touch('touchstart', 250, 350)
+    touch('touchmove', 200, 400)
+    zoomIs('200%')
+    let scrollTop = 0
+    draftArea().then(($area) => {
+      scrollTop = $area[0]!.scrollTop
+    })
+    touch('touchmove', 150, 350)
+    draftArea().should(($area) => expect($area[0]!.scrollTop).to.be.closeTo(scrollTop + 50, 1))
+    // The browser was already scrolling, and moves the draft by itself.
+    touch('touchmove', 100, 300, false)
+    draftArea().should(($area) => expect($area[0]!.scrollTop).to.be.closeTo(scrollTop + 50, 1))
+    touch('touchend', 100, 300)
+    draftArea().then(($area) => {
+      $area[0]!.dispatchEvent(new TouchEvent('touchmove', { bubbles: true, cancelable: true }))
+    })
+    zoomIs('200%')
+  })
+
   it('lists what is wrong with a file, and still draws the rest', () => {
     show(makeWif(makeSection('THREADING', [1, 2])))
     cy.contains('li', 'no treadling or liftplan').should('be.visible')

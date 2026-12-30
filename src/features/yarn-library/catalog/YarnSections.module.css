@@ -6,3 +6,10 @@
   max-width: 760px;
   margin-bottom: 28px;
 }
+
+/* The choices of a filter are below its label there, so the search needs no room to line up with them. */
+@media (max-width: 760px) {
+  .controls {
+    --field-label-width: auto;
+  }
+}

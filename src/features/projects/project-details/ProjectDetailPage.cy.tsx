@@ -4,6 +4,8 @@ import {
   projectRequests,
   weavingDetailRequests,
 } from '../../../../cypress/support/mountApp'
+import { CardKind } from '../../../enums/cardKind'
+import { CardSection } from '../../../enums/cardSection'
 import { Fiber } from '../../../enums/fiber'
 import { ProjectStatus } from '../../../enums/projectStatus'
 import { ProjectType } from '../../../enums/projectType'
@@ -232,6 +234,37 @@ describe('Edit project', () => {
           })
         topOf('[role=tabpanel]').should('be.lessThan', 0)
       })
+
+    it('keeps a card that is in use below what is pinned', () => {
+      cy.intercept('GET', cardRequests, {
+        body: [
+          {
+            id: 'note-id',
+            section: CardSection.brainstorming,
+            kind: CardKind.note,
+            body: 'Try a darker border.',
+            sort_key: 'a0',
+            photo: null,
+            wif: null,
+          },
+        ],
+      })
+      openLongPage(1100, 800)
+      cy.contains('li', 'Try a darker border.').find('textarea').focus()
+      cy.get('[role=tablist]').then((tabList) => {
+        const { bottom } = tabList.get(0).getBoundingClientRect()
+        cy.contains('li', 'Try a darker border.').then((card) => {
+          const { left, top } = card.get(0).getBoundingClientRect()
+          cy.scrollTo(0, window.scrollY + top - bottom + 30)
+          cy.document().should((page) => {
+            expect(card.get(0).getBoundingClientRect().top).to.be.lessThan(bottom)
+            expect(card.get(0).contains(page.elementFromPoint(left + 30, bottom - 10))).to.equal(
+              false,
+            )
+          })
+        })
+      })
+    })
 
     for (const [width, height] of [
       [375, 700],

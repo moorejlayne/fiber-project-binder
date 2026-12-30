@@ -39,3 +39,17 @@
 .results dd {
   margin: 0;
 }
+
+/* A note about missing numbers takes as many lines as it needs, rather than widening the page. */
+@media (max-width: 760px) {
+  .results {
+    grid-template-columns: max-content minmax(0, 1fr);
+    grid-auto-rows: minmax(24px, auto);
+    column-gap: 16px;
+  }
+
+  .note {
+    font-size: 11px;
+    white-space: normal;
+  }
+}

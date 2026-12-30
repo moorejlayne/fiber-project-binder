@@ -10,10 +10,9 @@ import { toggleChoice, useStoredChoices } from '../../../services/storage/useSto
 import { fiberLabels } from '../../projects/projectLabels'
 import type { LibraryYarn } from '../api/libraryQueries'
 import { groupByLine } from '../groupByLine'
+import { listBrands } from './listBrands'
 import { matchesYarn } from './matchesYarn'
 import styles from './YarnSections.module.css'
-
-const listBrands = (yarns: LibraryYarn[]) => [...new Set(yarns.map(({ brand }) => brand))]
 
 type RenderYarn = (yarn: LibraryYarn, isLineShown: boolean) => ReactNode
 
@@ -125,7 +124,7 @@ const CustomYarns = ({
   children: ReactNode
 }) => (
   <Section title={`Custom yarns (${yarns.length.toLocaleString()})`}>
-    {listBrands(yarns).map((brand) => (
+    {[...new Set(yarns.map(({ brand }) => brand))].map((brand) => (
       <Section key={brand} level={3} title={brand || 'No brand'}>
         <CardGrid isCompact>
           {yarns

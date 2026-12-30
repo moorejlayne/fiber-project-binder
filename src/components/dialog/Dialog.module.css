@@ -5,6 +5,7 @@
   background: var(--color-paper-raised);
   color: var(--color-ink);
   overflow-wrap: anywhere;
+  overscroll-behavior: contain;
 }
 
 .question {
@@ -31,16 +32,35 @@
 }
 
 /* The buttons are beside the title, which leaves more height for the content. */
-.window h2 {
-  /* Two buttons fit there. */
-  margin: 0 260px 0 0;
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
 }
 
-.window .actions {
-  position: absolute;
-  top: 18px;
-  right: 22px;
+/* Always on one line. The buttons go below it if they leave too little room, and a long file name is cut off. */
+.header h2 {
+  flex: 1 1 160px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.header .actions {
   margin: 0;
+}
+
+@media (max-width: 760px) {
+  .window {
+    width: calc(100vw - 24px);
+    height: calc(100dvh - 24px);
+  }
+
+  .window .content {
+    padding: 14px;
+  }
 }
 
 .picture {

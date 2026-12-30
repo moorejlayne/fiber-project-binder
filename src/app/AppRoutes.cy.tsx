@@ -28,6 +28,16 @@ describe('AppRoutes', () => {
     cy.contains('section', 'Dyeing').should('contain', 'Untitled project')
   })
 
+  it('has the version at the bottom of the window when the page is short', () => {
+    mountApp('/nowhere')
+    cy.contains('Page not found').should('be.visible')
+    cy.get('footer').should((footer) => {
+      expect(footer.get(0).getBoundingClientRect().bottom).to.equal(
+        Cypress.config('viewportHeight'),
+      )
+    })
+  })
+
   it('says when projects are loading and when there are none', () => {
     cy.intercept(projectRequests, { body: [], delay: 300 })
     mountApp('/')

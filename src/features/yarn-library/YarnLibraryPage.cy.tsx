@@ -47,6 +47,29 @@ describe('Yarn catalog', () => {
     cy.contains('Heather').should('not.exist')
   })
 
+  it('starts with the brands used most, and ends with Euroflax and brands of only wool', () => {
+    const brands: [string, Fiber][] = [
+      ['A Wool Mill', Fiber.wool],
+      ['Euroflax', Fiber.linen],
+      ['Maurice Brassard', Fiber.cotton],
+      ['Mixed Mill', Fiber.wool],
+      ['Mixed Mill', Fiber.cotton],
+      ['UKI Supreme', Fiber.cotton],
+    ]
+    showLibrary(
+      ...brands.map(([brand, fiber], index) => makeYarn(`Color ${index}`, { brand, fiber })),
+    )
+    cy.get('h3').should((titles) => {
+      expect([...titles].map((title) => title.textContent)).to.deep.equal([
+        'Maurice Brassard',
+        'UKI Supreme',
+        'Mixed Mill',
+        'A Wool Mill',
+        'Euroflax',
+      ])
+    })
+  })
+
   it('opens what a search finds, and closes it when the search is cleared', () => {
     showLibrary(indigo, madder, heather)
     cy.contains('label', 'Search').find('input').type('mill MADDER')

@@ -18,6 +18,17 @@ import styles from './DraftViewer.module.css'
 /** How much one press of a zoom button changes the size. */
 const zoomStep = 0.25
 
+/** How far apart two fingers are, and the point between them. */
+const measureFingers = ({ touches }: TouchEvent, scroller: HTMLElement) => {
+  const [first, second] = [touches[0]!, touches[1]!]
+  const { left, top } = scroller.getBoundingClientRect()
+  return {
+    distance: Math.hypot(first.clientX - second.clientX, first.clientY - second.clientY),
+    left: (first.clientX + second.clientX) / 2 - left,
+    top: (first.clientY + second.clientY) / 2 - top,
+  }
+}
+
 const readColors = (): ChartColors => {
   const style = getComputedStyle(document.documentElement)
   return {
@@ -61,6 +72,8 @@ export const DraftCanvas = ({
   /** The point that stays where it is while zooming, in pixels from the corner of the visible part. */
   const zoomPoint = useRef<{ left: number; top: number }>(null)
   const dragStart = useRef({ left: 0, top: 0 })
+  /** Where two fingers on the draft were last, or null without them. */
+  const fingers = useRef<ReturnType<typeof measureFingers>>(null)
 
   const pixelRatio = window.devicePixelRatio
   const fittingCellSize = getFittingCellSize(chart, viewSize.width, pixelRatio)
@@ -134,9 +147,44 @@ export const DraftCanvas = ({
     return () => scroller.removeEventListener('wheel', zoomByWheel)
   }, [fittingCellSize])
 
+  // The same with two fingers on a touch screen, which can also move the draft. One finger scrolls it by itself.
+  useEffect(() => {
+    const scroller = scrollerReference.current!
+    const startOrStop = (event: TouchEvent) => {
+      fingers.current = event.touches.length === 2 ? measureFingers(event, scroller) : null
+      if (fingers.current) event.preventDefault()
+    }
+    const zoomByFingers = (event: TouchEvent) => {
+      const before = fingers.current
+      if (!before) return
+      const now = measureFingers(event, scroller)
+      fingers.current = now
+      // When the browser was already scrolling, it cannot be stopped, and moves the draft by itself.
+      if (event.cancelable) {
+        event.preventDefault()
+        scroller.scrollLeft += before.left - now.left
+        scroller.scrollTop += before.top - now.top
+      }
+      zoomPoint.current = { left: now.left, top: now.top }
+      const change = now.distance / Math.max(1, before.distance)
+      setWantedCellSize((size) => limitCellSize(size * change, fittingCellSize))
+    }
+    const listening = new AbortController()
+    const options = { passive: false, signal: listening.signal }
+    scroller.addEventListener('touchstart', startOrStop, options)
+    scroller.addEventListener('touchmove', zoomByFingers, options)
+    scroller.addEventListener('touchend', startOrStop, options)
+    scroller.addEventListener('touchcancel', startOrStop, options)
+    return () => listening.abort()
+  }, [fittingCellSize])
+
   // Before rounding to whole pixels, so that the buttons go in even steps.
   const zoom = limitedCellSize / normalCellSize
-  const zoomTo = (newZoom: number) => setWantedCellSize(newZoom * normalCellSize)
+  const zoomTo = (newZoom: number) => {
+    // A pinch that was too small to change the drawing leaves its point behind.
+    zoomPoint.current = null
+    setWantedCellSize(newZoom * normalCellSize)
+  }
 
   const findPlaceAt = (event: { clientX: number; clientY: number }) => {
     const scroller = scrollerReference.current!

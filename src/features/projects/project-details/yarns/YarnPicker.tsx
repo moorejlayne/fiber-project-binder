@@ -101,10 +101,7 @@ export const YarnPicker = ({
           )}
           {tab === PickerTab.custom && (
             <div className={styles.custom}>
-              <p>
-                Only the color is needed. This yarn is for this project, and is not added to your
-                library.
-              </p>
+              <p>This yarn is for this project, and is not added to your library.</p>
               <YarnForm
                 id={formId}
                 fields={customFields}

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Button } from '../../../../components/button/Button'
+import { canDropFiles } from '../../../../components/files/canDropFiles'
 import { FileButton } from '../../../../components/files/FileButton'
 import { FileDropArea } from '../../../../components/files/FileDropArea'
 import { CardTile } from '../../../../components/card/Card'
@@ -78,7 +79,7 @@ export const CardList = ({
       busyLabel={addFiles.progress}
       onChoose={add}
     >
-      {`+ Add or drop ${textsOfFileKinds.map(({ plural }) => plural).join(' or ')}`}
+      {`+ ${canDropFiles() ? 'Add or drop' : 'Add'} ${textsOfFileKinds.map(({ plural }) => plural).join(' or ')}`}
     </FileButton>
   )
 

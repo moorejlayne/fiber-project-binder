@@ -100,6 +100,8 @@ describe('Color palettes', () => {
     card().find('[aria-label="Add color"]').click()
     cy.contains('dialog', 'Dusk')
     pickColor('#7c8b6f')
+    cy.contains('dialog label', 'Name').find('input').type('Sage')
+    cy.contains('dialog label', 'Fiber').find('select').select('Wool')
     cy.contains('dialog button', 'Add color').click()
     cy.wait('@add').then(({ request }) => {
       expect(request.body).to.include({ to_palette_id: dusk.id, swatch_sort_key: 'a1' })

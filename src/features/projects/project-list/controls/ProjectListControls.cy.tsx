@@ -41,6 +41,25 @@ beforeEach(() => {
   sessionStorage.clear()
 })
 
+describe('On a phone', () => {
+  it('starts the choices below their label', () => {
+    cy.viewport(402, 800)
+    showProjects([makeProject('Runner')])
+    for (const [group, label] of [
+      ['Status', 'Favorites'],
+      ['Sort by', 'Manual'],
+    ] as const)
+      cy.contains('[role=group] > span', group).then((groupLabel) => {
+        const { left, bottom } = groupLabel.get(0).getBoundingClientRect()
+        chip(group, label).then((button) => {
+          const box = button.get(0).getBoundingClientRect()
+          expect(box.left).to.equal(left)
+          expect(box.top).to.be.at.least(bottom)
+        })
+      })
+  })
+})
+
 describe('Sort projects', () => {
   const projects = [
     makeProject('Runner', { status: ProjectStatus.completed, project_date: '2026-08-12' }),
