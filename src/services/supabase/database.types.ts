@@ -675,7 +675,7 @@ export type Database = {
         | 'progressImages'
         | 'completedNotes'
         | 'completedImages'
-      fiber: 'cotton' | 'tencelBamboo' | 'wool' | 'silk' | 'mixed' | 'other'
+      fiber: 'cotton' | 'tencelBamboo' | 'wool' | 'silk' | 'linen' | 'mixed' | 'other'
       project_status: 'planning' | 'inProgress' | 'completed'
       project_type: 'weaving' | 'spinning' | 'dyeing'
       weaving_kind: 'multiShaft' | 'inkle' | 'tablet' | 'tapestry'
@@ -805,7 +805,7 @@ export const Constants = {
         'completedNotes',
         'completedImages',
       ],
-      fiber: ['cotton', 'tencelBamboo', 'wool', 'silk', 'mixed', 'other'],
+      fiber: ['cotton', 'tencelBamboo', 'wool', 'silk', 'linen', 'mixed', 'other'],
       project_status: ['planning', 'inProgress', 'completed'],
       project_type: ['weaving', 'spinning', 'dyeing'],
       weaving_kind: ['multiShaft', 'inkle', 'tablet', 'tapestry'],

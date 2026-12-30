@@ -122,6 +122,24 @@ hundreds of thousands of cells, too many for one page element each.
 
 Never commit a real WIF file. Tests use the made-up ones in `cypress/support/madeUpWif.ts`.
 
+## Yarn library
+
+The catalog starts empty. **Import yarns** on the library page reads JSON files, each a list of colors, and shows
+what they would change before anything is saved. Real color files stay out of this repository.
+
+| Field                           | Contents                                                                                   |
+| ------------------------------- | ------------------------------------------------------------------------------------------ |
+| `brand`, `line`, `color_name`   | Required                                                                                   |
+| `hex`                           | Required, such as `#35496B`                                                                |
+| `color_number`, `size`, `notes` | Optional text                                                                              |
+| `source_url`                    | Optional; where the color came from                                                        |
+| `fiber`                         | Optional; the name the app shows, such as `Tencel/Bamboo`                                  |
+| `is_complete_pull`              | `true` if the file has every color of the line. Colors missing from it can then be removed |
+
+Two colors are the same one if their brand, line and number match, or their name when there is no number.
+A blank optional field leaves the catalog as it is. Catalog colors are hidden rather than deleted, so a later
+import can offer them again.
+
 ## Calculation formulas
 
 Picks per inch is measured on the loom, so shrinkage affects only the finished size.

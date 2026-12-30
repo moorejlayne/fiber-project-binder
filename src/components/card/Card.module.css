@@ -7,8 +7,12 @@
   list-style: none;
 }
 
-.grid > * {
+.grid:not(.compact) > * {
   min-height: 160px;
+}
+
+.compact {
+  gap: 10px;
 }
 
 .card {

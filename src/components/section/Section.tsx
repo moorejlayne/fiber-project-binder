@@ -2,28 +2,32 @@ import { type ReactNode, useId, useState } from 'react'
 import { Button } from '../button/Button'
 import styles from './Section.module.css'
 
-/** A titled part of a page. A subsection has a smaller title, and goes inside a section. */
+/** A titled part of a page. */
 export const Section = ({
   title,
-  isSubsection = false,
+  level = 2,
   isCollapsible = false,
+  isOpenAtFirst = !isCollapsible,
+  beside,
   children,
 }: {
   title: string
-  isSubsection?: boolean
-  /** Starts with only the title, which shows and hides the rest. */
+  /** Of its title. A section inside another has a higher level, and a smaller title. */
+  level?: 2 | 3 | 4
+  /** The title shows and hides the rest, which starts hidden unless isOpenAtFirst. */
   isCollapsible?: boolean
+  isOpenAtFirst?: boolean
+  /** Goes before the title, such as a checkbox for everything in the section. */
+  beside?: ReactNode
   children: ReactNode
 }) => {
   const titleId = useId()
   const contentId = useId()
-  const [isOpen, setIsOpen] = useState(!isCollapsible)
-  const Heading = isSubsection ? 'h3' : 'h2'
+  const [isOpen, setIsOpen] = useState(isOpenAtFirst)
+  const Heading = `h${level}` as const
   return (
-    <section
-      aria-labelledby={titleId}
-      className={isSubsection ? styles.subsection : styles.section}
-    >
+    <section aria-labelledby={titleId} className={styles[`level${level}`]}>
+      {beside}
       <Heading id={titleId}>
         {isCollapsible ? (
           <Button
@@ -39,7 +43,8 @@ export const Section = ({
         )}
       </Heading>
       <div id={contentId} hidden={!isOpen}>
-        {children}
+        {/* Not made until it is needed, because a closed section can hold a hundred cards. */}
+        {isOpen && children}
       </div>
     </section>
   )

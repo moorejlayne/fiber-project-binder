@@ -5,6 +5,7 @@ export const Fiber = {
   tencelBamboo: 'tencelBamboo',
   wool: 'wool',
   silk: 'silk',
+  linen: 'linen',
   mixed: 'mixed',
   other: 'other',
 } as const satisfies DatabaseEnum<'fiber'>

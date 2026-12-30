@@ -1,0 +1,16 @@
+.yarn {
+  display: flex;
+  gap: 10px;
+}
+
+.name {
+  font-size: 14px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.details {
+  color: var(--color-ink-muted);
+  font-family: var(--font-metadata);
+  font-size: 12px;
+}

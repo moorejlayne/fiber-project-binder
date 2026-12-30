@@ -134,7 +134,7 @@ export const Calculations = ({ project }: { project: Project }) => {
           ]}
         />
       </div>
-      <Section title="Results" isSubsection>
+      <Section title="Results" level={3}>
         <dl className={styles.results}>
           {resultRow(
             'Total warp length',
