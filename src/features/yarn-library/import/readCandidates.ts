@@ -3,7 +3,7 @@ import { fiberLabels } from '../../projects/projectLabels'
 import type { LibraryYarn } from '../api/libraryQueries'
 
 /** A color from an import file, with the same fields as a yarn in the library. */
-export type CandidateYarn = Omit<LibraryYarn, 'id' | 'origin' | 'hidden_at'>
+export type CandidateYarn = Omit<LibraryYarn, 'id' | 'origin' | 'hidden_at' | 'project_yarns'>
 
 export type Candidates = {
   yarns: CandidateYarn[]
