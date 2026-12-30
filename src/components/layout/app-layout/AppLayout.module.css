@@ -2,9 +2,6 @@
   /* What a page pins goes below the bar, which is itself pinned on all but phones. */
   --app-bar-height: 73px;
   --page-top-space: 16px;
-  display: flex;
-  flex-direction: column;
-  min-height: 100dvh;
 }
 
 .bar,
@@ -46,4 +43,41 @@
 .page {
   padding-top: var(--page-top-space);
   padding-bottom: 64px;
+}
+
+/*
+ * On phones, also held sideways, the saving message has its own row, and only that row stays in view.
+ * A page's back link lies on the same row (see PageHeader).
+ */
+@media (max-width: 760px), (max-height: 500px) {
+  .layout {
+    --page-top-space: 0;
+    --pinned-row-height: 36px;
+  }
+
+  .bar {
+    position: sticky;
+    z-index: 2;
+    top: calc(-1 * var(--app-bar-height));
+    flex-wrap: wrap;
+    row-gap: 0;
+    height: auto;
+    background: var(--color-paper);
+  }
+
+  .name,
+  .account {
+    display: flex;
+    align-items: center;
+    height: var(--app-bar-height);
+  }
+
+  .saveStatus {
+    display: flex;
+    flex: 0 0 100%;
+    order: 1;
+    align-items: center;
+    justify-content: flex-end;
+    height: var(--pinned-row-height);
+  }
 }

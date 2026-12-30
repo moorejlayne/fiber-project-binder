@@ -1,46 +1,31 @@
-.page {
-  --pinned-title-height: 51px;
-}
-
-/*
- * Only the tab's content scrolls. The negative margins cover the page's padding, so that nothing shows
- * beside what is pinned, and it does not move when scrolling starts.
- */
-.pinned {
-  position: sticky;
-  z-index: 1;
-  top: var(--app-bar-height);
-  margin: calc(-1 * var(--page-top-space)) -24px 0;
-  padding: var(--page-top-space) 24px 0;
-  background: var(--color-paper);
-}
-
-/* A long description scrolls, after one to five lines, to leave room for the tab's content. */
-.pinned textarea {
-  max-height: clamp(1lh + 8px, 100dvh - 560px, 5lh + 8px);
-}
-
 .tabs {
   margin-bottom: 20px;
   border-bottom: 1px solid var(--color-fiber);
 }
 
-/* On a phone, also held sideways, only the title (see PageHeader) and the tabs stay, and the rest scrolls away. */
+/*
+ * On all but phones, only the tab's content scrolls. The negative margins cover the page's padding, so
+ * that nothing shows beside what is pinned, and it does not move when scrolling starts.
+ */
+@media (min-width: 760.02px) and (min-height: 500.02px) {
+  .pinned {
+    position: sticky;
+    z-index: 1;
+    top: var(--app-bar-height);
+    margin: calc(-1 * var(--page-top-space)) -24px 0;
+    padding: var(--page-top-space) 24px 0;
+    background: var(--color-paper);
+  }
+
+  /* A long description scrolls, after one to five lines, to leave room for the tab's content. */
+  .pinned textarea {
+    max-height: clamp(1lh + 8px, 100dvh - 560px, 5lh + 8px);
+  }
+}
+
+/* The back link stays in view only within its parent, so on phones the whole page has to be that. */
 @media (max-width: 760px), (max-height: 500px) {
   .pinned {
     display: contents;
-  }
-
-  .pinned textarea {
-    max-height: none;
-  }
-
-  .tabs {
-    position: sticky;
-    z-index: 1;
-    top: var(--pinned-title-height);
-    margin: 0 -24px 20px;
-    padding: 0 24px;
-    background: var(--color-paper);
   }
 }

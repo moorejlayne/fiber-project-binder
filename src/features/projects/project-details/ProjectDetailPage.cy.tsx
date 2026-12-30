@@ -178,31 +178,57 @@ describe('Edit project', () => {
     selectedTab().should('have.text', 'Planning')
   })
 
-  for (const { screen, width, height, areDetailsPinned } of [
-    { screen: 'desktop', width: 1100, height: 800, areDetailsPinned: true },
-    { screen: 'phone', width: 375, height: 700, areDetailsPinned: false },
-    { screen: 'phone held sideways', width: 850, height: 400, areDetailsPinned: false },
-    { screen: 'short desktop', width: 1100, height: 560, areDetailsPinned: true },
-  ])
-    it(`keeps the right parts in view on a ${screen}`, () => {
+  describe('While scrolling', () => {
+    const topOf = (selector: string) =>
+      cy.get(selector).then((element) => element.get(0).getBoundingClientRect().top)
+
+    const openLongPage = (width: number, height: number) => {
       cy.viewport(width, height)
       mountApp('/projects/scarf-id')
       cy.get('[role=tabpanel]').then((panel) => {
         panel.css('height', 3000)
       })
-      const topOf = (selector: string) =>
-        cy.get(selector).then((element) => element.get(0).getBoundingClientRect().top)
-      topOf('[role=tablist]').as('tabsBeforeScrolling')
-      cy.scrollTo(0, 1500)
-      topOf('header').should(areDetailsPinned ? 'equal' : 'be.lessThan', 0)
-      topOf('h1').should('be.within', 0, 130)
-      topOf('[role=tablist]').should('be.within', 40, 450)
-      if (areDetailsPinned)
-        cy.get('@tabsBeforeScrolling').then((topBefore) => {
-          topOf('[role=tablist]').should('equal', topBefore)
+      field('Summary').type('Warm').blur()
+      cy.contains('[role=status]', /^Saved$/).should('be.visible')
+    }
+
+    for (const [width, height] of [
+      [1100, 800],
+      [1100, 560],
+    ] as const)
+      it(`moves only the tab content on a desktop, ${height} pixels tall`, () => {
+        openLongPage(width, height)
+        for (const selector of ['header', 'h1', 'textarea', '[role=tablist]'])
+          topOf(selector).as(`before ${selector}`)
+        cy.scrollTo(0, 1500)
+        for (const selector of ['header', 'h1', 'textarea', '[role=tablist]'])
+          cy.get(`@before ${selector}`).then((topBefore) => {
+            topOf(selector).should('equal', topBefore)
+          })
+        topOf('[role=tabpanel]').should('be.lessThan', 0)
+      })
+
+    for (const [width, height] of [
+      [375, 700],
+      [850, 400],
+    ] as const)
+      it(`keeps only the back link and saving message on a phone, ${width} pixels wide`, () => {
+        openLongPage(width, height)
+        cy.scrollTo(0, 1500)
+        for (const selector of ['h1', 'textarea', '[role=tablist]'])
+          topOf(selector).should('be.lessThan', 0)
+        cy.contains('a', 'Fiber Project Binder').then((link) => {
+          expect(link.get(0).getBoundingClientRect().bottom).to.be.at.most(0)
         })
-      topOf('textarea').should(areDetailsPinned ? 'be.greaterThan' : 'be.lessThan', 0)
-    })
+        topOf('header [role=status]').should('be.within', 0, 36)
+        cy.contains('a', 'Back to projects').then((link) => {
+          expect(link.get(0).getBoundingClientRect().top).to.equal(0)
+        })
+        // Fails if something covers it.
+        cy.contains('a', 'Back to projects').click({ scrollBehavior: false })
+        cy.contains('h1', 'My projects').should('be.visible')
+      })
+  })
 
   it('shows no weaving fields for another type of project', () => {
     cy.intercept('GET', projectRequests, { body: [{ ...scarf, type: ProjectType.spinning }] })

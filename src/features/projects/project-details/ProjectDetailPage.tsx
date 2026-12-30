@@ -45,7 +45,7 @@ const ProjectDetails = ({ project: loadedProject }: { project: Project }) => {
   const [selectedTab, setSelectedTab] = useState(project.status)
 
   return (
-    <div className={styles.page}>
+    <>
       <div className={styles.pinned}>
         <ProjectHeader
           project={project}
@@ -68,6 +68,6 @@ const ProjectDetails = ({ project: loadedProject }: { project: Project }) => {
       <TabPanel groupId={tabGroupId} selectedTab={selectedTab}>
         <StatusMessage>{tabLabels[selectedTab]} details will go here.</StatusMessage>
       </TabPanel>
-    </div>
+    </>
   )
 }

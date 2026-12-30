@@ -33,7 +33,6 @@ export const ProjectHeader = ({
       <PageHeader
         title={title}
         showBackLink
-        isTitlePinnedOnSmallScreens
         heading={
           <TextField
             label="Title"

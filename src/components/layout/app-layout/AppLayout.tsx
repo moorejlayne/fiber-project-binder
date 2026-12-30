@@ -11,8 +11,10 @@ export const AppLayout = ({ account }: { account: ReactNode }) => (
       <Link to="/" className={styles.name}>
         Fiber Project Binder
       </Link>
-      <SaveStatus />
-      {account}
+      <div className={styles.saveStatus}>
+        <SaveStatus />
+      </div>
+      <div className={styles.account}>{account}</div>
     </header>
     <main className={styles.page}>
       <Outlet />
