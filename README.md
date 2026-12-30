@@ -117,6 +117,9 @@ The original text of a WIF file is stored in the `wifs` table, and `src/services
 it is shown. It reads what it can from incomplete files, and lists the rest as warnings. The first
 image or WIF added to a project becomes its cover in the project list, until another is chosen.
 
+The draft viewer draws only the part that can be seen, on one canvas the size of the window. A real draft has
+hundreds of thousands of cells, too many for one page element each.
+
 Never commit a real WIF file. Tests use the made-up ones in `cypress/support/madeUpWif.ts`.
 
 ## Calculation formulas

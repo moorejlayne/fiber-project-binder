@@ -1,4 +1,5 @@
-import { getDrawdown, getRisingTieUp } from './drawdown'
+import { WifShed } from '../../enums/wifShed'
+import { getDrawdown, getTieUp } from './drawdown'
 import type { Color, Draft } from './parseWif'
 
 const ink: Color = [43, 42, 40]
@@ -61,9 +62,9 @@ export const drawDrawdownPreview = (
   })
 }
 
-/** Draws the tie-up for a rising shed, with treadle 1 at the left and shaft 1 at the bottom. */
+/** Draws the tie-up, for a rising shed if possible, with treadle 1 at the left and shaft 1 at the bottom. */
 export const drawTieUpPreview = (canvas: HTMLCanvasElement, draft: Draft, targetWidth: number) => {
-  const liftedShafts = getRisingTieUp(draft).map((shafts) => new Set(shafts))
+  const liftedShafts = getTieUp(draft, WifShed.rising).map((shafts) => new Set(shafts))
   drawCells(canvas, draft.treadles, draft.shafts, targetWidth, (treadleIndex, rowIndex) =>
     liftedShafts[treadleIndex]!.has(draft.shafts - rowIndex) ? ink : paper,
   )

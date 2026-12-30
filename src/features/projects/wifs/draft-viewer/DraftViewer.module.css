@@ -1,0 +1,65 @@
+.counts,
+.place {
+  color: var(--color-ink-muted);
+  font-family: var(--font-metadata);
+  font-size: 12px;
+}
+
+.note,
+.warnings {
+  margin: 0;
+  color: var(--color-ink-muted);
+  font-size: 13px;
+}
+
+.warnings {
+  padding-left: 18px;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+}
+
+.zoom {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.zoom output {
+  min-width: 44px;
+  font-family: var(--font-metadata);
+  font-size: 12px;
+  text-align: center;
+}
+
+.scroller {
+  flex: 1;
+  min-height: 160px;
+  overflow: auto;
+  border: 1px solid var(--color-fiber);
+  border-radius: 8px;
+  background: var(--color-paper);
+  cursor: grab;
+}
+
+.dragging {
+  cursor: grabbing;
+}
+
+/* Stays in place while its much larger parent scrolls, and is drawn again to match. */
+.canvas {
+  position: sticky;
+  top: 0;
+  left: 0;
+  display: block;
+}
+
+/* Its place is always there, so that nothing moves as the pointer does. */
+.place {
+  flex: 1;
+  min-width: 260px;
+}

@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
+import { useState } from 'react'
 import { Button } from '../../../../components/button/Button'
 import { SortableCard } from '../../../../components/card/SortableCards'
 import { TrashIcon } from '../../../../components/icon/TrashIcon'
@@ -8,7 +9,8 @@ import type { Card as CardData } from '../../api/cardQueries'
 import { projectQuery } from '../../api/projectQueries'
 import { useCoverChoice } from '../../api/coverChoice'
 import { useDeleteWif } from '../../api/wifs/wifMutations'
-import { formatCount } from '../../projectLabels'
+import { describeWif } from '../../wifs/describeWif'
+import { DraftViewer } from '../../wifs/draft-viewer/DraftViewer'
 import { DraftPreview } from '../../wifs/DraftPreview'
 import { CoverButton } from './CoverButton'
 import { WifNumbersButton } from './wif-numbers/WifNumbersButton'
@@ -28,6 +30,7 @@ export const WifCard = ({
 }) => {
   const wif = card.wif!
   const { data: project } = useQuery(projectQuery(projectId))
+  const [isOpen, setIsOpen] = useState(false)
   const deleteWif = useDeleteWif(projectId, card)
   const cover = useCoverChoice(projectId, CardKind.wif, wif.id)
 
@@ -59,22 +62,19 @@ export const WifCard = ({
         </>
       }
     >
-      <DraftPreview wifId={wif.id} description={`Drawdown of ${wif.filename}`} hasTieUp />
+      <Button
+        variant="picture"
+        aria-label={`Open draft: ${wif.filename}`}
+        onClick={() => setIsOpen(true)}
+      >
+        <DraftPreview wifId={wif.id} description={`Drawdown of ${wif.filename}`} hasTieUp />
+      </Button>
+      {isOpen && <DraftViewer wif={wif} onClose={() => setIsOpen(false)} />}
       <div className={styles.details}>
         <div className={styles.filename} title={wif.filename}>
           {wif.filename}
         </div>
-        <div>
-          {[
-            formatCount(wif.shafts, 'shaft'),
-            // A liftplan has none.
-            formatCount(wif.treadles || null, 'treadle'),
-            formatCount(wif.ends, 'end'),
-            formatCount(wif.picks, 'pick'),
-          ]
-            .filter(Boolean)
-            .join(' · ')}
-        </div>
+        <div>{describeWif(wif)}</div>
       </div>
       {project && card.section === CardSection.finalWifs && (
         <WifNumbersButton wif={wif} project={project} />

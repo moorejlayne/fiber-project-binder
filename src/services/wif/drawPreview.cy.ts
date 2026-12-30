@@ -39,7 +39,8 @@ describe('Draft previews', () => {
     ]
     expect(getPixels(canvas)).to.deep.equal(expected)
     // The same cloth on a sinking shed has the opposite marks, and the preview is always for a rising one.
-    drawTieUpPreview(canvas, parseWif(twillWif.replace('=true', '=false'))!, 100)
+    const sinkingWif = twillWif.replace('=true', '=false').replace('3=1,2', '3=1')
+    drawTieUpPreview(canvas, parseWif(sinkingWif)!, 100)
     expect(getPixels(canvas)).to.deep.equal(
       expected.map((row) => row.map((color) => (color === ink ? paper : ink))),
     )

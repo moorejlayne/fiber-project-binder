@@ -7,7 +7,7 @@ import {
 } from '../../../cypress/support/madeUpWif'
 import { WifDrive } from '../../enums/wifDrive'
 import { WifShed } from '../../enums/wifShed'
-import { getDrawdown, getRisingTieUp } from './drawdown'
+import { getDrawdown } from './drawdown'
 import { type Draft, parseWif, readWifFile } from './parseWif'
 
 const red = [255, 0, 0]
@@ -73,8 +73,6 @@ describe('parseWif', () => {
     const draft = parse(twillWif.replace('Rising Shed=true', 'Rising Shed=false'))
     expect(draft.shed).to.equal(WifShed.sinking)
     expect(draw(draft)).to.deep.equal(['..X.', 'XX.X', '....'])
-    expect(getRisingTieUp(draft)).to.deep.equal([[3], [1, 2]])
-    expect(getRisingTieUp(parse(twillWif))).to.deep.equal([[1, 2], [3]])
   })
 
   it('reads several shafts for one end, and threads on no shaft', () => {

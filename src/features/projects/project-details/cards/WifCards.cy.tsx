@@ -86,6 +86,10 @@ describe('WIF cards', () => {
     cy.get('@twill').should('contain', '3 shafts · 2 treadles · 4 ends · 3 picks')
     section('WIF').find('li').eq(1).find('canvas').should('have.length', 1)
     section('WIF').find('li').eq(1).should('contain', '1 shaft · 4 ends')
+    cy.get('button[aria-label="Open draft: twill.wif"]').click()
+    cy.contains('dialog h2', 'twill.wif').should('be.visible')
+    cy.contains('dialog button', 'Close').click()
+    cy.get('dialog').should('not.exist')
   })
 
   it('say when there is no cloth to draw', () => {
