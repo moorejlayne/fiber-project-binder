@@ -29,17 +29,21 @@ export const TextField = ({
   value,
   onChange,
   isMultiline = false,
+  isFocusedAtFirst = false,
   placeholder,
 }: FieldProperties & {
   value: string
   onChange: (value: string) => void
   isMultiline?: boolean
+  /** For a field that someone just asked for, such as in a card they added. */
+  isFocusedAtFirst?: boolean
   placeholder?: string
 }) => {
   const shared = {
     className: inputClassName(value === '', styles.text),
     value,
     placeholder,
+    autoFocus: isFocusedAtFirst,
     onChange: (event: { target: { value: string } }) => onChange(event.target.value),
   }
   return (

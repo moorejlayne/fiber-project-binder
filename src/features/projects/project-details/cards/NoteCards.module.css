@@ -1,0 +1,4 @@
+/* Room to click and type in, also for a short note. */
+.note textarea {
+  min-height: calc(4lh + 8px);
+}

@@ -27,6 +27,31 @@
   color: var(--color-warning);
 }
 
+.tile {
+  padding: 12px;
+  border: 1.5px dashed var(--color-fiber);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--color-ink-muted);
+  cursor: pointer;
+}
+
+.tile:hover {
+  border-color: var(--color-ink-muted);
+  color: var(--color-ink);
+}
+
+/* An icon needs no outline, only room to press it. */
+.icon {
+  display: grid;
+  padding: 6px;
+  border-color: transparent;
+}
+
+.icon:hover {
+  border-color: currentcolor;
+}
+
 .tertiary {
   justify-self: start;
   padding: 0;
@@ -41,7 +66,8 @@
 .primary:disabled,
 .secondary:disabled,
 .tertiary:disabled,
-.warning:disabled {
+.warning:disabled,
+.tile:disabled {
   opacity: 0.6;
   cursor: default;
 }

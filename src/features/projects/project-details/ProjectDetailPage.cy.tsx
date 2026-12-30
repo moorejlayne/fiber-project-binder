@@ -1,4 +1,5 @@
 import {
+  cardRequests,
   mountApp,
   projectRequests,
   weavingDetailRequests,
@@ -25,6 +26,10 @@ const scarf = {
 }
 
 const field = (label: string) => cy.contains('label', label).find('input, textarea, select')
+
+beforeEach(() => {
+  cy.intercept('GET', cardRequests, { body: [] })
+})
 
 describe('Edit project', () => {
   beforeEach(() => {
