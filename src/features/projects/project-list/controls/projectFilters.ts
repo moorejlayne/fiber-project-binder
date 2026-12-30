@@ -16,9 +16,9 @@ export const ShaftRange = {
 } as const
 export type ShaftRange = keyof typeof ShaftRange
 
-/** Four holes is the standard tablet, so it has its own choice. */
 export const HoleRange = {
-  upTo3: 'upTo3',
+  exactly2: 'exactly2',
+  exactly3: 'exactly3',
   exactly4: 'exactly4',
   from5To6: 'from5To6',
   from7: 'from7',
@@ -35,7 +35,8 @@ const shaftLimits: Record<ShaftRange, Limits> = {
 }
 
 const holeLimits: Record<HoleRange, Limits> = {
-  [HoleRange.upTo3]: { min: 1, max: 3 },
+  [HoleRange.exactly2]: { min: 2, max: 2 },
+  [HoleRange.exactly3]: { min: 3, max: 3 },
   [HoleRange.exactly4]: { min: 4, max: 4 },
   [HoleRange.from5To6]: { min: 5, max: 6 },
   [HoleRange.from7]: { min: 7, max: Infinity },

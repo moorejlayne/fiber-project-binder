@@ -162,6 +162,27 @@ describe('Filter projects', () => {
       shouldList('Four shafts', 'Many shafts', 'Six holes')
     })
 
+    it('has a choice for each common number of holes', () => {
+      showProjects(
+        [2, 3, 4, 5, 6, 7].map((holes) =>
+          makeProject(`${holes} holes`, makeWeaving(tablet, null, holes)),
+        ),
+      )
+      const titlesByChoice = {
+        2: ['2 holes'],
+        3: ['3 holes'],
+        4: ['4 holes'],
+        '5–6': ['5 holes', '6 holes'],
+        '7+': ['7 holes'],
+      }
+      chip('Weaving type', 'Tablet').click()
+      for (const [choice, titles] of Object.entries(titlesByChoice)) {
+        chip('Holes', choice).click()
+        shouldList(...titles)
+        chip('Holes', choice).click()
+      }
+    })
+
     it('forgets shafts and holes when their weaving type is no longer chosen', () => {
       chip('Weaving type', 'Multi-shaft').click()
       chip('Weaving type', 'Tablet').click()

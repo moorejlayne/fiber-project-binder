@@ -34,7 +34,8 @@ const shaftRangeLabels: Record<ShaftRange, string> = {
 }
 
 const holeRangeLabels: Record<HoleRange, string> = {
-  [HoleRange.upTo3]: 'Up to 3',
+  [HoleRange.exactly2]: '2',
+  [HoleRange.exactly3]: '3',
   [HoleRange.exactly4]: '4',
   [HoleRange.from5To6]: '5–6',
   [HoleRange.from7]: '7+',
