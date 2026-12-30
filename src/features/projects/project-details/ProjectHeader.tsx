@@ -5,9 +5,10 @@ import { PageHeader } from '../../../components/layout/page-header/PageHeader'
 import { ProjectType } from '../../../enums/projectType'
 import { WeavingKind } from '../../../enums/weavingKind'
 import type { Project } from '../api/projectQueries'
-import { useProjectAutosave, useWeavingAutosave } from '../api/projectSaving'
+import { type ProjectChanges, useWeavingAutosave } from '../api/projectSaving'
 import {
   fiberLabels,
+  projectStatusLabels,
   projectTypeLabels,
   titleOrPlaceholder,
   weavingKindLabels,
@@ -16,14 +17,15 @@ import styles from './ProjectHeader.module.css'
 
 /** The project's main details, shown above everything else and saved as they are edited. */
 export const ProjectHeader = ({
-  project: loadedProject,
+  project,
+  onChange: change,
   onDelete,
 }: {
+  /** With its unsaved edits. */
   project: Project
+  onChange: (edited: ProjectChanges) => void
   onDelete: () => Promise<unknown>
 }) => {
-  const { changes, change } = useProjectAutosave(loadedProject.id)
-  const project = { ...loadedProject, ...changes }
   const title = titleOrPlaceholder(project.title)
 
   return (
@@ -47,6 +49,15 @@ export const ProjectHeader = ({
           value={project.project_date}
           onChange={(date) => change({ project_date: date })}
         />
+        <span className={styles.status} data-status={project.status}>
+          <SelectField
+            label="Status"
+            isLabelHidden
+            choiceLabels={projectStatusLabels}
+            value={project.status}
+            onChange={(status) => change({ status })}
+          />
+        </span>
         <Button
           aria-label="Favorite"
           aria-pressed={project.favorite}
@@ -82,7 +93,7 @@ export const ProjectHeader = ({
           onChange={(description) => change({ description })}
         />
         {project.type === ProjectType.weaving ? (
-          <WeavingFields project={loadedProject} />
+          <WeavingFields project={project} />
         ) : (
           <div className={styles.row}>
             <ProjectTypeLabel type={project.type} />
@@ -131,9 +142,9 @@ const WeavingFields = ({ project }: { project: Project }) => {
 
   return (
     <>
-      <div className={styles.row}>
+      <div className={styles.typeRow}>
         <ProjectTypeLabel type={project.type} />
-        <div className={styles.restOfRow}>
+        <div className={styles.structure}>
           <TextField
             label="Structure"
             placeholder="Weaving structure"

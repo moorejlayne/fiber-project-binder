@@ -6,12 +6,40 @@
   display: grid;
   grid-template-columns: max-content 180px minmax(0, 1fr);
   gap: 4px 14px;
-  margin-bottom: 28px;
+  margin-bottom: 12px;
   --field-label-width: 80px;
 }
 
 .details > * {
   grid-column: 1 / -1;
+}
+
+/* A dot in the status's color, before its name. */
+.status {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: 6px;
+}
+
+.status::before {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--status-color);
+  content: '';
+}
+
+.status[data-status='planning'] {
+  --status-color: var(--color-status-planning);
+}
+
+.status[data-status='inProgress'] {
+  --status-color: var(--color-status-in-progress);
+}
+
+.status[data-status='completed'] {
+  --status-color: var(--color-status-completed);
 }
 
 .row {
@@ -29,8 +57,21 @@
   --field-label-width: 116px;
 }
 
-.restOfRow {
-  grid-column: 2 / -1;
+/* The structure starts where the inputs below it do. */
+.typeRow {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.typeRow > .type {
+  flex: none;
+  width: var(--field-label-width);
+}
+
+.structure {
+  flex: 1;
+  --field-label-width: auto;
 }
 
 .type {
@@ -53,7 +94,12 @@
     row-gap: 4px;
   }
 
-  .restOfRow {
-    grid-column: auto;
+  .typeRow {
+    display: grid;
+    gap: 4px;
+  }
+
+  .structure {
+    --field-label-width: 116px;
   }
 }

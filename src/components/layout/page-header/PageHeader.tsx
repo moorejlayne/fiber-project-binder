@@ -24,7 +24,7 @@ export const PageHeader = ({
     )}
     <div className={styles.row}>
       <h1>{heading}</h1>
-      {children}
+      <div className={styles.actions}>{children}</div>
     </div>
   </>
 )

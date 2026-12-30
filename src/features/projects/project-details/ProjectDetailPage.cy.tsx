@@ -161,6 +161,75 @@ describe('Edit project', () => {
     field('Summary').should('have.value', 'Warm')
   })
 
+  it('opens on the tab for its status, and changing the status opens that tab', () => {
+    cy.intercept('GET', projectRequests, { body: [{ ...scarf, status: ProjectStatus.inProgress }] })
+    mountApp('/projects/scarf-id')
+    const selectedTab = () => cy.get('[role=tab][aria-selected=true]')
+    selectedTab().should('have.text', 'Progress Log')
+    cy.contains('[role=tab]', 'Planning').click()
+    selectedTab().should('have.text', 'Planning')
+    field('Status').should('have.value', ProjectStatus.inProgress)
+    field('Status').select('Completed')
+    selectedTab().should('have.text', 'Completed')
+    cy.wait('@save').its('request.body').should('deep.equal', { status: ProjectStatus.completed })
+    field('Summary').type('Warm').blur()
+    cy.contains('[role=tab]', 'Planning').click()
+    cy.contains('[role=status]', /^Saved$/).should('be.visible')
+    selectedTab().should('have.text', 'Planning')
+  })
+
+  describe('While scrolling', () => {
+    const topOf = (selector: string) =>
+      cy.get(selector).then((element) => element.get(0).getBoundingClientRect().top)
+
+    const openLongPage = (width: number, height: number) => {
+      cy.viewport(width, height)
+      mountApp('/projects/scarf-id')
+      cy.get('[role=tabpanel]').then((panel) => {
+        panel.css('height', 3000)
+      })
+      field('Summary').type('Warm').blur()
+      cy.contains('[role=status]', /^Saved$/).should('be.visible')
+    }
+
+    for (const [width, height] of [
+      [1100, 800],
+      [1100, 560],
+    ] as const)
+      it(`moves only the tab content on a desktop, ${height} pixels tall`, () => {
+        openLongPage(width, height)
+        for (const selector of ['header', 'h1', 'textarea', '[role=tablist]'])
+          topOf(selector).as(`before ${selector}`)
+        cy.scrollTo(0, 1500)
+        for (const selector of ['header', 'h1', 'textarea', '[role=tablist]'])
+          cy.get(`@before ${selector}`).then((topBefore) => {
+            topOf(selector).should('equal', topBefore)
+          })
+        topOf('[role=tabpanel]').should('be.lessThan', 0)
+      })
+
+    for (const [width, height] of [
+      [375, 700],
+      [850, 400],
+    ] as const)
+      it(`keeps only the back link and saving message on a phone, ${width} pixels wide`, () => {
+        openLongPage(width, height)
+        cy.scrollTo(0, 1500)
+        for (const selector of ['h1', 'textarea', '[role=tablist]'])
+          topOf(selector).should('be.lessThan', 0)
+        cy.contains('a', 'Fiber Project Binder').then((link) => {
+          expect(link.get(0).getBoundingClientRect().bottom).to.be.at.most(0)
+        })
+        topOf('header [role=status]').should('be.within', 0, 36)
+        cy.contains('a', 'Back to projects').then((link) => {
+          expect(link.get(0).getBoundingClientRect().top).to.equal(0)
+        })
+        // Fails if something covers it.
+        cy.contains('a', 'Back to projects').click({ scrollBehavior: false })
+        cy.contains('h1', 'My projects').should('be.visible')
+      })
+  })
+
   it('shows no weaving fields for another type of project', () => {
     cy.intercept('GET', projectRequests, { body: [{ ...scarf, type: ProjectType.spinning }] })
     mountApp('/projects/scarf-id')

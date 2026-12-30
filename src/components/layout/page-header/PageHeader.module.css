@@ -24,3 +24,24 @@
   min-width: min(100%, 200px);
   overflow-wrap: anywhere;
 }
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+/* On phones, it stays in view, on the same row as the saving message (see AppLayout). */
+@media (max-width: 760px), (max-height: 500px) {
+  .back {
+    position: sticky;
+    z-index: 3;
+    top: 0;
+    display: flex;
+    align-items: center;
+    width: fit-content;
+    height: var(--pinned-row-height);
+    margin: calc(-1 * var(--pinned-row-height)) 0 8px;
+  }
+}
