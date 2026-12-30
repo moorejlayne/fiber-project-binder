@@ -1,12 +1,18 @@
+import { useState } from 'react'
 import { Button } from '../../../../components/button/Button'
 import { SortableCard } from '../../../../components/card/SortableCards'
 import { SelectField, TextField } from '../../../../components/field/Field'
+import { AddToCatalogIcon } from '../../../../components/icon/AddToCatalogIcon'
 import { SparkleIcon } from '../../../../components/icon/SparkleIcon'
 import { TrashIcon } from '../../../../components/icon/TrashIcon'
 import { Popover } from '../../../../components/popover/Popover'
 import { Swatch } from '../../../../components/swatch/Swatch'
 import { pickYarnFields, type YarnFields } from '../../../yarn-library/yarn/yarnFields'
-import { useRemoveYarnOption, useYarnAutosave } from '../../api/yarns/yarnMutations'
+import {
+  useAddToLibrary,
+  useRemoveYarnOption,
+  useYarnAutosave,
+} from '../../api/yarns/yarnMutations'
 import type { ProjectYarn } from '../../api/yarns/yarnQueries'
 import { fiberLabels } from '../../projectLabels'
 import styles from './YarnCard.module.css'
@@ -31,9 +37,13 @@ export const YarnCard = ({
 }) => {
   const { changes, change } = useYarnAutosave(projectId, loadedYarn.id)
   const removeOption = useRemoveYarnOption(projectId, loadedYarn.id)
+  const addToLibrary = useAddToLibrary(projectId, loadedYarn.id)
+  const [newLibraryId, setNewLibraryId] = useState(() => crypto.randomUUID())
   const yarn = { ...loadedYarn, ...changes }
   const original = yarn.library_yarn
   const isChanged = original !== null && isEdited(yarn, original)
+  // The library asks for the same two when a custom yarn is added there.
+  const canBeInLibrary = yarn.color_name.trim() !== '' && yarn.fiber !== null
 
   return (
     <SortableCard
@@ -50,16 +60,34 @@ export const YarnCard = ({
             confirmation={{
               title: `Remove ${yarn.color_name || 'this yarn'}?`,
               message: !original
-                ? 'It is only in this project, so this cannot be undone.'
+                ? 'It is only in this project and not in your Yarn Catalog, so this cannot be undone.'
                 : isChanged
-                  ? 'It stays in your library, but your changes to it here are lost.'
-                  : 'It stays in your library.',
+                  ? "This deletes only this project's copy, with your changes to it. The original stays in your Yarn Catalog."
+                  : "This deletes only this project's copy. The yarn stays in your Yarn Catalog.",
               failureMessage: 'The yarn could not be removed. Try again.',
               onConfirm: () => removeOption.mutateAsync(),
             }}
           >
             Remove yarn
           </Button>
+          {(!original || isChanged) && (
+            <Button
+              icon={<AddToCatalogIcon />}
+              disabled={!canBeInLibrary}
+              isBusy={addToLibrary.isPending}
+              onClick={() =>
+                addToLibrary.mutate(
+                  { fields: pickYarnFields(yarn), newId: newLibraryId },
+                  // Another edit later can be added as another yarn.
+                  { onSuccess: () => setNewLibraryId(crypto.randomUUID()) },
+                )
+              }
+            >
+              {canBeInLibrary
+                ? 'Add to Yarn Catalog'
+                : 'Add to Yarn Catalog (needs a color name and a fiber)'}
+            </Button>
+          )}
           {isChanged && (
             <Popover trigger={<Button icon={<SparkleIcon />}>Edited: show the original</Button>}>
               <p className={styles.original}>
@@ -130,6 +158,11 @@ export const YarnCard = ({
       >
         {yarn.in_stash ? 'In stash' : 'To purchase'}
       </Button>
+      {addToLibrary.isError && (
+        <p role="alert" className={styles.failure}>
+          The yarn could not be added to the catalog. Try again.
+        </p>
+      )}
     </SortableCard>
   )
 }

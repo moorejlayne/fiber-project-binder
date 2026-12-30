@@ -18,6 +18,8 @@ export const saveYarnRequests = 'http://127.0.0.1:54321/rest/v1/rpc/save_library
 export const projectYarnRequests = 'http://127.0.0.1:54321/rest/v1/project_yarns*'
 export const yarnOptionRequests = 'http://127.0.0.1:54321/rest/v1/yarn_options*'
 export const addYarnOptionRequests = 'http://127.0.0.1:54321/rest/v1/rpc/add_yarn_option*'
+export const addToLibraryRequests =
+  'http://127.0.0.1:54321/rest/v1/rpc/add_project_yarn_to_library*'
 /** Uploads, deletions and links of photo files. */
 export const storageRequests = 'http://127.0.0.1:54321/storage/v1/object/**'
 

@@ -24,6 +24,11 @@
   gap: 16px;
 }
 
+.failure {
+  margin: 8px 0 0;
+  font-size: 13px;
+}
+
 .original {
   margin: 0 0 6px;
 }

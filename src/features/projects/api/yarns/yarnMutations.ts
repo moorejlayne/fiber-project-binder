@@ -54,6 +54,31 @@ export const useAddYarnOption = (projectId: string) => {
   })
 }
 
+/** Copies a project yarn to the custom yarns of the library, and links it to that copy. */
+export const useAddToLibrary = (projectId: string, yarnId: string) => {
+  const queryClient = useQueryClient()
+  return useMutation({
+    /** newId is the same one when trying again, so that there is never a second copy. */
+    mutationFn: async ({ fields, newId }: { fields: YarnFields; newId: string }) => {
+      await supabase
+        .rpc('add_project_yarn_to_library', {
+          from_project_yarn_id: yarnId,
+          new_id: newId,
+          fields,
+        })
+        .throwOnError()
+    },
+    onSuccess: async (_result, { fields, newId }) => {
+      reloadLibrary(queryClient)
+      await updateLoadedData(queryClient, projectYarnsQuery(projectId).queryKey, (yarns) =>
+        yarns.map((yarn) =>
+          yarn.id === yarnId ? { ...yarn, library_yarn_id: newId, library_yarn: fields } : yarn,
+        ),
+      )
+    },
+  })
+}
+
 /** Saves a project yarn as it is edited. */
 export const useYarnAutosave = (projectId: string, yarnId: string) => {
   const queryClient = useQueryClient()

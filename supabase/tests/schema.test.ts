@@ -607,6 +607,25 @@ test('a custom color needs only a color, and a retry adds no second copy', async
   })
   assert.equal((await firstRow('select count(*)::int as count from project_yarns')).count, 1)
 })
+test('a project yarn can be added to the library, once, and is then linked to it', async () => {
+  const projectYarnId = await createProjectYarn(await createProject())
+  const add = (fromId: string, newId: string) =>
+    database.query('select add_project_yarn_to_library($1,$2,$3)', [
+      fromId,
+      newId,
+      { color_name: 'Indigo', hex: '#35496B', fiber: 'wool', owner_id: OTHER_ACCOUNT },
+    ])
+  await add(projectYarnId, NEW_YARN_ID)
+  await add(projectYarnId, NEW_YARN_ID)
+  const added = await libraryYarn(NEW_YARN_ID)
+  assert.deepEqual(
+    [added.owner_id, added.origin, added.color_name, added.fiber, added.brand],
+    [OWNER, 'custom', 'Indigo', 'wool', ''],
+  )
+  assert.equal((await projectYarn(projectYarnId)).library_yarn_id, NEW_YARN_ID)
+  assert.equal((await firstRow('select count(*)::int as count from library_yarns')).count, 1)
+  await rejects(() => add(randomUUID(), randomUUID()), /not found/)
+})
 test('a project yarn is deleted once it is in no list', async () => {
   const projectId = await createProject()
   const projectYarnId = await createProjectYarn(projectId)

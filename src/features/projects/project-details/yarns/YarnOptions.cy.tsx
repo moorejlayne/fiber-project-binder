@@ -1,5 +1,6 @@
 import { makeYarn } from '../../../../../cypress/support/madeUpYarn'
 import {
+  addToLibraryRequests,
   addYarnOptionRequests,
   cardRequests,
   libraryRequests,
@@ -109,6 +110,53 @@ describe('Yarn options', () => {
     options().find(badge).should('not.exist')
   })
 
+  const addToCatalog = '[aria-label="Add to Yarn Catalog"]'
+
+  it('copies an edited yarn to the catalog, and links it to the copy', () => {
+    cy.intercept('POST', addToLibraryRequests, { statusCode: 204, delay: 100 }).as('add')
+    showOptions(inProject(indigo, 'a0'))
+    options().find(addToCatalog).should('not.exist')
+    field(0, 'Color name').type(' deep')
+    card(0).find(addToCatalog).click()
+    card(0).find(addToCatalog).should('be.disabled')
+    cy.wait('@add').then(({ request }) => {
+      expect(request.body.from_project_yarn_id).to.equal(`project-${indigo.id}`)
+      expect(request.body.new_id).to.match(/^[0-9a-f-]{36}$/)
+      expect(request.body.fields).to.deep.equal({
+        ...pickYarnFields(indigo),
+        color_name: 'Indigo deep',
+      })
+    })
+    options().find(addToCatalog).should('not.exist')
+    options().find('[aria-label="Edited: show the original"]').should('not.exist')
+    // A later edit is another yarn.
+    field(0, 'Color name').type('er')
+    card(0).find(addToCatalog).click()
+    cy.get('@add.all').should('have.length', 2)
+    cy.get('@add.all').then((adds) => {
+      const ids = (adds as unknown as { request: { body: { new_id: string } } }[]).map(
+        ({ request }) => request.body.new_id,
+      )
+      expect(ids[0]).not.to.equal(ids[1])
+    })
+  })
+
+  it('adds a custom color to the catalog once it has a name and a fiber', () => {
+    cy.intercept('POST', addToLibraryRequests, { statusCode: 400, body: {} }).as('add')
+    showOptions({ ...customColor, color_name: '', fiber: null })
+    card(0)
+      .find('[aria-label="Add to Yarn Catalog (needs a color name and a fiber)"]')
+      .should('be.disabled')
+    field(0, 'Color name').type('Sky')
+    field(0, 'Fiber').select('Wool')
+    card(0).find(addToCatalog).click()
+    card(0).contains('[role=alert]', 'could not be added to the catalog').should('be.visible')
+    card(0).find(addToCatalog).click()
+    cy.wait(['@add', '@add']).then(([first, second]) => {
+      expect(second!.request.body.new_id).to.equal(first!.request.body.new_id)
+    })
+  })
+
   it('removes a yarn after saying what is lost', () => {
     cy.intercept('DELETE', yarnOptionRequests, { statusCode: 204 }).as('remove')
     showOptions(inProject(indigo, 'a0'), inProject(rust, 'a1', { hex: '#000000' }), {
@@ -120,10 +168,10 @@ describe('Yarn options', () => {
     cy.contains('dialog', 'Remove this yarn?').should('contain', 'cannot be undone')
     pressInDialog('Cancel')
     card(1).find(remove).click()
-    cy.contains('dialog', 'your changes to it here are lost')
+    cy.contains('dialog', 'copy, with your changes to it. The original stays in your Yarn Catalog.')
     pressInDialog('Cancel')
     card(0).find(remove).click()
-    cy.contains('dialog', 'It stays in your library.')
+    cy.contains('dialog', "only this project's copy. The yarn stays in your Yarn Catalog.")
     pressInDialog('Remove yarn')
     cy.wait('@remove')
       .its('request.query.project_yarn_id')
