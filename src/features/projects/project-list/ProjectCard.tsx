@@ -7,19 +7,18 @@ import { WeavingKind } from '../../../enums/weavingKind'
 import type { ListedProject } from '../api/projectQueries'
 import { useProjectAutosave, useWeavingDetails } from '../api/projectSaving'
 import { ProjectStatusField } from '../project-status/ProjectStatusField'
-import { fiberLabels, formatProjectDate, titleOrPlaceholder } from '../projectLabels'
+import {
+  fiberLabels,
+  formatProjectDate,
+  titleOrPlaceholder,
+  weavingKindLabels,
+} from '../projectLabels'
 import styles from './ProjectCard.module.css'
 
 /** A project in the list. Clicking anywhere but its controls opens the project. */
 export const ProjectCard = ({ project: loadedProject }: { project: ListedProject }) => {
   const { changes, change } = useProjectAutosave(loadedProject.id)
   const project = { ...loadedProject, ...changes }
-  const { details } = useWeavingDetails(loadedProject)
-  const hasShafts = project.type === ProjectType.weaving && details.kind === WeavingKind.multiShaft
-  const materials = [
-    project.fiber && fiberLabels[project.fiber],
-    hasShafts && details.shafts && `${details.shafts}-shaft`,
-  ].filter(Boolean)
 
   return (
     <Card
@@ -42,7 +41,8 @@ export const ProjectCard = ({ project: loadedProject }: { project: ListedProject
         </h3>
         {project.summary && <p className={styles.summary}>{project.summary}</p>}
         <div className={styles.metadata}>
-          <div>{materials.join(' · ')}</div>
+          {project.type === ProjectType.weaving && <WeavingKindLine project={loadedProject} />}
+          {project.fiber && <div>{fiberLabels[project.fiber]}</div>}
           {project.project_date && (
             <time dateTime={project.project_date}>{formatProjectDate(project.project_date)}</time>
           )}
@@ -51,3 +51,18 @@ export const ProjectCard = ({ project: loadedProject }: { project: ListedProject
     </Card>
   )
 }
+
+/** The kind of weaving, with the number that matters for it, such as "Multi-shaft · 8 shafts". */
+const WeavingKindLine = ({ project }: { project: ListedProject }) => {
+  const { details } = useWeavingDetails(project)
+  const count = {
+    [WeavingKind.multiShaft]: formatCount(details.shafts, 'shaft'),
+    [WeavingKind.tablet]: formatCount(details.holes_per_tablet, 'hole'),
+    [WeavingKind.inkle]: null,
+    [WeavingKind.tapestry]: null,
+  }[details.kind]
+  return <div>{[weavingKindLabels[details.kind], count].filter(Boolean).join(' · ')}</div>
+}
+
+const formatCount = (count: number | null, unit: string) =>
+  count === null ? null : `${count} ${unit}${count === 1 ? '' : 's'}`

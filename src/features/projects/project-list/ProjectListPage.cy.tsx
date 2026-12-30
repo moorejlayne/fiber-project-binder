@@ -19,7 +19,7 @@ const scarf = {
   project_date: '2027-01-05',
   fiber: Fiber.wool,
   favorite: false,
-  weaving_details: { kind: WeavingKind.multiShaft, shafts: 8 },
+  weaving_details: { kind: WeavingKind.multiShaft, shafts: 8, holes_per_tablet: null },
 }
 
 describe('New project', () => {
@@ -76,7 +76,7 @@ describe('Project cards', () => {
     fiber: null,
     sort_key: 'a1',
     // The shafts were entered before the kind changed.
-    weaving_details: { kind: WeavingKind.tablet, shafts: 4 },
+    weaving_details: { kind: WeavingKind.tablet, shafts: 8, holes_per_tablet: 4 },
   }
 
   const card = (title: string) => cy.contains('li', title)
@@ -102,12 +102,41 @@ describe('Project cards', () => {
     card('Twill scarf')
       .should('contain', 'Warm and light')
       .and('contain', 'Wool')
-      .and('contain', '8-shaft')
+      .and('contain', 'Multi-shaft · 8 shafts')
       .find('time')
       .should('have.attr', 'datetime', '2027-01-05')
       .and('contain', '2027')
       .and('contain', '5')
-    card('Tablet band').should('not.contain', 'shaft').find('time').should('not.exist')
+    card('Tablet band')
+      .should('contain', 'Tablet · 4 holes')
+      .and('not.contain', 'shaft')
+      .find('time')
+      .should('not.exist')
+  })
+
+  it('show the kind of weaving above the fiber, with a count only when there is one', () => {
+    showProjects(
+      { ...scarf, weaving_details: null },
+      { ...scarf, id: 'inkle-id', title: 'Belt', weaving_details: { kind: WeavingKind.inkle } },
+      {
+        ...scarf,
+        id: 'loom-id',
+        title: 'Rug',
+        weaving_details: { kind: WeavingKind.multiShaft, shafts: 1 },
+      },
+      { ...scarf, id: 'yarn-id', title: 'Singles', type: ProjectType.spinning },
+    )
+    card('Twill scarf')
+      .contains('div', /^Multi-shaft$/)
+      .next()
+      .should('have.text', 'Wool')
+    card('Belt')
+      .contains('div', /^Inkle$/)
+      .should('be.visible')
+    card('Rug')
+      .contains('div', /^Multi-shaft · 1 shaft$/)
+      .should('be.visible')
+    card('Singles').should('contain', 'Wool').and('not.contain', 'Multi-shaft')
   })
 
   it('open the project when clicked anywhere but on a control', () => {
@@ -157,7 +186,7 @@ describe('Project cards', () => {
     cy.contains('label', 'Shafts').find('input').type('{selectall}16')
     cy.contains('label', 'Summary').find('input').type('{selectall}Very warm')
     cy.contains('a', 'Back to projects').click()
-    card('Twill scarf').should('contain', '16-shaft').and('contain', 'Very warm')
+    card('Twill scarf').should('contain', '16 shafts').and('contain', 'Very warm')
     cy.wait('@saveWeaving')
     cy.contains('[role=status]', /^Saved$/).should('be.visible')
     card('Twill scarf').should('contain', 'Very warm')

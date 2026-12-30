@@ -3,7 +3,7 @@ import { supabase } from '../../../services/supabase/client'
 
 /** What the project list shows of each project. */
 const listColumns =
-  'id, type, status, title, summary, project_date, fiber, favorite, sort_key, weaving_details(kind, shafts)'
+  'id, type, status, title, summary, project_date, fiber, favorite, sort_key, weaving_details(kind, shafts, holes_per_tablet)'
 
 /** What a project page loads from the projects table, for any type of project. */
 export const sharedDetailColumns =
