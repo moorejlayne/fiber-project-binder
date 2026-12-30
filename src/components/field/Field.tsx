@@ -1,6 +1,7 @@
 import { type ComponentProps, type ReactNode, useState } from 'react'
 import styles from './Field.module.css'
 import { fitToLines } from './fitToLines'
+import { ScrollableTextArea } from './ScrollableTextArea'
 
 type FieldProperties = {
   label: string
@@ -55,7 +56,7 @@ export const TextField = ({
     <Field label={label} isLabelHidden={isLabelHidden}>
       {multiline === undefined && <input type="text" {...shared} />}
       {multiline === 'grows' && (
-        <textarea
+        <ScrollableTextArea
           rows={4}
           {...shared}
           className={`${shared.className} ${styles.growing}`}
@@ -65,15 +66,7 @@ export const TextField = ({
           }}
         />
       )}
-      {multiline === 'scrolls' && (
-        <textarea
-          rows={6}
-          {...shared}
-          onBlur={(event) => {
-            event.target.scrollTop = 0
-          }}
-        />
-      )}
+      {multiline === 'scrolls' && <ScrollableTextArea rows={6} {...shared} returnsToTop />}
     </Field>
   )
 }

@@ -37,7 +37,8 @@
 }
 
 /* Lines the text up with the page. */
-.hiddenLabel + .input {
+.hiddenLabel + .input,
+.hiddenLabel + :has(> .text) {
   margin: 0 -6px;
 }
 
@@ -45,38 +46,10 @@
   flex: 1;
 }
 
-textarea.input {
-  resize: none;
-  /* Keeps room for the scrollbar, so that no line wraps differently when it appears. */
-  scrollbar-gutter: stable;
-}
-
 /* Four lines and the padding. Browsers without field-sizing always show all four. */
 .growing {
   max-height: calc(4lh + 8px);
   field-sizing: content;
-}
-
-/* Styled scrollbars stay visible while there is more text, where a Mac would hide its own. */
-textarea.input::-webkit-scrollbar {
-  width: 6px;
-}
-
-textarea.input::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-textarea.input::-webkit-scrollbar-thumb {
-  border-radius: 3px;
-  background: var(--color-ink-muted);
-}
-
-/* For Firefox. Other browsers would ignore the rules above if they saw this one. */
-@supports not selector(::-webkit-scrollbar) {
-  textarea.input {
-    scrollbar-color: var(--color-ink-muted) transparent;
-    scrollbar-width: thin;
-  }
 }
 
 /*

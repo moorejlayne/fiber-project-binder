@@ -163,4 +163,40 @@ describe('Fields', () => {
       cy.get('textarea').should('have.value', '1\n2\n3\n4\n5\n')
     })
   })
+
+  describe('A scrolling text field', () => {
+    const NoteField = ({ initialValue }: { initialValue: string }) => {
+      const [value, setValue] = useState(initialValue)
+      return <TextField label="Note" multiline="scrolls" value={value} onChange={setValue} />
+    }
+
+    const thumb = () => cy.get('textarea + span')
+
+    it('shows a thumb only while there is more text than fits', () => {
+      cy.mount(<NoteField initialValue={'1\n2\n3\n4\n5\n6'} />)
+      thumb().should('not.be.visible')
+      cy.get('textarea').type('{enter}7')
+      thumb().should('be.visible')
+      cy.get('textarea').type('{backspace}{backspace}')
+      thumb().should('not.be.visible')
+    })
+
+    it('scrolls when the thumb is dragged, and keeps the cursor in the text', () => {
+      cy.mount(<NoteField initialValue={'line\n'.repeat(20)} />)
+      cy.get('textarea').focus()
+      cy.get('textarea').scrollTo('top')
+      thumb().then(($thumb) => {
+        // Only a real pointer can be captured.
+        const element = $thumb[0] as HTMLElement
+        cy.stub(element, 'setPointerCapture').as('capture')
+        cy.stub(element, 'hasPointerCapture').callsFake(() => true)
+      })
+      thumb().trigger('pointerdown', { pointerId: 1 })
+      cy.get('@capture').should('have.been.calledWith', 1)
+      thumb().trigger('pointermove', { pointerId: 1, movementY: 20 })
+      cy.get('textarea').invoke('scrollTop').should('be.greaterThan', 40)
+      thumb().click()
+      cy.get('textarea').should('have.focus')
+    })
+  })
 })

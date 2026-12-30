@@ -1,0 +1,26 @@
+.frame {
+  position: relative;
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+/* The room at the end is for the thumb, also when there is none, so that lines always wrap the same. */
+.frame .box {
+  padding-right: 12px;
+  resize: none;
+  scrollbar-width: none;
+}
+
+.thumb {
+  position: absolute;
+  right: 0;
+  width: 6px;
+  border-radius: 3px;
+  background: var(--color-ink-muted);
+  touch-action: none;
+}
+
+.thumb[hidden] {
+  display: none;
+}

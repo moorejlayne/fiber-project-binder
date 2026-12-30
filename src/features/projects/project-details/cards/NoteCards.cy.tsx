@@ -152,6 +152,9 @@ describe('Note cards', () => {
     notesIn('Sketches').invoke('scrollTop').should('be.greaterThan', 0)
     notesIn('Sketches').blur()
     notesIn('Sketches').invoke('scrollTop').should('equal', 0)
+    // As when a trackpad's scrolling glides on.
+    notesIn('Sketches').scrollTo('bottom')
+    notesIn('Sketches').invoke('scrollTop').should('equal', 0)
   })
 
   it('says when the notes cannot be loaded', () => {
