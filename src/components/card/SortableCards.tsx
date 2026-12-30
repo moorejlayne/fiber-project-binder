@@ -68,21 +68,21 @@ export const SortableCardGrid = ({
 export const SortableCard = ({
   id,
   index,
-  isOnlyCard,
+  canMove,
   moveLabel,
   actions,
   children,
 }: {
   id: string
   index: number
-  /** Leaves out the grip, since there is nowhere to move to. */
-  isOnlyCard: boolean
+  /** Without this there is no grip, such as for the only card in a grid. */
+  canMove: boolean
   /** The name of the grip, such as "Move note". */
   moveLabel: string
   actions?: ReactNode
   children: ReactNode
 }) => {
-  const { ref, handleRef, isDragging } = useSortable({ id, index, disabled: isOnlyCard })
+  const { ref, handleRef, isDragging } = useSortable({ id, index, disabled: !canMove })
   return (
     <Card
       ref={ref}
@@ -90,7 +90,7 @@ export const SortableCard = ({
       actions={
         <>
           {actions}
-          {!isOnlyCard && (
+          {canMove && (
             <Button ref={handleRef} variant="handle" icon={<GripIcon />}>
               {moveLabel}
             </Button>

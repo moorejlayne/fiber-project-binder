@@ -1,6 +1,6 @@
 import { type QueryClient, useQueryClient } from '@tanstack/react-query'
 import { WeavingKind } from '../../../enums/weavingKind'
-import { useAutosave } from '../../../services/autosave/useAutosave'
+import { useAutosave, useAutosaveStore } from '../../../services/autosave/useAutosave'
 import { supabase } from '../../../services/supabase/client'
 import type { TablesUpdate } from '../../../services/supabase/database.types'
 import { updateLoadedData } from './loadedData'
@@ -12,6 +12,7 @@ import {
   sharedDetailColumns,
   weavingDetailColumns,
 } from './projectQueries'
+import { getMovedSortKey } from './sortKeys'
 
 export type ProjectChanges = Omit<TablesUpdate<'projects'>, 'id' | 'owner_id'>
 export type WeavingChanges = Omit<TablesUpdate<'weaving_details'>, 'project_id' | 'owner_id'>
@@ -33,24 +34,47 @@ const updateListedProject = async (
   void queryClient.invalidateQueries({ queryKey: projectListQuery.queryKey, exact: true })
 }
 
+const saveProject = async (
+  queryClient: QueryClient,
+  projectId: string,
+  changes: ProjectChanges,
+) => {
+  const { data } = await supabase
+    .from('projects')
+    .update(changes)
+    .eq('id', projectId)
+    .select(sharedDetailColumns)
+    .single()
+    .throwOnError()
+  await updateLoadedData(
+    queryClient,
+    projectQuery(projectId).queryKey,
+    (project) => project && { ...project, ...data },
+  )
+  await updateListedProject(queryClient, projectId, data)
+}
+
 /** Saves the fields that every project has. */
 export const useProjectAutosave = (projectId: string) => {
   const queryClient = useQueryClient()
-  return useAutosave<ProjectChanges>(sharedSaveKey(projectId), async (changes) => {
-    const { data } = await supabase
-      .from('projects')
-      .update(changes)
-      .eq('id', projectId)
-      .select(sharedDetailColumns)
-      .single()
-      .throwOnError()
-    await updateLoadedData(
-      queryClient,
-      projectQuery(projectId).queryKey,
-      (project) => project && { ...project, ...data },
+  return useAutosave<ProjectChanges>(sharedSaveKey(projectId), (changes) =>
+    saveProject(queryClient, projectId, changes),
+  )
+}
+
+/** Moves a project to another place among the shown ones, and saves that. */
+export const useMoveProject = (allProjects: ListedProject[]) => {
+  const queryClient = useQueryClient()
+  const autosaveStore = useAutosaveStore()
+  return (shownProjects: ListedProject[], oldIndex: number, newIndex: number) => {
+    const movedProject = shownProjects[oldIndex]
+    if (!movedProject) return
+    autosaveStore.change(
+      sharedSaveKey(movedProject.id),
+      { sort_key: getMovedSortKey(shownProjects, oldIndex, newIndex, allProjects) },
+      (changes) => saveProject(queryClient, movedProject.id, changes),
     )
-    await updateListedProject(queryClient, projectId, data)
-  })
+  }
 }
 
 type WeavingDetails = NonNullable<Project['weaving_details']>

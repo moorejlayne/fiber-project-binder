@@ -84,7 +84,7 @@ const NoteCard = ({
     <SortableCard
       id={card.id}
       index={index}
-      isOnlyCard={isOnlyNote}
+      canMove={!isOnlyNote}
       moveLabel="Move note"
       actions={
         <Button
