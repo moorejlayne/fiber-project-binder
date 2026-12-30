@@ -67,7 +67,7 @@ const ProjectDetails = ({ project: loadedProject }: { project: Project }) => {
         </div>
       </div>
       <TabPanel groupId={tabGroupId} selectedTab={selectedTab}>
-        <ProjectTabContent projectId={project.id} tab={selectedTab} />
+        <ProjectTabContent project={project} tab={selectedTab} />
       </TabPanel>
     </>
   )

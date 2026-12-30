@@ -5,7 +5,7 @@ import { PageHeader } from '../../../components/layout/page-header/PageHeader'
 import { ProjectType } from '../../../enums/projectType'
 import { WeavingKind } from '../../../enums/weavingKind'
 import type { Project } from '../api/projectQueries'
-import { type ProjectChanges, useWeavingAutosave } from '../api/projectSaving'
+import { type ProjectChanges, useWeavingDetails } from '../api/projectSaving'
 import {
   fiberLabels,
   projectStatusLabels,
@@ -123,22 +123,13 @@ export const ProjectHeader = ({
   )
 }
 
-const defaultWeavingDetails = {
-  kind: WeavingKind.multiShaft,
-  shafts: null,
-  tablet_count: null,
-  holes_per_tablet: null,
-  structure: '',
-}
-
 const ProjectTypeLabel = ({ type }: { type: ProjectType }) => (
   <span className={styles.type}>{projectTypeLabels[type]}</span>
 )
 
 /** Shows only the fields that fit the kind of weaving. The others keep their values. */
 const WeavingFields = ({ project }: { project: Project }) => {
-  const { changes, change } = useWeavingAutosave(project.id)
-  const details = { ...defaultWeavingDetails, ...project.weaving_details, ...changes }
+  const { details, change } = useWeavingDetails(project)
 
   return (
     <>

@@ -4,18 +4,15 @@ import { StatusMessage } from '../../../../components/layout/messages/StatusMess
 import { Section } from '../../../../components/section/Section'
 import { CardSection } from '../../../../enums/cardSection'
 import { ProjectStatus } from '../../../../enums/projectStatus'
+import { ProjectType } from '../../../../enums/projectType'
 import { cardsQuery } from '../../api/cardQueries'
+import type { Project } from '../../api/projectQueries'
 import { NoteCards } from '../cards/NoteCards'
+import { Finishing } from '../finishing/Finishing'
 
 /** What the tab for a status shows. */
-export const ProjectTabContent = ({
-  projectId,
-  tab,
-}: {
-  projectId: string
-  tab: ProjectStatus
-}) => {
-  const { data: cards, isPending, isLoadingError } = useQuery(cardsQuery(projectId))
+export const ProjectTabContent = ({ project, tab }: { project: Project; tab: ProjectStatus }) => {
+  const { data: cards, isPending, isLoadingError } = useQuery(cardsQuery(project.id))
 
   if (isPending) return <StatusMessage>Loading…</StatusMessage>
   if (isLoadingError || !cards)
@@ -23,7 +20,7 @@ export const ProjectTabContent = ({
 
   const notesIn = (section: CardSection) => (
     // The key keeps one tab's state, such as a failed attempt to add, out of the next.
-    <NoteCards key={section} projectId={projectId} section={section} cards={cards} />
+    <NoteCards key={section} projectId={project.id} section={section} cards={cards} />
   )
 
   const contentByTab: Record<ProjectStatus, ReactNode> = {
@@ -48,7 +45,10 @@ export const ProjectTabContent = ({
       <Section title="Notes">{notesIn(CardSection.progressNotes)}</Section>
     ),
     [ProjectStatus.completed]: (
-      <Section title="Notes">{notesIn(CardSection.completedNotes)}</Section>
+      <>
+        {project.type === ProjectType.weaving && <Finishing project={project} />}
+        <Section title="Notes">{notesIn(CardSection.completedNotes)}</Section>
+      </>
     ),
   }
   return contentByTab[tab]

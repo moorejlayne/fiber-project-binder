@@ -15,7 +15,6 @@ import {
   useSortedCards,
 } from '../../api/cardMutations'
 import type { Card as CardData } from '../../api/cardQueries'
-import styles from './NoteCards.module.css'
 
 /** The notes of one section, and a tile to add one. */
 export const NoteCards = ({
@@ -103,17 +102,15 @@ const NoteCard = ({
         </Button>
       }
     >
-      <div className={styles.note}>
-        <TextField
-          label="Note"
-          isLabelHidden
-          multiline="scrolls"
-          placeholder="Write a note…"
-          isFocusedAtFirst={isJustAdded}
-          value={changes.body ?? card.body}
-          onChange={(body) => change({ body })}
-        />
-      </div>
+      <TextField
+        label="Note"
+        isLabelHidden
+        multiline="scrolls"
+        placeholder="Write a note…"
+        isFocusedAtFirst={isJustAdded}
+        value={changes.body ?? card.body}
+        onChange={(body) => change({ body })}
+      />
     </SortableCard>
   )
 }
