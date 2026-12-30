@@ -179,21 +179,28 @@ describe('Edit project', () => {
   })
 
   for (const { screen, width, height, areDetailsPinned } of [
-    { screen: 'large', width: 1100, height: 800, areDetailsPinned: true },
+    { screen: 'desktop', width: 1100, height: 800, areDetailsPinned: true },
     { screen: 'phone', width: 375, height: 700, areDetailsPinned: false },
-    { screen: 'short', width: 1100, height: 500, areDetailsPinned: false },
+    { screen: 'phone held sideways', width: 850, height: 400, areDetailsPinned: false },
+    { screen: 'short desktop', width: 1100, height: 560, areDetailsPinned: true },
   ])
-    it(`keeps the title and tabs in view on a ${screen} screen`, () => {
+    it(`keeps the right parts in view on a ${screen}`, () => {
       cy.viewport(width, height)
       mountApp('/projects/scarf-id')
       cy.get('[role=tabpanel]').then((panel) => {
         panel.css('height', 3000)
       })
-      cy.scrollTo(0, 1500)
       const topOf = (selector: string) =>
         cy.get(selector).then((element) => element.get(0).getBoundingClientRect().top)
-      topOf('h1').should('be.within', 0, 60)
-      topOf('[role=tablist]').should('be.within', 40, 400)
+      topOf('[role=tablist]').as('tabsBeforeScrolling')
+      cy.scrollTo(0, 1500)
+      topOf('header').should(areDetailsPinned ? 'equal' : 'be.lessThan', 0)
+      topOf('h1').should('be.within', 0, 130)
+      topOf('[role=tablist]').should('be.within', 40, 450)
+      if (areDetailsPinned)
+        cy.get('@tabsBeforeScrolling').then((topBefore) => {
+          topOf('[role=tablist]').should('equal', topBefore)
+        })
       topOf('textarea').should(areDetailsPinned ? 'be.greaterThan' : 'be.lessThan', 0)
     })
 

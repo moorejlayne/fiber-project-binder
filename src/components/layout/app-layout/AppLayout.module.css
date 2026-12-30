@@ -1,4 +1,7 @@
 .layout {
+  /* What a page pins goes below the bar, which is itself pinned on all but phones. */
+  --app-bar-height: 73px;
+  --page-top-space: 16px;
   display: flex;
   flex-direction: column;
   min-height: 100dvh;
@@ -16,8 +19,16 @@
   display: flex;
   align-items: center;
   gap: 14px;
-  padding-top: 16px;
-  padding-bottom: 16px;
+  height: var(--app-bar-height);
+}
+
+@media (min-width: 760.02px) and (min-height: 500.02px) {
+  .bar {
+    position: sticky;
+    z-index: 2;
+    top: 0;
+    background: var(--color-paper);
+  }
 }
 
 .name {
@@ -33,6 +44,6 @@
 }
 
 .page {
-  padding-top: 16px;
+  padding-top: var(--page-top-space);
   padding-bottom: 64px;
 }

@@ -57,8 +57,21 @@
   --field-label-width: 116px;
 }
 
-.restOfRow {
-  grid-column: 2 / -1;
+/* The structure starts where the inputs below it do. */
+.typeRow {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.typeRow > .type {
+  flex: none;
+  width: var(--field-label-width);
+}
+
+.structure {
+  flex: 1;
+  --field-label-width: auto;
 }
 
 .type {
@@ -81,7 +94,12 @@
     row-gap: 4px;
   }
 
-  .restOfRow {
-    grid-column: auto;
+  .typeRow {
+    display: grid;
+    gap: 4px;
+  }
+
+  .structure {
+    --field-label-width: 116px;
   }
 }

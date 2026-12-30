@@ -143,9 +143,9 @@ const WeavingFields = ({ project }: { project: Project }) => {
 
   return (
     <>
-      <div className={styles.row}>
+      <div className={styles.typeRow}>
         <ProjectTypeLabel type={project.type} />
-        <div className={styles.restOfRow}>
+        <div className={styles.structure}>
           <TextField
             label="Structure"
             placeholder="Weaving structure"

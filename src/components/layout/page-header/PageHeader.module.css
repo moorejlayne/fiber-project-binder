@@ -32,8 +32,10 @@
   gap: 10px;
 }
 
-/* Sticky only works within the parent, so the row steps aside and the page becomes the parent. */
-@media (max-width: 760px), (max-height: 700px) {
+/*
+ * On phones, also held sideways. Sticky only works within the parent, so the row steps aside and the page becomes the parent.
+ */
+@media (max-width: 760px), (max-height: 500px) {
   .pinned {
     display: contents;
   }
