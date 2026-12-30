@@ -4,7 +4,7 @@ import { ProjectType } from '../../../enums/projectType'
 import { useAutosaveStore } from '../../../services/autosave/useAutosave'
 import { supabase } from '../../../services/supabase/client'
 import { removeUnusedFilesQuietly } from './photos/unusedFiles'
-import { detailColumns, projectListQuery, projectQuery } from './projectQueries'
+import { detailColumns, projectListQuery, projectQuery, reloadProjectList } from './projectQueries'
 import { projectSaveKey } from './projectSaving'
 
 /** Today where the person is, as the database stores dates. toISOString would give the date in UTC. */
@@ -41,7 +41,7 @@ export const useCreateProject = () => {
     },
     onSuccess: (project) => {
       queryClient.setQueryData(projectQuery(project.id).queryKey, project)
-      void queryClient.invalidateQueries({ queryKey: projectListQuery.queryKey, exact: true })
+      reloadProjectList(queryClient)
     },
   })
 }
@@ -66,7 +66,7 @@ export const useDeleteProject = (projectId: string, onDeleted: () => void) => {
       queryClient.setQueryData(projectListQuery.queryKey, (projects) =>
         projects?.filter((project) => project.id !== projectId),
       )
-      void queryClient.invalidateQueries({ queryKey: projectListQuery.queryKey, exact: true })
+      reloadProjectList(queryClient)
       queryClient.removeQueries({ queryKey: projectQuery(projectId).queryKey })
     },
   })

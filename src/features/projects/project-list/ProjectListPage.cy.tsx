@@ -2,6 +2,7 @@ import {
   cardRequests,
   mountApp,
   projectRequests,
+  storageRequests,
   weavingDetailRequests,
 } from '../../../../cypress/support/mountApp'
 import { Fiber } from '../../../enums/fiber'
@@ -19,6 +20,7 @@ const scarf = {
   project_date: '2027-01-05',
   fiber: Fiber.wool,
   favorite: false,
+  images: [],
   weaving_details: { kind: WeavingKind.multiShaft, shafts: 8, holes_per_tablet: null },
 }
 
@@ -139,6 +141,44 @@ describe('Project cards', () => {
       .contains('div', /^Multi-shaft · 1 shaft$/)
       .should('be.visible')
     card('Singles').should('contain', 'Wool').and('not.contain', 'Multi-shaft')
+  })
+
+  it('show the chosen cover, or else the first image, or no picture', () => {
+    const photo = (name: string) => ({ thumbnail_path: `made-up/${name}.jpg` })
+    cy.intercept('POST', storageRequests.replace('**', 'sign/photos'), (request) => {
+      request.reply(
+        request.body.paths.map((path: string) => ({
+          path,
+          error: null,
+          signedURL: `/object/sign/photos/${path}?token=made-up`,
+        })),
+      )
+    }).as('links')
+    cy.intercept('GET', storageRequests, {
+      headers: { 'content-type': 'image/svg+xml' },
+      body: '<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8"/>',
+    })
+    showProjects(
+      { ...scarf, cover_photo: photo('cover'), images: [{ photo: photo('first') }] },
+      { ...band, cover_photo: null, images: [{ photo: photo('band') }] },
+      { ...scarf, id: 'rug-id', title: 'Rug' },
+    )
+    cy.wait('@load').then(({ request }) => {
+      expect(request.query).to.include({
+        'images.kind': 'eq.image',
+        'images.order': 'section.asc,sort_key.asc',
+        'images.limit': '1',
+      })
+    })
+    cy.wait('@links')
+      .its('request.body.paths')
+      .should('deep.equal', ['made-up/cover.jpg', 'made-up/band.jpg'])
+    card('Twill scarf').find('img').should('have.attr', 'src').and('contain', 'cover.jpg')
+    card('Tablet band').find('img').should('have.attr', 'alt', '')
+    card('Rug').find('img').should('not.exist')
+    // The picture opens the project too.
+    card('Twill scarf').click('top')
+    cy.get('h1 input').should('have.value', 'Twill scarf')
   })
 
   it('open the project when clicked anywhere but on a control', () => {

@@ -10,6 +10,7 @@ export const Card = ({
   element: Element = 'li',
   ref,
   isLifted = false,
+  picture,
   actions,
   children,
 }: {
@@ -18,6 +19,8 @@ export const Card = ({
   ref?: Ref<HTMLElement>
   /** Adds a shadow, while the card is being dragged. */
   isLifted?: boolean
+  /** Fills the top of the card, from edge to edge. */
+  picture?: ReactNode
   /** Buttons for the right edge, spread from top to bottom. */
   actions?: ReactNode
   children: ReactNode
@@ -26,8 +29,11 @@ export const Card = ({
     ref={ref as Ref<HTMLLIElement & HTMLDivElement>}
     className={isLifted ? `${styles.card} ${styles.lifted}` : styles.card}
   >
-    <div className={styles.content}>{children}</div>
-    {actions && <div className={styles.actions}>{actions}</div>}
+    {picture && <div className={styles.picture}>{picture}</div>}
+    <div className={styles.body}>
+      <div className={styles.content}>{children}</div>
+      {actions && <div className={styles.actions}>{actions}</div>}
+    </div>
   </Element>
 )
 

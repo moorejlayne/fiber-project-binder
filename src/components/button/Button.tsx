@@ -11,10 +11,19 @@ import styles from './Button.module.css'
  * - handle: a grip to drag something by
  * - chip: small and round, for a choice that stays pressed
  * - heading: looks like the title it is in, for showing and hiding what follows
+ * - picture: only the picture in it, to see it larger
  * - tile: fills its place in a grid with a dashed outline, for adding a card there
  */
 type ButtonVariant =
-  'primary' | 'secondary' | 'tertiary' | 'warning' | 'handle' | 'chip' | 'heading' | 'tile'
+  | 'primary'
+  | 'secondary'
+  | 'tertiary'
+  | 'warning'
+  | 'handle'
+  | 'chip'
+  | 'heading'
+  | 'picture'
+  | 'tile'
 
 type Confirmation = {
   title: string

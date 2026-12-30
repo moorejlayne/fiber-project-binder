@@ -34,7 +34,13 @@ const makeImage = (id: string, body: string, sortKey: string, cardSection: CardS
   kind: CardKind.image,
   body,
   sort_key: sortKey,
-  photo: { id: `${id}-photo`, thumbnail_path: `${account.id}/${id}-thumbnail.jpg` },
+  photo: {
+    id: `${id}-photo`,
+    storage_path: `${account.id}/${id}.jpg`,
+    thumbnail_path: `${account.id}/${id}-thumbnail.jpg`,
+    width: 1500,
+    height: 2000,
+  },
 })
 
 const loom = makeImage('loom', 'On the loom', 'a0', CardSection.progressImages)
@@ -341,6 +347,70 @@ describe('Image cards', () => {
       )
     cy.wait('@unlist').its('request.query.path').should('contain', 'a/loom-thumbnail.jpg')
     section('Images').find('img').should('have.length', 1).and('have.attr', 'alt', 'No caption')
+  })
+
+  it('open one at a time, whole and large, with its caption', () => {
+    showProject([loom, selvedge])
+    cy.get('button[aria-label="Enlarge image: On the loom"]').click()
+    cy.wait('@links')
+    cy.wait('@links').its('request.body.paths').should('deep.equal', [loom.photo.storage_path])
+    cy.get('dialog').should('have.length', 1).contains('h2', 'On the loom').should('be.visible')
+    cy.get('dialog img')
+      .should('have.attr', 'alt', 'On the loom')
+      .and('have.attr', 'src')
+      .and('contain', 'loom.jpg')
+    cy.get('dialog img').should(($image) => {
+      const { width, height, top, bottom } = $image[0]!.getBoundingClientRect()
+      expect(width / height).to.be.closeTo(0.75, 0.01)
+      expect(height).to.be.greaterThan(600)
+      expect(top).to.be.at.least(0)
+      expect(bottom).to.be.at.most(900)
+    })
+    cy.get('dialog button').should('have.length', 1).and('have.text', 'Close').click()
+    cy.get('dialog').should('not.exist')
+    cy.focused().should('have.attr', 'aria-label', 'Enlarge image: On the loom')
+
+    cy.get('button[aria-label="Enlarge image: No caption"]').click()
+    cy.contains('dialog h2', 'Image').should('be.visible')
+    cy.get('dialog').trigger('cancel')
+    cy.get('dialog').should('not.exist')
+  })
+
+  it('can be chosen as the cover, one per project, and unchosen', () => {
+    const project = { ...scarf, cover_photo_id: 'selvedge-photo' }
+    cy.intercept('PATCH', projectRequests, (request) => {
+      request.reply({ body: { ...project, ...request.body } })
+    }).as('save')
+    showProject([loom, selvedge], project)
+    const coverButton = (index: number) =>
+      section('Images').find('button[aria-label="Use as cover photo"]').eq(index)
+    coverButton(0).should('have.attr', 'aria-pressed', 'false')
+    coverButton(1).should('have.attr', 'aria-pressed', 'true')
+    coverButton(0).click().should('have.attr', 'aria-pressed', 'true')
+    coverButton(1).should('have.attr', 'aria-pressed', 'false')
+    cy.wait('@save').its('request.body').should('deep.equal', { cover_photo_id: 'loom-photo' })
+    coverButton(0).click().should('have.attr', 'aria-pressed', 'false')
+    cy.wait('@save').its('request.body').should('deep.equal', { cover_photo_id: null })
+  })
+
+  it('stop being the cover when deleted, even if that choice is not saved yet', () => {
+    cy.intercept('PATCH', projectRequests, {
+      statusCode: 400,
+      body: { message: 'Made-up failure' },
+    })
+    cy.intercept('DELETE', photoRequests, { statusCode: 204 })
+    cy.intercept('GET', unusedFileRequests, { body: [] })
+    showProject([loom, selvedge])
+    section('Images').find('button[aria-label="Use as cover photo"]').first().click()
+    cy.contains('[role=alert]', 'Not saved').then(() => {
+      cy.intercept('PATCH', projectRequests, (request) => {
+        request.reply({ body: { ...scarf, ...request.body } })
+      }).as('save')
+    })
+    section('Images').find('button[aria-label="Delete image"]').first().click()
+    cy.contains('dialog button', 'Delete image').click()
+    cy.wait('@save').its('request.body').should('deep.equal', { cover_photo_id: null })
+    cy.contains('[role=status]', /^Saved$/).should('be.visible')
   })
 
   it('share one list with notes in Sketches, and have their own places elsewhere', () => {

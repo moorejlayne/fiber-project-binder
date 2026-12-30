@@ -7,6 +7,7 @@ import { useAutosave, useAutosaveStore } from '../../../services/autosave/useAut
 import { supabase } from '../../../services/supabase/client'
 import { type Card, cardColumns, cardsQuery } from './cardQueries'
 import { updateLoadedData } from './loadedData'
+import { reloadProjectList } from './projectQueries'
 import { projectSaveKey } from './projectSaving'
 import { compareSortKeys, getMovedSortKey } from './sortKeys'
 
@@ -68,6 +69,8 @@ const saveCard = async (
   await updateLoadedData(queryClient, cardsQuery(projectId).queryKey, (cards) =>
     cards.map((card) => (card.id === cardId ? data : card)),
   )
+  // Another image may now be the first, which the list shows.
+  if (changes.sort_key) reloadProjectList(queryClient)
 }
 
 /** Saves a card's text as it is edited. */

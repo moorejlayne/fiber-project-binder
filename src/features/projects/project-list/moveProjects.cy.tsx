@@ -11,6 +11,7 @@ const makeProject = (title: string, sortKey: string, details: object = {}) => ({
   project_date: null,
   fiber: null,
   favorite: false,
+  images: [],
   sort_key: sortKey,
   weaving_details: null,
   ...details,

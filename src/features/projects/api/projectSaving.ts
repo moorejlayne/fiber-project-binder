@@ -9,6 +9,7 @@ import {
   type Project,
   projectListQuery,
   projectQuery,
+  reloadProjectList,
   sharedDetailColumns,
   weavingDetailColumns,
 } from './projectQueries'
@@ -31,7 +32,7 @@ const updateListedProject = async (
   await updateLoadedData(queryClient, projectListQuery.queryKey, (projects) =>
     projects.map((project) => (project.id === projectId ? { ...project, ...saved } : project)),
   )
-  void queryClient.invalidateQueries({ queryKey: projectListQuery.queryKey, exact: true })
+  reloadProjectList(queryClient)
 }
 
 const saveProject = async (

@@ -13,6 +13,7 @@ const makeProject = (title: string, details: object = {}) => ({
   project_date: null,
   fiber: null,
   favorite: false,
+  images: [],
   weaving_details: null,
   ...details,
 })
