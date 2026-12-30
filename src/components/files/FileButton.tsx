@@ -1,5 +1,5 @@
 import { type ComponentProps, useRef } from 'react'
-import { Button } from './Button'
+import { Button } from '../button/Button'
 
 /** A Button that asks for files from the device. */
 export const FileButton = ({

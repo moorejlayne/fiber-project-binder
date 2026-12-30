@@ -93,7 +93,7 @@ export const Calculations = ({ project }: { project: Project }) => {
   )
 
   return (
-    <Section title="Calculations">
+    <Section title="Calculations" isCollapsible>
       <div className={styles.inputs}>
         <div className={`${styles.column} ${styles.loom}`}>
           {inputField('ppi', perInch)}

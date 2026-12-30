@@ -182,7 +182,106 @@ describe('Image cards', () => {
         const oneImage = ['list', 'upload', 'upload', 'add']
         expect(requests).to.deep.equal([...oneImage, ...oneImage])
       })
-    section('Images').contains('button', 'Add images').should('be.enabled')
+    section('Images').contains('button', 'Add or drop images').should('be.enabled')
+  })
+
+  describe('When files are dragged in', () => {
+    /** Runs a drag event on an element, and tells whether the page took it over from the browser. */
+    const drag = (element: HTMLElement, type: string, files: File[], types = ['Files']) => {
+      // A script cannot fill in a real DataTransfer without a file, so this has only what the app reads.
+      const event = new Event(type, { bubbles: true, cancelable: true })
+      const dataTransfer = { types, files, dropEffect: 'copy' }
+      Object.assign(event, { dataTransfer })
+      element.dispatchEvent(event)
+      return { isTaken: event.defaultPrevented, effect: dataTransfer.dropEffect }
+    }
+
+    const answerAdding = () => {
+      cy.intercept('POST', unusedFileRequests, { statusCode: 201 })
+      cy.intercept('POST', storageRequests.replace('**', 'photos/**'), { body: {} })
+      cy.intercept('POST', addImageCardRequests, { statusCode: 204, delay: 200 }).as('add')
+    }
+
+    it('adds a file dropped on a card or anywhere in the section', () => {
+      answerAdding()
+      showProject([loom])
+      cy.fixture('made-up-photo.heic', null).then((contents: Uint8Array<ArrayBuffer>) => {
+        const file = new File([new Uint8Array(contents)], 'made-up-photo.heic')
+        section('Images')
+          .find('img')
+          .then(($image) => {
+            expect(drag($image[0]!, 'dragover', [])).to.deep.equal({
+              isTaken: true,
+              effect: 'copy',
+            })
+          })
+        section('Images')
+          .find('ul')
+          .parent()
+          .should('not.have.css', 'outline-color', 'rgba(0, 0, 0, 0)')
+        section('Images')
+          .find('img')
+          .then(($image) => {
+            expect(drag($image[0]!, 'drop', [file]).isTaken).to.equal(true)
+          })
+        section('Images')
+          .find('ul')
+          .parent()
+          .should('have.css', 'outline-color', 'rgba(0, 0, 0, 0)')
+        section('Images').contains('button', 'Adding…')
+        // Another one has to wait until this one is added.
+        section('Images')
+          .find('ul')
+          .then(($list) => {
+            expect(drag($list[0]!, 'dragover', []).effect).to.equal('none')
+            drag($list[0]!, 'drop', [file])
+          })
+      })
+      cy.wait('@add').its('request.body.section').should('equal', CardSection.progressImages)
+      section('Images').find('img').should('have.length', 2)
+      cy.get('@add.all').should('have.length', 1)
+    })
+
+    it('removes the outline when they leave', () => {
+      showProject([loom])
+      section('Images')
+        .find('ul')
+        .then(($list) => void drag($list[0]!, 'dragover', []))
+      section('Images')
+        .find('ul')
+        .parent()
+        .should('not.have.css', 'outline-color', 'rgba(0, 0, 0, 0)')
+      section('Images')
+        .find('ul')
+        .then(($list) => void drag($list[0]!, 'dragleave', []))
+      section('Images').find('ul').parent().should('have.css', 'outline-color', 'rgba(0, 0, 0, 0)')
+    })
+
+    it('says when the browser passes on no file, until one is added', () => {
+      answerAdding()
+      showProject([loom])
+      section('Images')
+        .find('ul')
+        .then(($list) => void drag($list[0]!, 'drop', []))
+      section('Images').contains('[role=alert]', 'could not get that image').should('be.visible')
+      chooseFiles('Images', heicPhoto)
+      section('Images').find('img').should('have.length', 2)
+      section('Images').find('[role=alert]').should('not.exist')
+    })
+
+    it('does not open a file dropped elsewhere, and leaves dragged text alone', () => {
+      showProject([loom])
+      section('Notes').then(($section) => {
+        for (const type of ['dragover', 'drop'])
+          expect(drag($section[0]!, type, [])).to.deep.equal({ isTaken: true, effect: 'none' })
+        expect(drag($section[0]!, 'dragover', [], ['text/plain']).isTaken).to.equal(false)
+      })
+      section('Images')
+        .find('ul')
+        .then(($list) => {
+          expect(drag($list[0]!, 'dragover', [], ['text/plain']).isTaken).to.equal(false)
+        })
+    })
   })
 
   it('are not added when the upload fails, and closing the tab asks first', () => {
@@ -255,7 +354,7 @@ describe('Image cards', () => {
     section('Sketches').find('li textarea').eq(0).should('have.value', 'On the loom')
     section('Sketches').find('li textarea').eq(1).should('have.value', 'Diamonds')
     section('Sketches').contains('button', 'Add note').should('be.visible')
-    section('Sketches').contains('button', 'Add images').should('be.visible')
+    section('Sketches').contains('button', 'Add or drop images').should('be.visible')
     section('Mockup').find('img').should('have.attr', 'alt', 'Whole scarf')
     section('Mockup').contains('button', 'Add note').should('not.exist')
     // The library that moves cards must not mark an only card, and so its caption, as disabled.

@@ -54,6 +54,7 @@ const showProject = (
     request.reply({ body: savedDetails })
   }).as('save')
   mountApp('/projects/towels-id')
+  if (type === ProjectType.weaving) cy.contains('button', 'Calculations').click()
 }
 
 const field = (label: string) => cy.contains('label', label).find('input')
@@ -61,6 +62,17 @@ const result = (label: string) => cy.contains('dt', label).next('dd')
 
 describe('Calculations', () => {
   beforeEach(() => cy.viewport(1100, 1200))
+
+  it('starts hidden, and shows and hides when its title is pressed', () => {
+    // This presses the title once.
+    showProject(towelDetails)
+    cy.contains('h2 button', 'Calculations').should('have.attr', 'aria-expanded', 'true')
+    field('Total ends').should('be.visible')
+    cy.contains('h2 button', 'Calculations').click()
+    cy.contains('h2 button', 'Calculations').should('have.attr', 'aria-expanded', 'false')
+    field('Total ends').should('not.be.visible')
+    cy.contains('dt', 'Total warp length').should('not.be.visible')
+  })
 
   it('shows the inputs and results', () => {
     showProject(towelDetails)
