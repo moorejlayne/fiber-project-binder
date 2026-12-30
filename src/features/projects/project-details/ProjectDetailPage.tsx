@@ -2,7 +2,6 @@ import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import { NotFoundPage } from '../../../components/layout/messages/NotFoundPage'
-import { SaveStatus } from '../../../components/layout/messages/SaveStatus'
 import { StatusMessage } from '../../../components/layout/messages/StatusMessage'
 import { TabList, TabPanel } from '../../../components/tabs/Tabs'
 import { ProjectStatus } from '../../../enums/projectStatus'
@@ -64,7 +63,6 @@ const ProjectDetails = ({ project: loadedProject }: { project: Project }) => {
             selectedTab={selectedTab}
             onSelect={setSelectedTab}
           />
-          <SaveStatus />
         </div>
       </div>
       <TabPanel groupId={tabGroupId} selectedTab={selectedTab}>
