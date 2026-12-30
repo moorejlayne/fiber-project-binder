@@ -376,62 +376,80 @@ describe('Image cards', () => {
     cy.get('dialog').should('not.exist')
   })
 
-  it('can be chosen as the cover, one per project, and unchosen', () => {
+  const coverButton = (index: number) =>
+    section('Images').find('button[aria-label="Use as cover photo"]').eq(index)
+
+  it('can be chosen as the cover, one per project', () => {
     const project = { ...scarf, cover_photo_id: 'selvedge-photo' }
     cy.intercept('PATCH', projectRequests, (request) => {
       request.reply({ body: { ...project, ...request.body } })
     }).as('save')
     showProject([loom, selvedge], project)
-    const coverButton = (index: number) =>
-      section('Images').find('button[aria-label="Use as cover photo"]').eq(index)
     coverButton(0).should('have.attr', 'aria-pressed', 'false')
-    coverButton(1).should('have.attr', 'aria-pressed', 'true')
+    // Pressing the cover's own button changes nothing.
+    coverButton(1).click().should('have.attr', 'aria-pressed', 'true')
     coverButton(0).click().should('have.attr', 'aria-pressed', 'true')
     coverButton(1).should('have.attr', 'aria-pressed', 'false')
     cy.wait('@save').its('request.body').should('deep.equal', { cover_photo_id: 'loom-photo' })
-    // The first image is still the cover without the choice.
-    coverButton(0).click()
-    cy.wait('@save').its('request.body').should('deep.equal', { cover_photo_id: null })
+    cy.contains('[role=status]', /^Saved$/).should('be.visible')
+    cy.get('@save.all').should('have.length', 1)
+  })
+
+  it('show which one the database made the cover when the first is added', () => {
+    cy.intercept('POST', unusedFileRequests, { statusCode: 201 })
+    cy.intercept('POST', storageRequests.replace('**', 'photos/**'), { body: {} })
+    let coverPhotoId: string | null = null
+    cy.intercept('POST', addImageCardRequests, (request) => {
+      coverPhotoId = request.body.photo_id
+      request.reply({ statusCode: 204 })
+    })
+    showProject([])
+    cy.intercept('GET', projectRequests, (request) => {
+      request.reply([{ ...scarf, cover_photo_id: coverPhotoId }])
+    })
+    chooseFiles('Images', heicPhoto)
     coverButton(0).should('have.attr', 'aria-pressed', 'true')
   })
 
-  it('mark the first image as the cover while none is chosen, in the order of the tabs', () => {
-    const mockup = makeImage('mockup', 'Whole scarf', 'a5', CardSection.finalMockups)
-    const coverButtons = (title: string) =>
-      section(title).find('button[aria-label="Use as cover photo"]')
-    cy.intercept('DELETE', photoRequests, { statusCode: 204 })
+  it('show which one the database made the cover when the cover is deleted', () => {
+    let coverPhotoId = 'loom-photo'
+    cy.intercept('DELETE', photoRequests, (request) => {
+      coverPhotoId = 'selvedge-photo'
+      request.reply({ statusCode: 204 })
+    })
     cy.intercept('GET', unusedFileRequests, { body: [] })
-    showProject([loom, selvedge, mockup])
-    coverButtons('Images').should('have.length', 2)
-    coverButtons('Images').filter('[aria-pressed=true]').should('not.exist')
-    cy.contains('[role=tab]', 'Planning').click()
-    coverButtons('Mockup').should('have.attr', 'aria-pressed', 'true')
-    section('Mockup').find('button[aria-label="Delete image"]').click()
+    showProject([loom, selvedge], { ...scarf, cover_photo_id: coverPhotoId })
+    coverButton(0).should('have.attr', 'aria-pressed', 'true')
+    coverButton(1).should('have.attr', 'aria-pressed', 'false')
+    cy.intercept('GET', projectRequests, (request) => {
+      request.reply([{ ...scarf, cover_photo_id: coverPhotoId }])
+    })
+    section('Images').find('button[aria-label="Delete image"]').first().click()
     cy.contains('dialog button', 'Delete image').click()
-    section('Mockup').find('img').should('not.exist')
-    cy.contains('[role=tab]', 'Progress Log').click()
-    coverButtons('Images').eq(0).should('have.attr', 'aria-pressed', 'true')
-    coverButtons('Images').eq(1).should('have.attr', 'aria-pressed', 'false')
+    section('Images').find('img').should('have.length', 1)
+    coverButton(0).should('have.attr', 'aria-pressed', 'true')
   })
 
-  it('stop being the cover when deleted, even if that choice is not saved yet', () => {
+  it('go back to the cover before when deleted while that choice is not saved', () => {
+    const project = { ...scarf, cover_photo_id: 'selvedge-photo' }
     cy.intercept('PATCH', projectRequests, {
       statusCode: 400,
       body: { message: 'Made-up failure' },
     })
     cy.intercept('DELETE', photoRequests, { statusCode: 204 })
     cy.intercept('GET', unusedFileRequests, { body: [] })
-    showProject([loom, selvedge])
-    section('Images').find('button[aria-label="Use as cover photo"]').first().click()
+    showProject([loom, selvedge], project)
+    coverButton(0).click()
     cy.contains('[role=alert]', 'Not saved').then(() => {
       cy.intercept('PATCH', projectRequests, (request) => {
-        request.reply({ body: { ...scarf, ...request.body } })
+        request.reply({ body: { ...project, ...request.body } })
       }).as('save')
     })
     section('Images').find('button[aria-label="Delete image"]').first().click()
     cy.contains('dialog button', 'Delete image').click()
-    cy.wait('@save').its('request.body').should('deep.equal', { cover_photo_id: null })
+    cy.wait('@save').its('request.body').should('deep.equal', { cover_photo_id: 'selvedge-photo' })
     cy.contains('[role=status]', /^Saved$/).should('be.visible')
+    coverButton(0).should('have.attr', 'aria-pressed', 'true')
   })
 
   it('share one list with notes in Sketches, and have their own places elsewhere', () => {

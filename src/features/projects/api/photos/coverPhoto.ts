@@ -1,32 +1,23 @@
 import { useQuery } from '@tanstack/react-query'
-import { CardKind } from '../../../../enums/cardKind'
-import { CardSection } from '../../../../enums/cardSection'
-import type { Card } from '../cardQueries'
-import { type ListedProject, projectQuery } from '../projectQueries'
+import { projectQuery } from '../projectQueries'
 import { useProjectAutosave } from '../projectSaving'
 
-/** Where the thumbnail of a listed project's cover is: the chosen photo, or else its first image. */
-export const getCoverPath = ({ cover_photo, images }: ListedProject) =>
-  (cover_photo ?? images[0]?.photo)?.thumbnail_path
-
-/** The image that is the cover while none is chosen: the first one, with the sections in the order of the tabs. */
-export const getFirstImage = (sortedCards: Card[]) => {
-  const images = sortedCards.filter((card) => card.kind === CardKind.image)
-  return Object.values(CardSection)
-    .map((section) => images.find((image) => image.section === section))
-    .find(Boolean)
-}
-
-/** Whether an image is its project's cover, and a way to choose it or go back to the first image. */
-export const useCoverChoice = (projectId: string, photoId: string, isFirstImage: boolean) => {
+/**
+ * Whether an image is its project's cover, and ways to change that. The database makes the first image
+ * added the cover, and picks another when the cover is deleted.
+ */
+export const useCoverChoice = (projectId: string, photoId: string) => {
   const { data: project } = useQuery(projectQuery(projectId))
   const { changes, change } = useProjectAutosave(projectId)
-  const chosenId = { ...project, ...changes }.cover_photo_id
-  const isChosen = chosenId === photoId
+  const isCover = { ...project, ...changes }.cover_photo_id === photoId
   return {
-    isCover: chosenId ? isChosen : isFirstImage,
-    isChosen,
-    setIsChosen: (shouldChoose: boolean) =>
-      change({ cover_photo_id: shouldChoose ? photoId : null }),
+    isCover,
+    chooseCover: () => {
+      if (!isCover) change({ cover_photo_id: photoId })
+    },
+    /** For a deleted image: an unsaved choice of it could never be saved, so this goes back to the cover before. */
+    forgetChoice: () => {
+      if (changes.cover_photo_id === photoId) change({ cover_photo_id: project?.cover_photo_id })
+    },
   }
 }

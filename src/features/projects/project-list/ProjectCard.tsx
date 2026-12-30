@@ -5,7 +5,6 @@ import { StarIcon } from '../../../components/icon/StarIcon'
 import { ProjectType } from '../../../enums/projectType'
 import { WeavingKind } from '../../../enums/weavingKind'
 import type { EditedListedProject } from '../api/listedProjects'
-import { getCoverPath } from '../api/photos/coverPhoto'
 import { useProjectAutosave } from '../api/projectSaving'
 import { Photo } from '../photos/Photo'
 import { ProjectStatusField } from '../project-status/ProjectStatusField'
@@ -29,7 +28,7 @@ export const ProjectCard = ({
   canMove: boolean
 }) => {
   const { change } = useProjectAutosave(project.id)
-  const coverPath = getCoverPath(project)
+  const coverPath = project.cover_photo?.thumbnail_path
 
   return (
     <SortableCard

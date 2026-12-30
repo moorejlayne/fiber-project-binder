@@ -18,19 +18,16 @@ export const ImageCard = ({
   card,
   index,
   isOnlyCard,
-  isFirstImage,
 }: {
   projectId: string
   card: CardData
   index: number
   isOnlyCard: boolean
-  /** The project's first image is its cover while none is chosen. */
-  isFirstImage: boolean
 }) => {
   const { changes, change } = useCardAutosave(projectId, card.id)
   const photo = card.photo!
   const deleteImage = useDeleteImage(projectId, card)
-  const { isCover, isChosen, setIsChosen } = useCoverChoice(projectId, photo.id, isFirstImage)
+  const { isCover, chooseCover, forgetChoice } = useCoverChoice(projectId, photo.id)
   const [isEnlarged, setIsEnlarged] = useState(false)
   const caption = changes.body ?? card.body
   const description = caption || 'No caption'
@@ -46,7 +43,7 @@ export const ImageCard = ({
           <Button
             icon={<PictureIcon isFilled={isCover} />}
             aria-pressed={isCover}
-            onClick={() => setIsChosen(!isChosen)}
+            onClick={chooseCover}
           >
             Use as cover photo
           </Button>
@@ -60,8 +57,7 @@ export const ImageCard = ({
               failureMessage: 'The image could not be deleted. Try again.',
               onConfirm: async () => {
                 await deleteImage.mutateAsync()
-                // An unsaved choice of this photo could no longer be saved.
-                if (isChosen) setIsChosen(false)
+                forgetChoice()
               },
             }}
           >

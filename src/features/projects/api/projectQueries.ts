@@ -1,14 +1,13 @@
 import { type QueryClient, queryOptions } from '@tanstack/react-query'
-import { CardKind } from '../../../enums/cardKind'
 import { supabase } from '../../../services/supabase/client'
 
-/** The photo chosen as the cover. Names the foreign key, because photos also belong to projects. */
+/** The cover photo. Names the foreign key, because photos also belong to projects. */
 const coverColumns =
   'cover_photo_id, cover_photo:photos!projects_cover_photo_id_fkey(thumbnail_path)' as const
 
-/** What the project list shows of each project. images holds only the first one. */
+/** What the project list shows of each project. */
 const listColumns =
-  `id, type, status, title, summary, project_date, fiber, favorite, sort_key, weaving_details(kind, shafts, holes_per_tablet), ${coverColumns}, images:cards(photo:photos(thumbnail_path))` as const
+  `id, type, status, title, summary, project_date, fiber, favorite, sort_key, weaving_details(kind, shafts, holes_per_tablet), ${coverColumns}` as const
 
 /** What a project page loads from the projects table, for any type of project. */
 export const sharedDetailColumns =
@@ -26,11 +25,6 @@ export const projectListQuery = queryOptions({
       .from('projects')
       .select(listColumns)
       .order('sort_key')
-      .eq('images.kind', CardKind.image)
-      // The sections are in the order of the project's tabs.
-      .order('section', { referencedTable: 'images' })
-      .order('sort_key', { referencedTable: 'images' })
-      .limit(1, { referencedTable: 'images' })
       .abortSignal(signal)
       .throwOnError()
     return data
@@ -67,3 +61,9 @@ export const projectQuery = (projectId: string) =>
     queryKey: ['projects', projectId],
     queryFn: ({ signal }) => loadProject(projectId, signal),
   })
+
+/** Reloads a project and the list after its images change, because the database may pick another cover. */
+export const reloadCover = (queryClient: QueryClient, projectId: string) => {
+  reloadProjectList(queryClient)
+  void queryClient.invalidateQueries({ queryKey: projectQuery(projectId).queryKey, exact: true })
+}

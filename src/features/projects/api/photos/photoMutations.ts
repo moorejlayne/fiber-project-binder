@@ -9,7 +9,7 @@ import { supabase } from '../../../../services/supabase/client'
 import { cardSaveKey } from '../cardMutations'
 import { type Card, cardsQuery } from '../cardQueries'
 import { updateLoadedData } from '../loadedData'
-import { reloadProjectList } from '../projectQueries'
+import { reloadCover } from '../projectQueries'
 import { photoStorage } from './photoStorage'
 import { removeUnusedFilesQuietly } from './unusedFiles'
 
@@ -96,7 +96,7 @@ export const useAddImages = (projectId: string, section: CardSection) => {
               ...cards,
               card,
             ])
-            reloadProjectList(queryClient)
+            reloadCover(queryClient, projectId)
           } catch {
             failedNames.push(file.name)
           }
@@ -120,7 +120,7 @@ export const useDeleteImage = (projectId: string, card: Card) => {
     },
     onSuccess: () => {
       removeUnusedFilesQuietly()
-      reloadProjectList(queryClient)
+      reloadCover(queryClient, projectId)
       autosaveStore.forget(cardSaveKey(projectId, card.id))
       return updateLoadedData(queryClient, cardsQuery(projectId).queryKey, (cards) =>
         cards.filter((otherCard) => otherCard.id !== card.id),
