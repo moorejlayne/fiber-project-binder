@@ -620,6 +620,24 @@ export type Database = {
         }
         Returns: undefined
       }
+      add_wif_card: {
+        Args: {
+          card_id: string
+          drive?: Database['public']['Enums']['wif_drive']
+          ends: number
+          filename: string
+          picks: number
+          project_id: string
+          section: Database['public']['Enums']['card_section']
+          shafts: number
+          shed?: Database['public']['Enums']['wif_shed']
+          sort_key: string
+          treadles: number
+          wif_id: string
+          wif_text: string
+        }
+        Returns: undefined
+      }
       import_library_yarns: {
         Args: { added: Json; removed: string[]; updated: Json }
         Returns: undefined

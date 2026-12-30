@@ -269,7 +269,7 @@ describe('Image cards', () => {
       section('Images')
         .find('ul')
         .then(($list) => void drag($list[0]!, 'drop', []))
-      section('Images').contains('[role=alert]', 'could not get that image').should('be.visible')
+      section('Images').contains('[role=alert]', 'could not get that file').should('be.visible')
       chooseFiles('Images', heicPhoto)
       section('Images').find('img').should('have.length', 2)
       section('Images').find('[role=alert]').should('not.exist')

@@ -7,12 +7,14 @@ const scarf = {
   type: ProjectType.weaving,
   status: ProjectStatus.inProgress,
   title: 'Twill scarf',
+  wifs: [],
 }
 const untitledDyeing = {
   id: 'dyeing-id',
   type: ProjectType.dyeing,
   status: ProjectStatus.planning,
   title: '',
+  wifs: [],
 }
 
 describe('AppRoutes', () => {

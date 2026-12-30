@@ -37,3 +37,7 @@ export const formatProjectDate = (date: string) =>
   new Date(`${date}T00:00`).toLocaleDateString(undefined, { dateStyle: 'medium' })
 
 export const titleOrPlaceholder = (title: string) => title || 'Untitled project'
+
+/** A number with its unit, such as "8 shafts", or null if there is no number. */
+export const formatCount = (count: number | null, unit: string) =>
+  count === null ? null : `${count} ${unit}${count === 1 ? '' : 's'}`

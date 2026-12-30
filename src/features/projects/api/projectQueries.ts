@@ -7,7 +7,7 @@ const coverColumns =
 
 /** What the project list shows of each project. */
 const listColumns =
-  `id, type, status, title, summary, project_date, fiber, favorite, sort_key, weaving_details(kind, shafts, holes_per_tablet), ${coverColumns}` as const
+  `id, type, status, title, summary, project_date, fiber, favorite, sort_key, weaving_details(kind, shafts, holes_per_tablet), wifs(id), ${coverColumns}` as const
 
 /** What a project page loads from the projects table, for any type of project. */
 export const sharedDetailColumns =
@@ -25,6 +25,10 @@ export const projectListQuery = queryOptions({
       .from('projects')
       .select(listColumns)
       .order('sort_key')
+      // The WIF added first is the picture of a project without images. Nothing changes a WIF after it is
+      // added, so its updated_at is when that was.
+      .order('updated_at', { referencedTable: 'wifs' })
+      .limit(1, { referencedTable: 'wifs' })
       .abortSignal(signal)
       .throwOnError()
     return data

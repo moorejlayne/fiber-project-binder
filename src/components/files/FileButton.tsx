@@ -10,7 +10,7 @@ export const FileButton = ({
   /** The kinds of file to offer, as an input's accept attribute lists them. */
   accept: string
   onChoose: (files: File[]) => void
-} & Pick<ComponentProps<typeof Button>, 'variant' | 'isBusy' | 'busyLabel'> & {
+} & Pick<ComponentProps<typeof Button>, 'variant' | 'isBusy' | 'busyLabel' | 'disabled'> & {
     children: string
   }) => {
   const inputReference = useRef<HTMLInputElement>(null)

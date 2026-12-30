@@ -33,7 +33,7 @@ export const ProjectTabContent = ({ project, tab }: { project: Project; tab: Pro
             {cardsIn(CardSection.brainstormNotes, CardKind.note)}
           </Section>
           <Section title="Sketches" isSubsection>
-            {cardsIn(CardSection.sketches, CardKind.note, CardKind.image)}
+            {cardsIn(CardSection.sketches, CardKind.note, CardKind.image, CardKind.wif)}
           </Section>
         </Section>
         {project.type === ProjectType.weaving && <Calculations project={project} />}
@@ -44,6 +44,11 @@ export const ProjectTabContent = ({ project, tab }: { project: Project; tab: Pro
           <Section title="Mockup" isSubsection>
             {cardsIn(CardSection.finalMockups, CardKind.image)}
           </Section>
+          {project.type === ProjectType.weaving && (
+            <Section title="WIF" isSubsection>
+              {cardsIn(CardSection.finalWifs, CardKind.wif)}
+            </Section>
+          )}
         </Section>
       </>
     ),

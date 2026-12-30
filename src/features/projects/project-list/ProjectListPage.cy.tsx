@@ -4,7 +4,9 @@ import {
   projectRequests,
   storageRequests,
   weavingDetailRequests,
+  wifRequests,
 } from '../../../../cypress/support/mountApp'
+import { twillWif } from '../../../../cypress/support/madeUpWif'
 import { Fiber } from '../../../enums/fiber'
 import { ProjectStatus } from '../../../enums/projectStatus'
 import { ProjectType } from '../../../enums/projectType'
@@ -20,6 +22,7 @@ const scarf = {
   project_date: '2027-01-05',
   fiber: Fiber.wool,
   favorite: false,
+  wifs: [],
   weaving_details: { kind: WeavingKind.multiShaft, shafts: 8, holes_per_tablet: null },
 }
 
@@ -140,6 +143,19 @@ describe('Project cards', () => {
       .contains('div', /^Multi-shaft · 1 shaft$/)
       .should('be.visible')
     card('Singles').should('contain', 'Wool').and('not.contain', 'Multi-shaft')
+  })
+
+  it('show the first WIF without images, and leave a draft that fails to load', () => {
+    cy.intercept('GET', wifRequests, (request) => {
+      if (request.query.id === 'eq.lost-wif') request.reply({ statusCode: 500, body: {} })
+      else request.reply({ body: { wif_text: twillWif } })
+    }).as('wif')
+    showProjects({ ...scarf, wifs: [{ id: 'scarf-wif' }] }, { ...band, wifs: [{ id: 'lost-wif' }] })
+    cy.wait('@wif').its('request.query.select').should('equal', 'wif_text')
+    card('Twill scarf').find('canvas').should('have.attr', 'aria-hidden', 'true')
+    card('Tablet band')
+      .contains('[role=alert]', 'could not be loaded', { timeout: 10_000 })
+      .should('be.visible')
   })
 
   it('show the cover, or no picture without images', () => {

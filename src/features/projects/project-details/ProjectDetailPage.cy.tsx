@@ -22,6 +22,7 @@ const scarf = {
   fiber_size: '',
   fiber_details: '',
   favorite: false,
+  wifs: [],
   weaving_details: null,
 }
 

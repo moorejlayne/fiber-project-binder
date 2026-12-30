@@ -263,6 +263,42 @@ test('sort keys order the way JavaScript orders them', async () => {
   )
 })
 
+// ---- WIF files ----
+test('a WIF file is added with its card, and deleted with it', async () => {
+  const projectId = await createProject()
+  const addWifCard = (section: string, wifId: string) =>
+    database.query(
+      `select add_wif_card(card_id => gen_random_uuid(), wif_id => $1, project_id => $2, section => $3,
+        sort_key => 'a0', filename => 'a.wif', wif_text => '[WIF]', shafts => 8, treadles => 10, ends => 40,
+        picks => 60, shed => 'rising')`,
+      [wifId, projectId, section],
+    )
+  const wifId = '00000000-0000-0000-0000-0000000000f1'
+  await addWifCard('finalWifs', wifId)
+  const card = await firstRow(
+    'select kind, section, filename, treadles, shed, drive from cards join wifs on wif_id = wifs.id where cards.project_id=$1',
+    [projectId],
+  )
+  assert.deepEqual(card, {
+    kind: 'wif',
+    section: 'finalWifs',
+    filename: 'a.wif',
+    treadles: 10,
+    shed: 'rising',
+    drive: null,
+  })
+
+  // A section that holds no WIF files refuses the card, and the file does not land either.
+  await rejects(() => addWifCard('progressImages', '00000000-0000-0000-0000-0000000000f2'), /check/)
+  assert.equal((await firstRow('select count(*)::int from wifs')).count, 1)
+
+  await asRole('anon')
+  await rejects(() => addWifCard('finalWifs', wifId), /permission denied/)
+  await as(OWNER)
+  await database.query('delete from wifs where id=$1', [wifId])
+  assert.equal((await firstRow('select count(*)::int from cards')).count, 0)
+})
+
 // ---- Photos ----
 const addImageCard = async (projectId: string, section = 'progressImages', name = 'photo') => {
   const storagePath = `${OWNER}/${name}.jpg`
