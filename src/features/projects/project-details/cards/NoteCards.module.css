@@ -2,3 +2,8 @@
 .note textarea {
   min-height: calc(4lh + 8px);
 }
+
+/* The card is outline enough, and the cursor shows where typing goes. */
+.note textarea:focus-visible {
+  outline: none;
+}

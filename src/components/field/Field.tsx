@@ -48,7 +48,18 @@ export const TextField = ({
   }
   return (
     <Field label={label} isLabelHidden={isLabelHidden}>
-      {isMultiline ? <textarea rows={2} {...shared} /> : <input type="text" {...shared} />}
+      {isMultiline ? (
+        <textarea
+          rows={2}
+          {...shared}
+          onBlur={(event) => {
+            // Shows the start of long text again.
+            event.target.scrollTop = 0
+          }}
+        />
+      ) : (
+        <input type="text" {...shared} />
+      )}
     </Field>
   )
 }

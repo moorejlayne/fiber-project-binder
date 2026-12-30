@@ -139,6 +139,19 @@ describe('Note cards', () => {
       .and('have.value', 'Twist the fringe.')
   })
 
+  it('has no outline while focused, and shows the start of a long note afterwards', () => {
+    mountApp('/projects/scarf-id')
+    notesIn('Sketches').then((note) => {
+      note.css({ height: 60, minHeight: 0 })
+    })
+    notesIn('Sketches').type('{enter}line{enter}line{enter}line{enter}line{enter}last')
+    notesIn('Sketches').should('have.focus').and('have.css', 'outline-style', 'none')
+    notesIn('Sketches').scrollTo('bottom')
+    notesIn('Sketches').invoke('scrollTop').should('be.greaterThan', 0)
+    notesIn('Sketches').blur()
+    notesIn('Sketches').invoke('scrollTop').should('equal', 0)
+  })
+
   it('says when the notes cannot be loaded', () => {
     cy.intercept('GET', cardRequests, { statusCode: 400, body: { message: 'Made-up failure' } })
     mountApp('/projects/scarf-id')
