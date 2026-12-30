@@ -4,8 +4,8 @@ import { Card } from '../../../components/card/Card'
 import { StarIcon } from '../../../components/icon/StarIcon'
 import { ProjectType } from '../../../enums/projectType'
 import { WeavingKind } from '../../../enums/weavingKind'
-import type { ListedProject } from '../api/projectQueries'
-import { useProjectAutosave, useWeavingDetails } from '../api/projectSaving'
+import type { EditedListedProject } from '../api/listedProjects'
+import { useProjectAutosave } from '../api/projectSaving'
 import { ProjectStatusField } from '../project-status/ProjectStatusField'
 import {
   fiberLabels,
@@ -16,9 +16,8 @@ import {
 import styles from './ProjectCard.module.css'
 
 /** A project in the list. Clicking anywhere but its controls opens the project. */
-export const ProjectCard = ({ project: loadedProject }: { project: ListedProject }) => {
-  const { changes, change } = useProjectAutosave(loadedProject.id)
-  const project = { ...loadedProject, ...changes }
+export const ProjectCard = ({ project }: { project: EditedListedProject }) => {
+  const { change } = useProjectAutosave(project.id)
 
   return (
     <Card
@@ -41,7 +40,9 @@ export const ProjectCard = ({ project: loadedProject }: { project: ListedProject
         </h3>
         {project.summary && <p className={styles.summary}>{project.summary}</p>}
         <div className={styles.metadata}>
-          {project.type === ProjectType.weaving && <WeavingKindLine project={loadedProject} />}
+          {project.type === ProjectType.weaving && (
+            <WeavingKindLine details={project.weaving_details} />
+          )}
           {project.fiber && <div>{fiberLabels[project.fiber]}</div>}
           {project.project_date && (
             <time dateTime={project.project_date}>{formatProjectDate(project.project_date)}</time>
@@ -53,8 +54,7 @@ export const ProjectCard = ({ project: loadedProject }: { project: ListedProject
 }
 
 /** The kind of weaving, with the number that matters for it, such as "Multi-shaft · 8 shafts". */
-const WeavingKindLine = ({ project }: { project: ListedProject }) => {
-  const { details } = useWeavingDetails(project)
+const WeavingKindLine = ({ details }: { details: EditedListedProject['weaving_details'] }) => {
   const count = {
     [WeavingKind.multiShaft]: formatCount(details.shafts, 'shaft'),
     [WeavingKind.tablet]: formatCount(details.holes_per_tablet, 'hole'),

@@ -1,0 +1,19 @@
+.group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.label {
+  min-width: 100px;
+  color: var(--color-ink-muted);
+  font-family: var(--font-metadata);
+  font-size: 12px;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}

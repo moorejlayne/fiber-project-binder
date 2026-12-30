@@ -14,10 +14,12 @@ import {
 } from './projectQueries'
 
 export type ProjectChanges = Omit<TablesUpdate<'projects'>, 'id' | 'owner_id'>
-type WeavingChanges = Omit<TablesUpdate<'weaving_details'>, 'project_id' | 'owner_id'>
+export type WeavingChanges = Omit<TablesUpdate<'weaving_details'>, 'project_id' | 'owner_id'>
 
 /** Every key of a project's unsaved edits starts with this, so deleting it can drop them all. */
 export const projectSaveKey = (projectId: string) => `projects/${projectId}/`
+export const sharedSaveKey = (projectId: string) => `${projectSaveKey(projectId)}shared`
+export const weavingSaveKey = (projectId: string) => `${projectSaveKey(projectId)}weaving`
 
 /** Shows what was just saved in the project list, then reloads the list for changes made elsewhere. */
 const updateListedProject = async (
@@ -34,7 +36,7 @@ const updateListedProject = async (
 /** Saves the fields that every project has. */
 export const useProjectAutosave = (projectId: string) => {
   const queryClient = useQueryClient()
-  return useAutosave<ProjectChanges>(`${projectSaveKey(projectId)}shared`, async (changes) => {
+  return useAutosave<ProjectChanges>(sharedSaveKey(projectId), async (changes) => {
     const { data } = await supabase
       .from('projects')
       .update(changes)
@@ -54,7 +56,7 @@ export const useProjectAutosave = (projectId: string) => {
 type WeavingDetails = NonNullable<Project['weaving_details']>
 
 /** What a project shows until its first edit creates its row. */
-const defaultWeavingDetails: WeavingDetails = {
+export const defaultWeavingDetails: WeavingDetails = {
   kind: WeavingKind.multiShaft,
   shafts: null,
   tablet_count: null,
@@ -68,17 +70,10 @@ const defaultWeavingDetails: WeavingDetails = {
 }
 
 /** The fields that only weaving projects have, with their unsaved edits. Saves them as they change. */
-export const useWeavingDetails = ({
-  id: projectId,
-  weaving_details: loadedDetails,
-}: {
-  id: string
-  /** The project list loads only some of them. */
-  weaving_details: Partial<WeavingDetails> | null
-}) => {
+export const useWeavingDetails = ({ id: projectId, weaving_details: loadedDetails }: Project) => {
   const queryClient = useQueryClient()
   const { changes, change } = useAutosave<WeavingChanges>(
-    `${projectSaveKey(projectId)}weaving`,
+    weavingSaveKey(projectId),
     async (changes) => {
       const { data } = await supabase
         .from('weaving_details')

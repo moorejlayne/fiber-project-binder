@@ -9,7 +9,12 @@ import { ProjectType } from '../../../enums/projectType'
 import { projectTypeLabels } from '../projectLabels'
 import styles from './ProjectListPage.module.css'
 import { useCreateProject } from '../api/projectMutations'
-import { projectListQuery } from '../api/projectQueries'
+import { useEditedProjects } from '../api/listedProjects'
+import { type ListedProject, projectListQuery } from '../api/projectQueries'
+import { matchesFilters } from './controls/projectFilters'
+import { ProjectListControls } from './controls/ProjectListControls'
+import { sortProjects } from './controls/projectSorting'
+import { useProjectListChoices } from './controls/useProjectListChoices'
 import { ProjectCard } from './ProjectCard'
 
 export const ProjectListPage = () => {
@@ -51,19 +56,36 @@ const ProjectSections = () => {
   if (!projects) return <StatusMessage>Loading…</StatusMessage>
   if (projects.length === 0) return <StatusMessage>No projects yet.</StatusMessage>
 
-  return Object.values(ProjectType).map((type) => {
-    const projectsOfType = projects.filter((project) => project.type === type)
-    if (projectsOfType.length === 0) return null
-    return (
-      <div key={type} className={styles.type} data-type={type}>
-        <Section title={projectTypeLabels[type]}>
-          <CardGrid>
-            {projectsOfType.map((project) => (
-              <ProjectCard key={project.id} project={project} />
-            ))}
-          </CardGrid>
-        </Section>
-      </div>
-    )
-  })
+  return <SortedProjects projects={projects} />
+}
+
+const SortedProjects = ({ projects: loadedProjects }: { projects: ListedProject[] }) => {
+  const projects = useEditedProjects(loadedProjects)
+  const choices = useProjectListChoices()
+  const shownProjects = projects.filter((project) => matchesFilters(project, choices.filters))
+
+  return (
+    <>
+      <ProjectListControls
+        choices={choices}
+        hasSeveralTypes={new Set(projects.map((project) => project.type)).size > 1}
+      />
+      {shownProjects.length === 0 && <StatusMessage>No projects match the filters.</StatusMessage>}
+      {Object.values(ProjectType).map((type) => {
+        const projectsOfType = shownProjects.filter((project) => project.type === type)
+        if (projectsOfType.length === 0) return null
+        return (
+          <div key={type} className={styles.type} data-type={type}>
+            <Section title={projectTypeLabels[type]}>
+              <CardGrid>
+                {sortProjects(projectsOfType, choices.sort).map((project) => (
+                  <ProjectCard key={project.id} project={project} />
+                ))}
+              </CardGrid>
+            </Section>
+          </div>
+        )
+      })}
+    </>
+  )
 }
