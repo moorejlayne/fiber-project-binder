@@ -12,6 +12,11 @@
   margin-bottom: 24px;
 }
 
+/* Under something without a margin of its own, such as cards. */
+* + .level3 {
+  margin-top: 24px;
+}
+
 .level3 > h3 {
   margin: 0 0 10px;
   color: var(--color-ink-muted);

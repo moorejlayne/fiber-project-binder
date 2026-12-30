@@ -12,6 +12,7 @@ import styles from './Button.module.css'
  * - chip: small and round, for a choice that stays pressed
  * - heading: looks like the title it is in, for showing and hiding what follows
  * - picture: only the picture in it, to see it larger
+ * - choice: looks like a card, to pick one of many
  * - tile: fills its place in a grid with a dashed outline, for adding a card there
  */
 type ButtonVariant =
@@ -23,6 +24,7 @@ type ButtonVariant =
   | 'chip'
   | 'heading'
   | 'picture'
+  | 'choice'
   | 'tile'
 
 type Confirmation = {

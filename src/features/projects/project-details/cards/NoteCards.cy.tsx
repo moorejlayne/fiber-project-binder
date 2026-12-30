@@ -61,7 +61,7 @@ describe('Note cards', () => {
       project_id: 'eq.scarf-id',
       order: 'sort_key.asc',
     })
-    section('Brainstorming').find('h3').should('not.exist')
+    section('Brainstorming').contains('h3', 'Notes').should('not.exist')
     notesIn('Brainstorming').should('have.length', 3)
     notesIn('Brainstorming').eq(0).should('have.value', 'Try a darker border.')
     notesIn('Brainstorming').eq(2).should('have.value', 'Diamonds in the middle.')

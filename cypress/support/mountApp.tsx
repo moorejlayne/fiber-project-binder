@@ -15,6 +15,9 @@ export const wifRequests = 'http://127.0.0.1:54321/rest/v1/wifs*'
 export const libraryRequests = 'http://127.0.0.1:54321/rest/v1/library_yarns*'
 export const importRequests = 'http://127.0.0.1:54321/rest/v1/rpc/import_library_yarns*'
 export const saveYarnRequests = 'http://127.0.0.1:54321/rest/v1/rpc/save_library_yarn*'
+export const projectYarnRequests = 'http://127.0.0.1:54321/rest/v1/project_yarns*'
+export const yarnOptionRequests = 'http://127.0.0.1:54321/rest/v1/yarn_options*'
+export const addYarnOptionRequests = 'http://127.0.0.1:54321/rest/v1/rpc/add_yarn_option*'
 /** Uploads, deletions and links of photo files. */
 export const storageRequests = 'http://127.0.0.1:54321/storage/v1/object/**'
 

@@ -2,6 +2,7 @@ import { type QueryClient, useMutation, useQueryClient } from '@tanstack/react-q
 import { YarnOrigin } from '../../../enums/yarnOrigin'
 import { supabase } from '../../../services/supabase/client'
 import type { CandidateYarn } from '../import/readCandidates'
+import type { YarnFields } from '../yarn/yarnFields'
 import { type LibraryYarn, libraryQuery } from './libraryQueries'
 
 /** The accepted part of an import. */
@@ -30,14 +31,11 @@ export const useImportYarns = () => {
   })
 }
 
-/** What someone can enter about a yarn. */
-export type YarnFields = Pick<
-  LibraryYarn,
-  'brand' | 'line' | 'color_name' | 'color_number' | 'hex' | 'fiber' | 'size' | 'notes'
->
+/** What someone can enter about a library yarn. */
+export type LibraryYarnFields = YarnFields & Pick<LibraryYarn, 'notes'>
 
 export type YarnSave = {
-  fields: YarnFields
+  fields: LibraryYarnFields
   /** For a yarn that this creates. The same one when trying again, so that there is never a second copy. */
   newId: string
   /** The yarn that was edited, or undefined to add one. */

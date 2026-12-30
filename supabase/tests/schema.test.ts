@@ -1,5 +1,6 @@
 // Runs against the local Supabase database: npm run db:start, then npm run test:db
 import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
 import { after, afterEach, before, beforeEach, test } from 'node:test'
 import pg from 'pg'
 
@@ -550,6 +551,83 @@ test('saving a custom yarn as new keeps the old one', async () => {
     ],
     ['Sage', NEW_YARN_ID, 'Moss'],
   )
+})
+test('saving a custom yarn as new leaves projects linked to the old one unless they move', async () => {
+  const customYarnId = await createCustomYarn()
+  const projectYarnId = await createProjectYarn(await createProject(), customYarnId)
+  await save(customYarnId, { color_name: 'Moss' }, true, false)
+  assert.equal((await projectYarn(projectYarnId)).library_yarn_id, customYarnId)
+  assert.equal((await libraryYarn(NEW_YARN_ID)).color_name, 'Moss')
+})
+test('a library yarn is copied into Yarn Options once', async () => {
+  const projectId = await createProject()
+  const libraryYarnId = await createCatalogYarn()
+  const add = async (newId: string) =>
+    (
+      await firstRow(`select add_yarn_option($1,$2,'a0',$3) as id`, [
+        newId,
+        projectId,
+        libraryYarnId,
+      ])
+    ).id
+  assert.equal(await add(NEW_YARN_ID), NEW_YARN_ID)
+  assert.equal(await add(randomUUID()), NEW_YARN_ID)
+  assert.deepEqual(await projectYarn(NEW_YARN_ID), {
+    library_yarn_id: libraryYarnId,
+    color_name: 'Indigo',
+    hex: '#35496B',
+  })
+  assert.equal((await firstRow('select count(*)::int as count from yarn_options')).count, 1)
+  await database.query('update library_yarns set hidden_at=now()')
+  const otherProjectId = await createProject()
+  await rejects(
+    () =>
+      database.query(`select add_yarn_option($1,$2,'a0',$3)`, [
+        randomUUID(),
+        otherProjectId,
+        libraryYarnId,
+      ]),
+    /not found/,
+  )
+})
+test('a custom color needs only a color, and a retry adds no second copy', async () => {
+  const projectId = await createProject()
+  const add = () =>
+    database.query(`select add_yarn_option($1,$2,'a0',null,$3)`, [
+      NEW_YARN_ID,
+      projectId,
+      { hex: '#7C8B6F' },
+    ])
+  await add()
+  await add()
+  assert.deepEqual(await projectYarn(NEW_YARN_ID), {
+    library_yarn_id: null,
+    color_name: '',
+    hex: '#7C8B6F',
+  })
+  assert.equal((await firstRow('select count(*)::int as count from project_yarns')).count, 1)
+})
+test('a project yarn is deleted once it is in no list', async () => {
+  const projectId = await createProject()
+  const projectYarnId = await createProjectYarn(projectId)
+  const countYarns = async () =>
+    (await firstRow('select count(*)::int as count from project_yarns')).count
+  await database.query(`insert into yarn_options(project_yarn_id,sort_key) values($1,'a0')`, [
+    projectYarnId,
+  ])
+  const paletteId = (
+    await firstRow(`insert into palettes(project_id,sort_key) values($1,'a0') returning id`, [
+      projectId,
+    ])
+  ).id
+  await database.query(
+    `insert into palette_swatches(palette_id,project_yarn_id,sort_key) values($1,$2,'a0')`,
+    [paletteId, projectYarnId],
+  )
+  await database.query('delete from yarn_options')
+  assert.equal(await countYarns(), 1)
+  await database.query('delete from palettes')
+  assert.equal(await countYarns(), 0)
 })
 test('a save cannot change the owner, origin or id through the fields', async () => {
   const customYarnId = await createCustomYarn()

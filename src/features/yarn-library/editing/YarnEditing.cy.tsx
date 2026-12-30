@@ -124,6 +124,7 @@ describe('Editing a yarn', () => {
     cy.wait('@save').its('request.body').should('include', { save_as_new: false, propagate: false })
     card('Sage').find(editButton).click()
     field('Save as a new yarn').check()
+    cy.contains('dialog', 'no longer follows the library').should('not.exist')
     pressInDialog('Save as new custom yarn')
     cy.wait('@save').its('request.body').should('include', { save_as_new: true })
   })
