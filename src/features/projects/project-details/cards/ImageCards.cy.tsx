@@ -389,8 +389,29 @@ describe('Image cards', () => {
     coverButton(0).click().should('have.attr', 'aria-pressed', 'true')
     coverButton(1).should('have.attr', 'aria-pressed', 'false')
     cy.wait('@save').its('request.body').should('deep.equal', { cover_photo_id: 'loom-photo' })
-    coverButton(0).click().should('have.attr', 'aria-pressed', 'false')
+    // The first image is still the cover without the choice.
+    coverButton(0).click()
     cy.wait('@save').its('request.body').should('deep.equal', { cover_photo_id: null })
+    coverButton(0).should('have.attr', 'aria-pressed', 'true')
+  })
+
+  it('mark the first image as the cover while none is chosen, in the order of the tabs', () => {
+    const mockup = makeImage('mockup', 'Whole scarf', 'a5', CardSection.finalMockups)
+    const coverButtons = (title: string) =>
+      section(title).find('button[aria-label="Use as cover photo"]')
+    cy.intercept('DELETE', photoRequests, { statusCode: 204 })
+    cy.intercept('GET', unusedFileRequests, { body: [] })
+    showProject([loom, selvedge, mockup])
+    coverButtons('Images').should('have.length', 2)
+    coverButtons('Images').filter('[aria-pressed=true]').should('not.exist')
+    cy.contains('[role=tab]', 'Planning').click()
+    coverButtons('Mockup').should('have.attr', 'aria-pressed', 'true')
+    section('Mockup').find('button[aria-label="Delete image"]').click()
+    cy.contains('dialog button', 'Delete image').click()
+    section('Mockup').find('img').should('not.exist')
+    cy.contains('[role=tab]', 'Progress Log').click()
+    coverButtons('Images').eq(0).should('have.attr', 'aria-pressed', 'true')
+    coverButtons('Images').eq(1).should('have.attr', 'aria-pressed', 'false')
   })
 
   it('stop being the cover when deleted, even if that choice is not saved yet', () => {

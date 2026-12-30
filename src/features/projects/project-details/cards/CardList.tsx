@@ -9,6 +9,7 @@ import { CardKind } from '../../../../enums/cardKind'
 import type { CardSection } from '../../../../enums/cardSection'
 import { useAddNote, useMoveCard, useSortedCards } from '../../api/cardMutations'
 import type { Card as CardData } from '../../api/cardQueries'
+import { getFirstImage } from '../../api/photos/coverPhoto'
 import { useAddImages } from '../../api/photos/photoMutations'
 import { ImageCard } from './ImageCard'
 import { NoteCard } from './NoteCard'
@@ -36,7 +37,9 @@ export const CardList = ({
   const addNote = useAddNote(projectId, section, setAddedCardId)
   const addImages = useAddImages(projectId, section)
   const moveCard = useMoveCard(projectId)
-  const cardsInSection = useSortedCards(projectId, cards).filter((card) => card.section === section)
+  const sortedCards = useSortedCards(projectId, cards)
+  const firstImage = getFirstImage(sortedCards)
+  const cardsInSection = sortedCards.filter((card) => card.section === section)
   const lastSortKey = cardsInSection.at(-1)?.sort_key ?? null
   const shownCards = cardsInSection.filter((card) => card.kind in cardComponents)
 
@@ -83,6 +86,7 @@ export const CardList = ({
             card={card}
             index={index}
             isOnlyCard={shownCards.length === 1}
+            isFirstImage={card.id === firstImage?.id}
             isJustAdded={card.id === addedCardId}
           />
         )
