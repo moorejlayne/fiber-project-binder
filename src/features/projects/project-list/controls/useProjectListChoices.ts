@@ -1,7 +1,8 @@
 import { Fiber } from '../../../../enums/fiber'
 import { ProjectType } from '../../../../enums/projectType'
+import { WeavingKind } from '../../../../enums/weavingKind'
 import { useStoredChoices } from '../../../../services/storage/useStoredChoices'
-import { type ProjectFilters, ShaftRange, StatusFilter } from './projectFilters'
+import { HoleRange, type ProjectFilters, ShaftRange, StatusFilter } from './projectFilters'
 import { ProjectSort } from './projectSorting'
 
 /**
@@ -19,6 +20,12 @@ export const useProjectListChoices = () => {
     'projectList.filter.status',
     StatusFilter,
   )
+  const [weavingKind, setWeavingKind] = useStoredChoices(
+    sessionStorage,
+    'projectList.filter.weavingKind',
+    WeavingKind,
+  )
+  const [holes, setHoles] = useStoredChoices(sessionStorage, 'projectList.filter.holes', HoleRange)
   const [shafts, setShafts] = useStoredChoices(
     sessionStorage,
     'projectList.filter.shafts',
@@ -30,9 +37,11 @@ export const useProjectListChoices = () => {
   return {
     sort,
     setSort: (newSort: ProjectSort) => setSort([newSort]),
-    filters: { status, shafts, fiber, type } satisfies ProjectFilters,
+    filters: { status, weavingKind, shafts, holes, fiber, type } satisfies ProjectFilters,
     setFilters: (changed: Partial<ProjectFilters>) => {
       if (changed.status) setStatus(changed.status)
+      if (changed.weavingKind) setWeavingKind(changed.weavingKind)
+      if (changed.holes) setHoles(changed.holes)
       if (changed.shafts) setShafts(changed.shafts)
       if (changed.fiber) setFiber(changed.fiber)
       if (changed.type) setType(changed.type)

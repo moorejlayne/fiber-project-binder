@@ -17,8 +17,8 @@ const makeProject = (title: string, details: object = {}) => ({
   ...details,
 })
 
-const makeWarp = (shafts: number | null, kind: WeavingKind = WeavingKind.multiShaft) => ({
-  weaving_details: { kind, shafts, holes_per_tablet: null },
+const makeWeaving = (kind: WeavingKind, shafts: number | null, holes: number | null = null) => ({
+  weaving_details: { kind, shafts, holes_per_tablet: holes },
 })
 
 const chip = (group: string, label: string) =>
@@ -114,26 +114,69 @@ describe('Filter projects', () => {
     chip('Fiber', 'Wool').should('have.attr', 'aria-pressed', 'false')
   })
 
-  it('filters by shafts, which only multi-shaft weaving has', () => {
-    showProjects([
-      makeProject('Four', makeWarp(4)),
-      makeProject('Five', makeWarp(5)),
-      makeProject('Sixteen', makeWarp(16)),
-      makeProject('Seventeen', makeWarp(17)),
-      makeProject('Not entered', makeWarp(null)),
-      makeProject('Band', makeWarp(4, WeavingKind.tablet)),
-      makeProject('Yarn', { type: ProjectType.spinning }),
-    ])
-    chip('Shafts', 'Up to 4').click()
-    shouldList('Four')
-    chip('Shafts', '5–8').click()
-    shouldList('Four', 'Five')
-    chip('Shafts', 'Up to 4').click()
-    chip('Shafts', '5–8').click()
-    chip('Shafts', '9–16').click()
-    shouldList('Sixteen')
-    chip('Shafts', '17+').click()
-    shouldList('Sixteen', 'Seventeen')
+  describe('by weaving type', () => {
+    const { multiShaft, tablet, inkle } = WeavingKind
+
+    beforeEach(() => {
+      showProjects([
+        makeProject('Four shafts', makeWeaving(multiShaft, 4)),
+        makeProject('Five shafts', makeWeaving(multiShaft, 5)),
+        makeProject('Many shafts', makeWeaving(multiShaft, 17)),
+        makeProject('Unknown shafts', makeWeaving(multiShaft, null)),
+        // Both numbers were entered before the kind changed.
+        makeProject('Belt', makeWeaving(inkle, 4, 4)),
+        makeProject('Four holes', makeWeaving(tablet, 4, 4)),
+        makeProject('Six holes', makeWeaving(tablet, null, 6)),
+        makeProject('Yarn', { type: ProjectType.spinning }),
+      ])
+    })
+
+    const shouldHaveFilter = (label: string, isShown: boolean) =>
+      cy.contains('[role=group]', label).should(isShown ? 'be.visible' : 'not.exist')
+
+    it('shows shafts only for multi-shaft, and holes only for tablet', () => {
+      shouldHaveFilter('Shafts', false)
+      shouldHaveFilter('Holes', false)
+      chip('Weaving type', 'Inkle').click()
+      shouldList('Belt')
+      shouldHaveFilter('Shafts', false)
+      shouldHaveFilter('Holes', false)
+      chip('Weaving type', 'Tablet').click()
+      shouldList('Belt', 'Four holes', 'Six holes')
+      shouldHaveFilter('Shafts', false)
+      shouldHaveFilter('Holes', true)
+      chip('Weaving type', 'Multi-shaft').click()
+      shouldHaveFilter('Shafts', true)
+    })
+
+    it('narrows each weaving type by its own number', () => {
+      chip('Weaving type', 'Multi-shaft').click()
+      shouldList('Four shafts', 'Five shafts', 'Many shafts', 'Unknown shafts')
+      chip('Shafts', 'Up to 4').click()
+      shouldList('Four shafts')
+      chip('Shafts', '17+').click()
+      shouldList('Four shafts', 'Many shafts')
+      chip('Weaving type', 'Tablet').click()
+      shouldList('Four shafts', 'Many shafts', 'Four holes', 'Six holes')
+      chip('Holes', '5–6').click()
+      shouldList('Four shafts', 'Many shafts', 'Six holes')
+    })
+
+    it('forgets shafts and holes when their weaving type is no longer chosen', () => {
+      chip('Weaving type', 'Multi-shaft').click()
+      chip('Weaving type', 'Tablet').click()
+      chip('Shafts', '5–8').click()
+      chip('Holes', '4').click()
+      shouldList('Five shafts', 'Four holes')
+      chip('Weaving type', 'Multi-shaft').click()
+      shouldList('Four holes')
+      chip('Weaving type', 'Multi-shaft').click()
+      chip('Shafts', '5–8').should('have.attr', 'aria-pressed', 'false')
+      chip('Holes', '4').should('have.attr', 'aria-pressed', 'true')
+      cy.contains('button', 'Clear filters').click()
+      shouldHaveFilter('Holes', false)
+      cy.get('h3').should('have.length', 8)
+    })
   })
 
   it('filters by type only when there are several', () => {
