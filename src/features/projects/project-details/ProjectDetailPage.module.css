@@ -17,9 +17,9 @@
     background: var(--color-paper);
   }
 
-  /* A long description scrolls, after one to five lines, to leave room for the tab's content. */
+  /* In a short window, a long description scrolls, to leave room for the tab's content. */
   .pinned textarea {
-    max-height: clamp(1lh + 8px, 100dvh - 560px, 5lh + 8px);
+    max-height: clamp(1lh + 8px, 100dvh - 560px, 4lh + 8px);
   }
 }
 

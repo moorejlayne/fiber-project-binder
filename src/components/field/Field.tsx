@@ -1,5 +1,6 @@
 import { type ComponentProps, type ReactNode, useState } from 'react'
 import styles from './Field.module.css'
+import { fitToLines } from './fitToLines'
 
 type FieldProperties = {
   label: string
@@ -24,8 +25,8 @@ const inputClassName = (isEmpty: boolean, extraClassName = '') =>
 
 /**
  * Text on one line, or on several with multiline:
- * - grows: the box gets taller with the text
- * - scrolls: the box keeps its height, and shows the start of the text again when left
+ * - grows: the box gets taller with the text, up to four lines, and takes no more text after that
+ * - scrolls: the box is always six lines tall, and shows the start of the text again when left
  */
 export const TextField = ({
   label,
@@ -54,11 +55,19 @@ export const TextField = ({
     <Field label={label} isLabelHidden={isLabelHidden}>
       {multiline === undefined && <input type="text" {...shared} />}
       {multiline === 'grows' && (
-        <textarea rows={2} {...shared} className={`${shared.className} ${styles.growing}`} />
+        <textarea
+          rows={4}
+          {...shared}
+          className={`${shared.className} ${styles.growing}`}
+          onChange={(event) => {
+            const text = fitToLines(event.target, value, 4)
+            if (text !== value) onChange(text)
+          }}
+        />
       )}
       {multiline === 'scrolls' && (
         <textarea
-          rows={4}
+          rows={6}
           {...shared}
           onBlur={(event) => {
             event.target.scrollTop = 0
