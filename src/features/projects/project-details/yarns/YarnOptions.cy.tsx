@@ -1,4 +1,4 @@
-import { makeYarn } from '../../../../../cypress/support/madeUpYarn'
+import { makeProjectYarn, makeYarn } from '../../../../../cypress/support/madeUpYarn'
 import {
   addToLibraryRequests,
   addYarnOptionRequests,
@@ -36,20 +36,10 @@ const indigo = makeYarn('Indigo')
 const rust = makeYarn('Rust', { hex: '#A0522D' })
 const handspun = makeYarn('Handspun', { origin: YarnOrigin.custom, line: 'Lace', brand: '' })
 
-const inProject = (
-  yarn: typeof indigo,
-  sortKey: string,
-  fields: Partial<ProjectYarn> = {},
-): ProjectYarn => ({
-  ...pickYarnFields(yarn),
-  id: `project-${yarn.id}`,
-  library_yarn_id: yarn.id,
-  in_stash: false,
-  library_yarn: pickYarnFields(yarn),
-  option: { sort_key: sortKey },
-  ...fields,
+const customColor = makeProjectYarn(makeYarn('Sky'), 'a2', {
+  library_yarn_id: null,
+  library_yarn: null,
 })
-const customColor = inProject(makeYarn('Sky'), 'a2', { library_yarn_id: null, library_yarn: null })
 
 const showOptions = (...yarns: ProjectYarn[]) => {
   cy.intercept('GET', projectYarnRequests, { body: yarns }).as('load')
@@ -72,7 +62,7 @@ describe('Yarn options', () => {
   })
 
   it('shows the yarns in their order, and saves edits to the project only', () => {
-    showOptions(inProject(rust, 'a1'), inProject(indigo, 'a0'))
+    showOptions(makeProjectYarn(rust, 'a1'), makeProjectYarn(indigo, 'a0'))
     field(0, 'Color name').should('have.value', 'Indigo')
     field(1, 'Color name').should('have.value', 'Rust')
     const edits = { Brand: 'Mill', Line: 'Lace', Number: '7', Size: '20/2' }
@@ -99,7 +89,7 @@ describe('Yarn options', () => {
   })
 
   it('marks an edited library yarn, and can put the original back', () => {
-    showOptions(inProject(indigo, 'a0'), customColor)
+    showOptions(makeProjectYarn(indigo, 'a0'), customColor)
     const badge = '[aria-label="Edited: show the original"]'
     options().find(badge).should('not.exist')
     field(0, 'Color name').type(' deep')
@@ -114,7 +104,7 @@ describe('Yarn options', () => {
 
   it('copies an edited yarn to the catalog, and links it to the copy', () => {
     cy.intercept('POST', addToLibraryRequests, { statusCode: 204, delay: 100 }).as('add')
-    showOptions(inProject(indigo, 'a0'))
+    showOptions(makeProjectYarn(indigo, 'a0'))
     options().find(addToCatalog).should('not.exist')
     field(0, 'Color name').type(' deep')
     card(0).find(addToCatalog).click()
@@ -159,7 +149,7 @@ describe('Yarn options', () => {
 
   it('removes a yarn after saying what is lost', () => {
     cy.intercept('DELETE', yarnOptionRequests, { statusCode: 204 }).as('remove')
-    showOptions(inProject(indigo, 'a0'), inProject(rust, 'a1', { hex: '#000000' }), {
+    showOptions(makeProjectYarn(indigo, 'a0'), makeProjectYarn(rust, 'a1', { hex: '#000000' }), {
       ...customColor,
       color_name: '',
     })
@@ -181,7 +171,7 @@ describe('Yarn options', () => {
 
   it('moves a yarn with the arrow keys', () => {
     cy.intercept('PATCH', yarnOptionRequests, { statusCode: 204 }).as('move')
-    showOptions(inProject(indigo, 'a0'), inProject(rust, 'a1'))
+    showOptions(makeProjectYarn(indigo, 'a0'), makeProjectYarn(rust, 'a1'))
     card(0).find('[aria-label="Move yarn"]').focus()
     cy.press(Cypress.Keyboard.Keys.SPACE)
     cy.contains('[aria-live]', 'Picked up from position 1.').should('exist')
@@ -213,7 +203,7 @@ describe('The yarn picker', () => {
 
   it('adds a yarn from the library, and not one that is already there', () => {
     cy.intercept('POST', addYarnOptionRequests, { body: '"new-id"' }).as('add')
-    showOptions(inProject(indigo, 'a0'))
+    showOptions(makeProjectYarn(indigo, 'a0'))
     openPicker()
     cy.contains('dialog h4 button', 'Cotton 8/2').click()
     cy.contains('dialog li button', 'Indigo').should('be.disabled').and('contain', 'Already added')

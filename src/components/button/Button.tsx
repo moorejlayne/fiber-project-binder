@@ -30,6 +30,8 @@ type ButtonVariant =
 type Confirmation = {
   title: string
   message: ReactNode
+  /** For the button that says yes, if it needs another label than the one that asks. */
+  confirmLabel?: string
   /** Shown if onConfirm fails. The question stays open, to try again or cancel. */
   failureMessage: string
   onConfirm: () => Promise<unknown>
@@ -86,10 +88,9 @@ export const Button = ({
       </button>
       {confirmation && isConfirming && (
         <ConfirmationDialog
-          {...confirmation}
-          variant={variant}
-          busyLabel={busyLabel}
           confirmLabel={children}
+          {...confirmation}
+          busyLabel={busyLabel}
           onClose={() => setIsConfirming(false)}
         />
       )}
@@ -102,12 +103,10 @@ const ConfirmationDialog = ({
   message,
   failureMessage,
   onConfirm,
-  variant,
   busyLabel,
   confirmLabel,
   onClose,
-}: Confirmation & {
-  variant: ButtonVariant
+}: Omit<Confirmation, 'confirmLabel'> & {
   busyLabel?: string
   confirmLabel: ReactNode
   onClose: () => void
@@ -139,7 +138,7 @@ const ConfirmationDialog = ({
             Cancel
           </Button>
           <Button
-            variant={variant}
+            variant="warning"
             isBusy={isBusy}
             busyLabel={busyLabel}
             onClick={() => void confirm()}

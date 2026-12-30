@@ -1,42 +1,42 @@
-import { useState } from 'react'
+import { type ReactNode, useState } from 'react'
 import { Button } from '../../../../components/button/Button'
 import { SortableCard } from '../../../../components/card/SortableCards'
 import { SelectField, TextField } from '../../../../components/field/Field'
 import { AddToCatalogIcon } from '../../../../components/icon/AddToCatalogIcon'
 import { SparkleIcon } from '../../../../components/icon/SparkleIcon'
-import { TrashIcon } from '../../../../components/icon/TrashIcon'
 import { Popover } from '../../../../components/popover/Popover'
 import { Swatch } from '../../../../components/swatch/Swatch'
-import { pickYarnFields, type YarnFields } from '../../../yarn-library/yarn/yarnFields'
-import {
-  useAddToLibrary,
-  useRemoveYarnOption,
-  useYarnAutosave,
-} from '../../api/yarns/yarnMutations'
+import { isEdited, pickYarnFields } from '../../../yarn-library/yarn/yarnFields'
+import { useAddToLibrary, useYarnAutosave } from '../../api/yarns/yarnMutations'
 import type { ProjectYarn } from '../../api/yarns/yarnQueries'
 import { fiberLabels } from '../../projectLabels'
 import styles from './YarnCard.module.css'
 
-/** Whether a yarn differs from the library yarn it came from. */
-const isEdited = (yarn: YarnFields, original: YarnFields) =>
-  (Object.entries(pickYarnFields(original)) as [keyof YarnFields, string | null][]).some(
-    ([field, value]) => yarn[field] !== value,
-  )
+/** What a list passes to each of its cards. */
+export type YarnCardProperties = {
+  projectId: string
+  yarn: ProjectYarn
+  index: number
+  isOnlyCard: boolean
+}
 
-/** A yarn that a project might use. Edits stay in the project, and never reach the library. */
+/** A yarn in one of a project's lists. Every list shows the same yarn, so an edit shows in all. Edits stay in the project, and never reach the library. */
 export const YarnCard = ({
   projectId,
   yarn: loadedYarn,
   index,
   isOnlyCard,
-}: {
-  projectId: string
-  yarn: ProjectYarn
-  index: number
-  isOnlyCard: boolean
+  removeButton,
+  choices,
+  children,
+}: YarnCardProperties & {
+  /** An icon Button for the corner, if the list has one. */
+  removeButton?: ReactNode
+  /** Chips to go beside "In stash". */
+  choices?: ReactNode
+  children?: ReactNode
 }) => {
   const { changes, change } = useYarnAutosave(projectId, loadedYarn.id)
-  const removeOption = useRemoveYarnOption(projectId, loadedYarn.id)
   const addToLibrary = useAddToLibrary(projectId, loadedYarn.id)
   const [newLibraryId, setNewLibraryId] = useState(() => crypto.randomUUID())
   const yarn = { ...loadedYarn, ...changes }
@@ -53,23 +53,7 @@ export const YarnCard = ({
       moveLabel="Move yarn"
       actions={
         <>
-          <Button
-            variant="warning"
-            icon={<TrashIcon />}
-            busyLabel="Removing…"
-            confirmation={{
-              title: `Remove ${yarn.color_name || 'this yarn'}?`,
-              message: !original
-                ? 'It is only in this project and not in your Yarn Catalog, so this cannot be undone.'
-                : isChanged
-                  ? "This deletes only this project's copy, with your changes to it. The original stays in your Yarn Catalog."
-                  : "This deletes only this project's copy. The yarn stays in your Yarn Catalog.",
-              failureMessage: 'The yarn could not be removed. Try again.',
-              onConfirm: () => removeOption.mutateAsync(),
-            }}
-          >
-            Remove yarn
-          </Button>
+          {removeButton}
           {(!original || isChanged) && (
             <Button
               icon={<AddToCatalogIcon />}
@@ -151,13 +135,17 @@ export const YarnCard = ({
           />
         </div>
       </div>
-      <Button
-        variant="chip"
-        aria-pressed={yarn.in_stash}
-        onClick={() => change({ in_stash: !yarn.in_stash })}
-      >
-        {yarn.in_stash ? 'In stash' : 'To purchase'}
-      </Button>
+      <div className={styles.choices}>
+        <Button
+          variant="chip"
+          aria-pressed={yarn.in_stash}
+          onClick={() => change({ in_stash: !yarn.in_stash })}
+        >
+          {yarn.in_stash ? 'In stash' : 'To purchase'}
+        </Button>
+        {choices}
+      </div>
+      {children}
       {addToLibrary.isError && (
         <p role="alert" className={styles.failure}>
           The yarn could not be added to the catalog. Try again.

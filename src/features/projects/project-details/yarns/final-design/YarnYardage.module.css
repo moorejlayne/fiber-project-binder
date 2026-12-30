@@ -1,0 +1,19 @@
+.yardage {
+  margin: 12px 0 8px;
+  font-size: 13px;
+}
+
+/* Room for the ends and the picks, so that nothing moves when the use changes. */
+.threads {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  min-height: 104px;
+  margin-top: 4px;
+}
+
+/* The same height without yards, or without a number yet. */
+.yards {
+  min-height: 1.5em;
+  color: var(--color-ink-muted);
+}
