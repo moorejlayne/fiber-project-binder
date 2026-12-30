@@ -10,6 +10,8 @@ export const cardRequests = 'http://127.0.0.1:54321/rest/v1/cards*'
 export const unusedFileRequests = 'http://127.0.0.1:54321/rest/v1/unused_files*'
 export const addImageCardRequests = 'http://127.0.0.1:54321/rest/v1/rpc/add_image_card*'
 export const photoRequests = 'http://127.0.0.1:54321/rest/v1/photos*'
+export const addWifCardRequests = 'http://127.0.0.1:54321/rest/v1/rpc/add_wif_card*'
+export const wifRequests = 'http://127.0.0.1:54321/rest/v1/wifs*'
 /** Uploads, deletions and links of photo files. */
 export const storageRequests = 'http://127.0.0.1:54321/storage/v1/object/**'
 

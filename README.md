@@ -111,6 +111,14 @@ SQL cannot delete stored files. When a photo's row is deleted, the database list
 `unused_files`, and the app then deletes them. Files are also listed before they are uploaded, so an upload
 that stops halfway is cleaned up a day later. Never delete rows from `storage.objects` by hand.
 
+## WIF files
+
+The original text of a WIF file is stored in the `wifs` table, and `src/services/wif/` reads it again each time
+it is shown. It reads what it can from incomplete files, and lists the rest as warnings. The first
+image or WIF added to a project becomes its cover in the project list, until another is chosen.
+
+Never commit a real WIF file. Tests use the made-up ones in `cypress/support/madeUpWif.ts`.
+
 ## Calculation formulas
 
 Picks per inch is measured on the loom, so shrinkage affects only the finished size.

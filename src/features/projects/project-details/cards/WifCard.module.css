@@ -1,0 +1,16 @@
+.details {
+  margin-block: 10px 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--color-fiber);
+  color: var(--color-ink-muted);
+  font-family: var(--font-metadata);
+  font-size: 11px;
+}
+
+.filename {
+  overflow: hidden;
+  color: var(--color-ink);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

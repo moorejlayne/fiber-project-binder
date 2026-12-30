@@ -49,5 +49,5 @@ values
     'Fixed uneven tension on the left with an extra lease stick.', 'a0'),
   ('00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000011', 'completedNotes', 'note',
     'Hem came out slightly wavy. Weigh it down while drying next time.', 'a0'),
-  ('00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000012', 'brainstormNotes', 'note',
+  ('00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000012', 'brainstorming', 'note',
     'Try a darker border.', 'a0');

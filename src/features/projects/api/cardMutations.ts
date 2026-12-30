@@ -114,18 +114,24 @@ export const useMoveCard = (projectId: string) => {
   }
 }
 
-export const useDeleteCard = (projectId: string, cardId: string) => {
+/** Takes a deleted card off the page, with its unsaved edits. */
+export const useDropCard = (projectId: string, cardId: string) => {
   const queryClient = useQueryClient()
   const autosaveStore = useAutosaveStore()
+  return () => {
+    autosaveStore.forget(cardSaveKey(projectId, cardId))
+    return updateLoadedData(queryClient, cardsQuery(projectId).queryKey, (cards) =>
+      cards.filter((card) => card.id !== cardId),
+    )
+  }
+}
+
+export const useDeleteCard = (projectId: string, cardId: string) => {
+  const dropCard = useDropCard(projectId, cardId)
   return useMutation({
     mutationFn: async () => {
       await supabase.from('cards').delete().eq('id', cardId).throwOnError()
     },
-    onSuccess: () => {
-      autosaveStore.forget(cardSaveKey(projectId, cardId))
-      return updateLoadedData(queryClient, cardsQuery(projectId).queryKey, (cards) =>
-        cards.filter((card) => card.id !== cardId),
-      )
-    },
+    onSuccess: dropCard,
   })
 }

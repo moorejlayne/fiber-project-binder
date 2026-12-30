@@ -1,9 +1,9 @@
 import { type QueryClient, queryOptions } from '@tanstack/react-query'
 import { supabase } from '../../../services/supabase/client'
 
-/** The cover photo. Names the foreign key, because photos also belong to projects. */
+/** The cover, a photo or a WIF. Names the foreign key, because photos also belong to projects. */
 const coverColumns =
-  'cover_photo_id, cover_photo:photos!projects_cover_photo_id_fkey(thumbnail_path)' as const
+  'cover_photo_id, cover_wif_id, cover_photo:photos!projects_cover_photo_id_fkey(thumbnail_path)' as const
 
 /** What the project list shows of each project. */
 const listColumns =
@@ -62,7 +62,7 @@ export const projectQuery = (projectId: string) =>
     queryFn: ({ signal }) => loadProject(projectId, signal),
   })
 
-/** Reloads a project and the list after its images change, because the database may pick another cover. */
+/** Reloads a project and the list after its images or WIFs change, because the database may pick another cover. */
 export const reloadCover = (queryClient: QueryClient, projectId: string) => {
   reloadProjectList(queryClient)
   void queryClient.invalidateQueries({ queryKey: projectQuery(projectId).queryKey, exact: true })

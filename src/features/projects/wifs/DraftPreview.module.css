@@ -1,0 +1,25 @@
+.preview {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.preview > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+
+/* The corner with end 1 and pick 1, where reading a draft starts. */
+.canvas {
+  object-position: right top;
+}
+
+.tieUp {
+  flex: 0 0 22%;
+  border: 1px solid var(--color-fiber);
+}
+
+.tieUp canvas {
+  display: block;
+  width: 100%;
+}

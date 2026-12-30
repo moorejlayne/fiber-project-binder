@@ -149,10 +149,10 @@ test('cards only hold the kinds their section allows', async () => {
       section,
       kind,
     ])
-  await add('sketches', 'note')
+  await add('brainstorming', 'note')
   await add('progressNotes', 'note')
   await rejects(() => add('progressNotes', 'wif'), /check/)
-  await rejects(() => add('sketches', 'image'), /check/) // an image card needs a photo
+  await rejects(() => add('brainstorming', 'image'), /check/) // an image card needs a photo
   await rejects(() => add('finalWifs', 'wif'), /check/) // a WIF card needs a file
   const wifId = (
     await firstRow(
@@ -263,6 +263,42 @@ test('sort keys order the way JavaScript orders them', async () => {
   )
 })
 
+// ---- WIF files ----
+test('a WIF file is added with its card, and deleted with it', async () => {
+  const projectId = await createProject()
+  const addWifCard = (section: string, wifId: string) =>
+    database.query(
+      `select add_wif_card(card_id => gen_random_uuid(), wif_id => $1, project_id => $2, section => $3,
+        sort_key => 'a0', filename => 'a.wif', wif_text => '[WIF]', shafts => 8, treadles => 10, ends => 40,
+        picks => 60, shed => 'rising')`,
+      [wifId, projectId, section],
+    )
+  const wifId = '00000000-0000-0000-0000-0000000000f1'
+  await addWifCard('finalWifs', wifId)
+  const card = await firstRow(
+    'select kind, section, filename, treadles, shed, drive from cards join wifs on wif_id = wifs.id where cards.project_id=$1',
+    [projectId],
+  )
+  assert.deepEqual(card, {
+    kind: 'wif',
+    section: 'finalWifs',
+    filename: 'a.wif',
+    treadles: 10,
+    shed: 'rising',
+    drive: null,
+  })
+
+  // A section that holds no WIF files refuses the card, and the file does not land either.
+  await rejects(() => addWifCard('progressImages', '00000000-0000-0000-0000-0000000000f2'), /check/)
+  assert.equal((await firstRow('select count(*)::int from wifs')).count, 1)
+
+  await asRole('anon')
+  await rejects(() => addWifCard('finalWifs', wifId), /permission denied/)
+  await as(OWNER)
+  await database.query('delete from wifs where id=$1', [wifId])
+  assert.equal((await firstRow('select count(*)::int from cards')).count, 0)
+})
+
 // ---- Photos ----
 const addImageCard = async (projectId: string, section = 'progressImages', name = 'photo') => {
   const storagePath = `${OWNER}/${name}.jpg`
@@ -278,16 +314,18 @@ const addImageCard = async (projectId: string, section = 'progressImages', name 
 const getCover = async (projectId: string) =>
   (await firstRow('select cover_photo_id from projects where id=$1', [projectId])).cover_photo_id
 
-/** A test is one transaction, so its photos would all be from the same moment. */
-const setTimesAdded = async (photoIds: string[]) => {
+/** A test is one transaction, so its files would all be from the same moment. */
+const setTimesAdded = async (fileIds: string[]) => {
   await database.query('reset role')
-  await database.query('alter table photos disable trigger touch')
-  for (const [index, photoId] of photoIds.entries())
-    await database.query(
-      `update photos set updated_at = now() + $1 * interval '1 minute' where id=$2`,
-      [index, photoId],
-    )
-  await database.query('alter table photos enable trigger touch')
+  for (const tableName of ['photos', 'wifs']) {
+    await database.query(`alter table ${tableName} disable trigger touch`)
+    for (const [index, fileId] of fileIds.entries())
+      await database.query(
+        `update ${tableName} set updated_at = now() + $1 * interval '1 minute' where id=$2`,
+        [index, fileId],
+      )
+    await database.query(`alter table ${tableName} enable trigger touch`)
+  }
   await as(OWNER)
 }
 
@@ -296,8 +334,8 @@ test('the first image added is the cover until another is chosen or it is delete
   assert.equal(await getCover(projectId), null)
   const first = await addImageCard(projectId, 'completedImages', 'first')
   // Earlier in the tabs.
-  const second = await addImageCard(projectId, 'sketches', 'second')
-  const third = await addImageCard(projectId, 'sketches', 'third')
+  const second = await addImageCard(projectId, 'brainstorming', 'second')
+  const third = await addImageCard(projectId, 'brainstorming', 'third')
   await setTimesAdded([first.photo_id, second.photo_id, third.photo_id])
   assert.equal(await getCover(projectId), first.photo_id)
 
@@ -307,12 +345,54 @@ test('the first image added is the cover until another is chosen or it is delete
   ])
   await database.query('delete from photos where id=$1', [first.photo_id])
   assert.equal(await getCover(projectId), third.photo_id)
-  const fourth = await addImageCard(projectId, 'sketches', 'fourth')
+  const fourth = await addImageCard(projectId, 'brainstorming', 'fourth')
   await setTimesAdded([second.photo_id, third.photo_id, fourth.photo_id])
   await database.query('delete from photos where id=$1', [third.photo_id])
   assert.equal(await getCover(projectId), second.photo_id)
   await database.query('delete from photos where project_id=$1', [projectId])
   assert.equal(await getCover(projectId), null)
+})
+
+test('WIF files and images follow the same rules as covers', async () => {
+  const projectId = await createProject()
+  const addWif = async () =>
+    (
+      await firstRow(
+        `insert into wifs(project_id,filename,wif_text) values($1,'a.wif','') returning id`,
+        [projectId],
+      )
+    ).id
+  const addPhoto = async (name: string) =>
+    (await addImageCard(projectId, 'completedImages', name)).photo_id
+  const getCovers = async () => {
+    const project = await firstRow('select * from projects where id=$1', [projectId])
+    return { photo: project.cover_photo_id, wif: project.cover_wif_id }
+  }
+  const firstWifId = await addWif()
+  const photoId = await addPhoto('first')
+  const secondWifId = await addWif()
+  const lastPhotoId = await addPhoto('last')
+  await setTimesAdded([firstWifId, photoId, secondWifId, lastPhotoId])
+  assert.deepEqual(await getCovers(), { photo: null, wif: firstWifId })
+  await rejects(
+    () => database.query('update projects set cover_photo_id=$1 where id=$2', [photoId, projectId]),
+    /projects_one_cover/,
+  )
+
+  // Each deleted cover gives way to the next one added, of either kind.
+  await database.query('delete from wifs where id=$1', [firstWifId])
+  assert.deepEqual(await getCovers(), { photo: photoId, wif: null })
+  await database.query('delete from photos where id=$1', [photoId])
+  assert.deepEqual(await getCovers(), { photo: null, wif: secondWifId })
+  // Deleting another file leaves the cover alone.
+  await database.query('delete from photos where id=$1', [lastPhotoId])
+  assert.deepEqual(await getCovers(), { photo: null, wif: secondWifId })
+  await database.query('delete from wifs where id=$1', [secondWifId])
+  assert.deepEqual(await getCovers(), { photo: null, wif: null })
+
+  await addWif()
+  await database.query('delete from projects where id=$1', [projectId])
+  assert.equal((await firstRow('select count(*)::int from wifs')).count, 0)
 })
 
 const filesToRemove = async () =>
@@ -327,7 +407,7 @@ test('files are listed for removal when their card or project is deleted', async
     [card.kind, card.section, card.body, card.width],
     ['image', 'progressImages', '', 2000],
   )
-  await addImageCard(projectId, 'sketches', 'sketch')
+  await addImageCard(projectId, 'brainstorming', 'sketch')
   assert.deepEqual(await filesToRemove(), [])
 
   await database.query('delete from photos where id = $1', [card.photo_id])

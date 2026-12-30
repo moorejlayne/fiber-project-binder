@@ -269,7 +269,7 @@ describe('Image cards', () => {
       section('Images')
         .find('ul')
         .then(($list) => void drag($list[0]!, 'drop', []))
-      section('Images').contains('[role=alert]', 'could not get that image').should('be.visible')
+      section('Images').contains('[role=alert]', 'could not get that file').should('be.visible')
       chooseFiles('Images', heicPhoto)
       section('Images').find('img').should('have.length', 2)
       section('Images').find('[role=alert]').should('not.exist')
@@ -377,10 +377,10 @@ describe('Image cards', () => {
   })
 
   const coverButton = (index: number) =>
-    section('Images').find('button[aria-label="Use as cover photo"]').eq(index)
+    section('Images').find('button[aria-label="Use as cover image"]').eq(index)
 
   it('can be chosen as the cover, one per project', () => {
-    const project = { ...scarf, cover_photo_id: 'selvedge-photo' }
+    const project = { ...scarf, cover_photo_id: 'selvedge-photo', cover_wif_id: null }
     cy.intercept('PATCH', projectRequests, (request) => {
       request.reply({ body: { ...project, ...request.body } })
     }).as('save')
@@ -390,7 +390,10 @@ describe('Image cards', () => {
     coverButton(1).click().should('have.attr', 'aria-pressed', 'true')
     coverButton(0).click().should('have.attr', 'aria-pressed', 'true')
     coverButton(1).should('have.attr', 'aria-pressed', 'false')
-    cy.wait('@save').its('request.body').should('deep.equal', { cover_photo_id: 'loom-photo' })
+    cy.wait('@save').its('request.body').should('deep.equal', {
+      cover_photo_id: 'loom-photo',
+      cover_wif_id: null,
+    })
     cy.contains('[role=status]', /^Saved$/).should('be.visible')
     cy.get('@save.all').should('have.length', 1)
   })
@@ -431,7 +434,7 @@ describe('Image cards', () => {
   })
 
   it('go back to the cover before when deleted while that choice is not saved', () => {
-    const project = { ...scarf, cover_photo_id: 'selvedge-photo' }
+    const project = { ...scarf, cover_photo_id: 'selvedge-photo', cover_wif_id: null }
     cy.intercept('PATCH', projectRequests, {
       statusCode: 400,
       body: { message: 'Made-up failure' },
@@ -447,23 +450,26 @@ describe('Image cards', () => {
     })
     section('Images').find('button[aria-label="Delete image"]').first().click()
     cy.contains('dialog button', 'Delete image').click()
-    cy.wait('@save').its('request.body').should('deep.equal', { cover_photo_id: 'selvedge-photo' })
+    cy.wait('@save').its('request.body').should('deep.equal', {
+      cover_photo_id: 'selvedge-photo',
+      cover_wif_id: null,
+    })
     cy.contains('[role=status]', /^Saved$/).should('be.visible')
     coverButton(0).should('have.attr', 'aria-pressed', 'true')
   })
 
-  it('share one list with notes in Sketches, and have their own places elsewhere', () => {
-    const sketches = [
-      makeImage('sketch', 'Diamonds', 'a1', CardSection.sketches),
-      { ...loom, id: 'note', section: CardSection.sketches, kind: CardKind.note, photo: null },
+  it('share one list with notes in Brainstorming, and have their own places elsewhere', () => {
+    const planningCards = [
+      makeImage('sketch', 'Diamonds', 'a1', CardSection.brainstorming),
+      { ...loom, id: 'note', section: CardSection.brainstorming, kind: CardKind.note, photo: null },
       makeImage('mockup', 'Whole scarf', 'a0', CardSection.finalMockups),
       makeImage('done', 'Finished scarf', 'a0', CardSection.completedImages),
     ]
-    showProject(sketches, { ...scarf, status: ProjectStatus.planning })
-    section('Sketches').find('li textarea').eq(0).should('have.value', 'On the loom')
-    section('Sketches').find('li textarea').eq(1).should('have.value', 'Diamonds')
-    section('Sketches').contains('button', 'Add note').should('be.visible')
-    section('Sketches').contains('button', 'Add or drop images').should('be.visible')
+    showProject(planningCards, { ...scarf, status: ProjectStatus.planning })
+    section('Brainstorming').find('li textarea').eq(0).should('have.value', 'On the loom')
+    section('Brainstorming').find('li textarea').eq(1).should('have.value', 'Diamonds')
+    section('Brainstorming').contains('button', 'Add note').should('be.visible')
+    section('Brainstorming').contains('button', 'Add or drop images or WIFs').should('be.visible')
     section('Mockup').find('img').should('have.attr', 'alt', 'Whole scarf')
     section('Mockup').contains('button', 'Add note').should('not.exist')
     // The library that moves cards must not mark an only card, and so its caption, as disabled.

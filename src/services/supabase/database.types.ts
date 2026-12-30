@@ -339,6 +339,7 @@ export type Database = {
       projects: {
         Row: {
           cover_photo_id: string | null
+          cover_wif_id: string | null
           description: string
           favorite: boolean
           fiber: Database['public']['Enums']['fiber'] | null
@@ -358,6 +359,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           cover_photo_id?: string | null
+          cover_wif_id?: string | null
           description?: string
           favorite?: boolean
           fiber?: Database['public']['Enums']['fiber'] | null
@@ -376,6 +378,7 @@ export type Database = {
         }
         Update: {
           cover_photo_id?: string | null
+          cover_wif_id?: string | null
           description?: string
           favorite?: boolean
           fiber?: Database['public']['Enums']['fiber'] | null
@@ -398,6 +401,13 @@ export type Database = {
             columns: ['cover_photo_id']
             isOneToOne: false
             referencedRelation: 'photos'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'projects_cover_wif_id_fkey'
+            columns: ['cover_wif_id']
+            isOneToOne: false
+            referencedRelation: 'wifs'
             referencedColumns: ['id']
           },
         ]
@@ -620,6 +630,24 @@ export type Database = {
         }
         Returns: undefined
       }
+      add_wif_card: {
+        Args: {
+          card_id: string
+          drive?: Database['public']['Enums']['wif_drive']
+          ends: number
+          filename: string
+          picks: number
+          project_id: string
+          section: Database['public']['Enums']['card_section']
+          shafts: number
+          shed?: Database['public']['Enums']['wif_shed']
+          sort_key: string
+          treadles: number
+          wif_id: string
+          wif_text: string
+        }
+        Returns: undefined
+      }
       import_library_yarns: {
         Args: { added: Json; removed: string[]; updated: Json }
         Returns: undefined
@@ -639,8 +667,7 @@ export type Database = {
     Enums: {
       card_kind: 'note' | 'image' | 'wif'
       card_section:
-        | 'brainstormNotes'
-        | 'sketches'
+        | 'brainstorming'
         | 'finalNotes'
         | 'finalMockups'
         | 'finalWifs'
@@ -769,8 +796,7 @@ export const Constants = {
     Enums: {
       card_kind: ['note', 'image', 'wif'],
       card_section: [
-        'brainstormNotes',
-        'sketches',
+        'brainstorming',
         'finalNotes',
         'finalMockups',
         'finalWifs',

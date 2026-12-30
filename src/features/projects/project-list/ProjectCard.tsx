@@ -7,9 +7,11 @@ import { WeavingKind } from '../../../enums/weavingKind'
 import type { EditedListedProject } from '../api/listedProjects'
 import { useProjectAutosave } from '../api/projectSaving'
 import { Photo } from '../photos/Photo'
+import { DraftPreview } from '../wifs/DraftPreview'
 import { ProjectStatusField } from '../project-status/ProjectStatusField'
 import {
   fiberLabels,
+  formatCount,
   formatProjectDate,
   titleOrPlaceholder,
   weavingKindLabels,
@@ -36,7 +38,13 @@ export const ProjectCard = ({
       index={index}
       canMove={canMove}
       moveLabel="Move project"
-      picture={coverPath && <Photo path={coverPath} description="" />}
+      picture={
+        project.cover_wif_id ? (
+          <DraftPreview wifId={project.cover_wif_id} description="" />
+        ) : (
+          coverPath && <Photo path={coverPath} description="" />
+        )
+      }
       actions={
         <Button
           icon={<StarIcon isFilled={project.favorite} />}
@@ -79,6 +87,3 @@ const WeavingKindLine = ({ details }: { details: EditedListedProject['weaving_de
   }[details.kind]
   return <div>{[weavingKindLabels[details.kind], count].filter(Boolean).join(' · ')}</div>
 }
-
-const formatCount = (count: number | null, unit: string) =>
-  count === null ? null : `${count} ${unit}${count === 1 ? '' : 's'}`

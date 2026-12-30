@@ -1,4 +1,4 @@
-import { type ReactNode, useState } from 'react'
+import { useState } from 'react'
 import { Button } from '../../../../components/button/Button'
 import { FileButton } from '../../../../components/files/FileButton'
 import { FileDropArea } from '../../../../components/files/FileDropArea'
@@ -9,16 +9,30 @@ import { CardKind } from '../../../../enums/cardKind'
 import type { CardSection } from '../../../../enums/cardSection'
 import { useAddNote, useMoveCard, useSortedCards } from '../../api/cardMutations'
 import type { Card as CardData } from '../../api/cardQueries'
-import { useAddImages } from '../../api/photos/photoMutations'
+import { type FileKind, useAddFiles } from '../../api/fileMutations'
 import { ImageCard } from './ImageCard'
 import { NoteCard } from './NoteCard'
+import { WifCard } from './WifCard'
 
-const cardComponents = { [CardKind.note]: NoteCard, [CardKind.image]: ImageCard }
+const cardComponents = {
+  [CardKind.note]: NoteCard,
+  [CardKind.image]: ImageCard,
+  [CardKind.wif]: WifCard,
+}
 
-/** The kinds of card that can be shown so far. */
-type ShownKind = keyof typeof cardComponents
+const fileTexts: Record<FileKind, { accept: string; plural: string; description: string }> = {
+  [CardKind.image]: {
+    // Some systems do not count HEIC as an image.
+    accept: 'image/*,.heic,.heif',
+    plural: 'images',
+    description: 'an image',
+  },
+  [CardKind.wif]: { accept: '.wif', plural: 'WIFs', description: 'a WIF file with a draft in it' },
+}
 
-/** The cards of one section, and a tile to add one of each kind it holds. */
+const isFileKind = (kind: CardKind): kind is FileKind => kind in fileTexts
+
+/** The cards of one section, and a tile to add a note or files, whichever of them it holds. */
 export const CardList = ({
   projectId,
   section,
@@ -27,74 +41,73 @@ export const CardList = ({
 }: {
   projectId: string
   section: CardSection
-  kinds: ShownKind[]
+  kinds: CardKind[]
   /** All of the project's cards. */
   cards: CardData[]
 }) => {
   const [addedCardId, setAddedCardId] = useState<string>()
   const [hasEmptyDrop, setHasEmptyDrop] = useState(false)
   const addNote = useAddNote(projectId, section, setAddedCardId)
-  const addImages = useAddImages(projectId, section)
+  const addFiles = useAddFiles(projectId, section)
+  const fileKinds = kinds.filter(isFileKind)
+  const textsOfFileKinds = fileKinds.map((kind) => fileTexts[kind])
   const moveCard = useMoveCard(projectId)
   const cardsInSection = useSortedCards(projectId, cards).filter((card) => card.section === section)
   const lastSortKey = cardsInSection.at(-1)?.sort_key ?? null
-  const shownCards = cardsInSection.filter((card) => card.kind in cardComponents)
 
-  const addFiles = (files: File[]) => {
+  const add = (files: File[]) => {
     setHasEmptyDrop(files.length === 0)
-    if (files.length > 0) addImages.mutate({ files, lastSortKey })
+    if (files.length > 0) addFiles.mutate({ files, kinds: fileKinds, lastSortKey })
   }
 
-  const addButtons: Record<ShownKind, ReactNode> = {
-    [CardKind.note]: (
-      <Button
-        key={CardKind.note}
-        variant="tile"
-        isBusy={addNote.isPending}
-        busyLabel="Adding…"
-        onClick={() => addNote.mutate(lastSortKey)}
-      >
-        + Add note
-      </Button>
-    ),
-    [CardKind.image]: (
-      <FileButton
-        key={CardKind.image}
-        variant="tile"
-        // Some systems do not count HEIC as an image.
-        accept="image/*,.heic,.heif"
-        isBusy={addImages.isPending}
-        busyLabel={addImages.progress}
-        onChoose={addFiles}
-      >
-        + Add or drop images
-      </FileButton>
-    ),
-  }
+  const addNoteButton = (
+    <Button
+      variant="tile"
+      isBusy={addNote.isPending}
+      busyLabel="Adding…"
+      onClick={() => addNote.mutate(lastSortKey)}
+    >
+      + Add note
+    </Button>
+  )
+  const addFilesButton = (
+    <FileButton
+      variant="tile"
+      accept={textsOfFileKinds.map(({ accept }) => accept).join()}
+      isBusy={addFiles.isPending}
+      busyLabel={addFiles.progress}
+      onChoose={add}
+    >
+      {`+ Add or drop ${textsOfFileKinds.map(({ plural }) => plural).join(' or ')}`}
+    </FileButton>
+  )
 
   const cardGrid = (
-    <SortableCardGrid onMove={(oldIndex, newIndex) => moveCard(shownCards, oldIndex, newIndex)}>
-      {shownCards.map((card, index) => {
-        const CardComponent = cardComponents[card.kind as ShownKind]
+    <SortableCardGrid onMove={(oldIndex, newIndex) => moveCard(cardsInSection, oldIndex, newIndex)}>
+      {cardsInSection.map((card, index) => {
+        const CardComponent = cardComponents[card.kind]
         return (
           <CardComponent
             key={card.id}
             projectId={projectId}
             card={card}
             index={index}
-            isOnlyCard={shownCards.length === 1}
+            isOnlyCard={cardsInSection.length === 1}
             isJustAdded={card.id === addedCardId}
           />
         )
       })}
-      <CardTile>{kinds.map((kind) => addButtons[kind])}</CardTile>
+      <CardTile>
+        {kinds.includes(CardKind.note) && addNoteButton}
+        {fileKinds.length > 0 && addFilesButton}
+      </CardTile>
     </SortableCardGrid>
   )
 
   return (
     <>
-      {kinds.includes(CardKind.image) ? (
-        <FileDropArea isDisabled={addImages.isPending} onDrop={addFiles}>
+      {fileKinds.length > 0 ? (
+        <FileDropArea isDisabled={addFiles.isPending} onDrop={add}>
           {cardGrid}
         </FileDropArea>
       ) : (
@@ -102,16 +115,16 @@ export const CardList = ({
       )}
       {hasEmptyDrop && (
         <StatusMessage isError>
-          The browser could not get that image. Drag it to a folder first, then add it from there.
+          The browser could not get that file. Drag it to a folder first, then add it from there.
         </StatusMessage>
       )}
       {addNote.isError && (
         <StatusMessage isError>The note could not be added. Try again.</StatusMessage>
       )}
-      {addImages.failedNames.length > 0 && (
+      {addFiles.failedNames.length > 0 && (
         <StatusMessage isError>
-          Could not add {addImages.failedNames.join(', ')}. Check your connection and that each file
-          is an image, then try again.
+          Could not add {addFiles.failedNames.join(', ')}. Check your connection and that each file
+          is {textsOfFileKinds.map(({ description }) => description).join(' or ')}, then try again.
         </StatusMessage>
       )}
     </>
