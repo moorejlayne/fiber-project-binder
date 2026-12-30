@@ -11,6 +11,7 @@ import type { Project } from '../../api/projectQueries'
 import { Calculations } from '../calculations/Calculations'
 import { CardList } from '../cards/CardList'
 import { FinalDesignYarns } from '../yarns/final-design/FinalDesignYarns'
+import { ColorPalettes } from '../palettes/ColorPalettes'
 import { YarnOptions } from '../yarns/YarnOptions'
 import { Finishing } from '../finishing/Finishing'
 
@@ -32,6 +33,7 @@ export const ProjectTabContent = ({ project, tab }: { project: Project; tab: Pro
       <>
         <Section title="Brainstorming">
           {cardsIn(CardSection.brainstorming, CardKind.note, CardKind.image, CardKind.wif)}
+          <ColorPalettes projectId={project.id} />
           <YarnOptions projectId={project.id} />
         </Section>
         {project.type === ProjectType.weaving && <Calculations project={project} />}

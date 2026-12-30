@@ -35,5 +35,6 @@ export const makeProjectYarn = (
   library_yarn: pickYarnFields(yarn),
   option: { sort_key: sortKey },
   final_design: null,
+  swatches: [],
   ...fields,
 })

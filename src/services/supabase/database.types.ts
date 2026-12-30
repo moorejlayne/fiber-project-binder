@@ -641,6 +641,16 @@ export type Database = {
         }
         Returns: undefined
       }
+      add_palette_swatch: {
+        Args: {
+          custom_fields?: Json
+          from_library_yarn_id?: string
+          new_id: string
+          swatch_sort_key: string
+          to_palette_id: string
+        }
+        Returns: string
+      }
       add_project_yarn_to_library: {
         Args: { fields: Json; from_project_yarn_id: string; new_id: string }
         Returns: undefined
@@ -669,6 +679,15 @@ export type Database = {
           from_library_yarn_id?: string
           new_id: string
           option_sort_key: string
+          to_project_id: string
+        }
+        Returns: string
+      }
+      choose_project_yarn: {
+        Args: {
+          custom_fields: Json
+          from_library_yarn_id: string
+          new_id: string
           to_project_id: string
         }
         Returns: string

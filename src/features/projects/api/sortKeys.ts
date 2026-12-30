@@ -6,6 +6,10 @@ type Sortable = { id: string; sort_key: string }
 export const compareSortKeys = (first: Sortable, second: Sortable) =>
   first.sort_key === second.sort_key ? 0 : first.sort_key < second.sort_key ? -1 : 1
 
+/** The sort key for an item added after all the others, which can be in any order. */
+export const getNextSortKey = (items: Sortable[]) =>
+  generateKeyBetween(items.toSorted(compareSortKeys).at(-1)?.sort_key ?? null, null)
+
 /**
  * The sort key that moves an item to another place among the shown items, which are in their order.
  *

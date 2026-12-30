@@ -652,6 +652,38 @@ test('a yarn added to Final Design is in Yarn Options too', async () => {
   assert.equal((await firstRow('select count(*)::int as count from yarn_options')).count, 2)
   await rejects(() => database.query('update final_design_yarns set ends=0'), /ends_check/)
 })
+test('a palette takes library yarns and custom colors, each once', async () => {
+  const projectId = await createProject()
+  const libraryYarnId = await createCatalogYarn()
+  const paletteId = (
+    await firstRow(`insert into palettes(project_id,sort_key) values($1,'a0') returning id`, [
+      projectId,
+    ])
+  ).id
+  const add = (newId: string, toPaletteId: string, libraryId: string | null) =>
+    database.query(`select add_palette_swatch($1,$2,'a0',$3,$4)`, [
+      newId,
+      toPaletteId,
+      libraryId,
+      libraryId ? null : { hex: '#7C8B6F' },
+    ])
+  await database.query(`select add_yarn_option($1,$2,'a0',$3)`, [
+    NEW_YARN_ID,
+    projectId,
+    libraryYarnId,
+  ])
+  await add(randomUUID(), paletteId, libraryYarnId) // reuses the yarn of Yarn Options
+  const customId = randomUUID()
+  await add(customId, paletteId, null)
+  await add(customId, paletteId, null) // a retry
+  const { rows } = await database.query('select project_yarn_id from palette_swatches')
+  assert.deepEqual(
+    rows.map((row: Row) => row.project_yarn_id).sort(),
+    [NEW_YARN_ID, customId].sort(),
+  )
+  assert.equal((await firstRow('select count(*)::int as count from yarn_options')).count, 1)
+  await rejects(() => add(randomUUID(), randomUUID(), null), /not found/)
+})
 test('a project yarn is deleted once it is in no list', async () => {
   const projectId = await createProject()
   const projectYarnId = await createProjectYarn(projectId)

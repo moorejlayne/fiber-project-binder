@@ -1,0 +1,49 @@
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 8px 0 0 -7px;
+}
+
+.add {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 1.5px dashed var(--color-fiber);
+  border-radius: 6px;
+  color: var(--color-ink-muted);
+}
+
+.preview {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  margin-bottom: 12px;
+  font-size: 14px;
+}
+
+.noColors {
+  padding: 4px 10px;
+  border: 1.5px dashed var(--color-fiber);
+  border-radius: 6px;
+  color: var(--color-ink-muted);
+  font-size: 13px;
+}
+
+.name {
+  margin: 0;
+  font-weight: 500;
+}
+
+.details {
+  margin: 0 0 8px;
+  color: var(--color-ink-muted);
+}
+
+.actions {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+}
