@@ -15,6 +15,33 @@
   padding: 22px;
 }
 
+.window {
+  width: calc(100vw - 48px);
+  max-width: none;
+  height: calc(100dvh - 48px);
+  max-height: none;
+}
+
+.window .content {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-sizing: border-box;
+  height: 100%;
+}
+
+/* The buttons are beside the title, which leaves more height for the content. */
+.window h2 {
+  margin: 0 90px 0 0;
+}
+
+.window .actions {
+  position: absolute;
+  top: 18px;
+  right: 22px;
+  margin: 0;
+}
+
 .picture {
   max-width: none;
   max-height: none;

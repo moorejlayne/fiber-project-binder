@@ -10,11 +10,14 @@ export const Dialog = ({
   children,
 }: {
   title: string
-  /** A picture has its title below it, as a caption, and sets the width of the box. */
-  layout?: 'question' | 'picture'
+  /**
+   * A picture has its title below it, as a caption, and sets the width of the box. A window fills most of
+   * the screen, and its content is a column in which one part can take the height that is left.
+   */
+  layout?: 'question' | 'picture' | 'window'
   /** Called when Escape is pressed or the background is clicked. */
   onClose: () => void
-  /** The buttons along the bottom. */
+  /** The buttons along the bottom, or at the top right of a window. */
   actions: ReactNode
   children: ReactNode
 }) => {

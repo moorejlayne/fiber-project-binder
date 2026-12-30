@@ -21,6 +21,7 @@
   --color-status-in-progress: var(--madder);
   --color-status-completed: var(--weld);
   --color-warning: var(--madder); /* errors, and buttons that permanently remove something */
+  --color-highlight: var(--osage); /* what the pointer is over in a draft */
   --color-favorite: var(--marigold);
 
   --color-type-weaving: var(--walnut);
