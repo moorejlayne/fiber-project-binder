@@ -152,17 +152,40 @@ export const makeChartDrawer = (chart: DraftChart, colors: ChartColors) => {
       for (const [column, row] of marks) fillCells(grid, column, row, 1, 1, inset)
     }
 
-    const highlight = (
-      grid: Grid,
-      column: number,
-      row: number,
-      columnSpan: number,
-      rowSpan: number,
+    /** Tints whole columns and rows, except where they cross, so that those cells keep their own color. */
+    const tint = (
+      { left, top, columnCount, rowCount }: Grid,
+      columns: number[],
+      rows: number[],
     ) => {
-      context.globalAlpha = 0.35
+      context.beginPath()
+      for (const column of columns)
+        context.rect(left + column * cellSize, top, cellSize, rowCount * cellSize)
+      for (const row of rows)
+        context.rect(left, top + row * cellSize, columnCount * cellSize, cellSize)
+      // Rows of tiny cells are thin, and would be lost in the cloth.
+      context.globalAlpha = cellSize >= smallestCellWithLines ? 0.45 : 0.9
       context.fillStyle = colors.highlight
-      fillCells(grid, column, row, columnSpan, rowSpan)
+      // Leaves out what is covered twice.
+      context.fill('evenodd')
       context.globalAlpha = 1
+    }
+
+    /** Draws a border around a cell, dark and light so that it shows on any color. */
+    const outline = ({ left, top }: Grid, column: number, row: number, width: number) => {
+      for (const [color, distance] of [
+        [colors.ink, width / 2],
+        [colors.background, width * 1.5],
+      ] as const) {
+        context.strokeStyle = color
+        context.lineWidth = width
+        context.strokeRect(
+          left + column * cellSize - distance,
+          top + row * cellSize - distance,
+          cellSize + 2 * distance,
+          cellSize + 2 * distance,
+        )
+      }
     }
 
     const threading = makeGrid(layout.clothLeft, layout.shaftsTop, chart.ends, chart.shafts)
@@ -210,29 +233,22 @@ export const makeChartDrawer = (chart: DraftChart, colors: ChartColors) => {
     }
 
     if (place) {
-      const { part, end, pick, shafts, treadles } = place
-      const endColumn = end === null ? null : chart.ends - end
-      if (endColumn !== null) highlight(threading, endColumn, 0, 1, chart.shafts)
-      if (pick !== null) highlight(right, 0, pick - 1, chart.rightCount, 1)
-      if (chart.tieUp) {
-        for (const treadle of treadles.length > 0 ? treadles : [null])
-          for (const shaft of shafts.length > 0 ? shafts : [null])
-            if (treadle !== null && shaft !== null)
-              highlight(tieUp, treadle - 1, chart.shafts - shaft, 1, 1)
-            else if (shaft !== null) highlight(tieUp, 0, chart.shafts - shaft, chart.rightCount, 1)
-            else if (treadle !== null) highlight(tieUp, treadle - 1, 0, 1, chart.shafts)
-      }
-      if (part === ChartPart.drawdown) {
-        context.strokeStyle = colors.highlight
-        context.lineWidth = 2
-        context.strokeRect(
-          drawdown.left + endColumn! * cellSize - 1,
-          drawdown.top + (pick! - 1) * cellSize - 1,
-          cellSize + 2,
-          cellSize + 2,
-        )
-      } else if (endColumn !== null) highlight(drawdown, endColumn, 0, 1, chart.picks)
-      else if (pick !== null) highlight(drawdown, 0, pick - 1, chart.ends, 1)
+      const endColumns = place.end === null ? [] : [chart.ends - place.end]
+      const pickRows = place.pick === null ? [] : [place.pick - 1]
+      const shaftRows = place.shafts.map((shaft) => chart.shafts - shaft)
+      const rightColumns = (chart.tieUp ? place.treadles : place.shafts).map((mark) => mark - 1)
+      const crossings = [
+        { part: ChartPart.threading, grid: threading, columns: endColumns, rows: shaftRows },
+        { part: ChartPart.drawdown, grid: drawdown, columns: endColumns, rows: pickRows },
+        { part: ChartPart.right, grid: right, columns: rightColumns, rows: pickRows },
+        ...(chart.tieUp
+          ? [{ part: ChartPart.tieUp, grid: tieUp, columns: rightColumns, rows: shaftRows }]
+          : []),
+      ]
+      for (const { grid, columns, rows } of crossings) tint(grid, columns, rows)
+      for (const { part, grid, columns, rows } of crossings)
+        for (const column of columns)
+          for (const row of rows) outline(grid, column, row, part === place.part ? 2 : 1)
     }
 
     context.fillStyle = colors.inkMuted

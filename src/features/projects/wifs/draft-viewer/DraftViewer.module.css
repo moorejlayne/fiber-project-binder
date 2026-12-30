@@ -43,7 +43,8 @@
   border: 1px solid var(--color-fiber);
   border-radius: 8px;
   background: var(--color-paper);
-  cursor: grab;
+  /* An arrow points at one cell. A hand would cover several. */
+  cursor: default;
 }
 
 .dragging {
