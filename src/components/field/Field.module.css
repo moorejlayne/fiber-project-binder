@@ -90,6 +90,11 @@
   width: 5em;
 }
 
+.calculated {
+  color: var(--color-ink-muted);
+  font-style: italic;
+}
+
 /* Hides the arrows until they are of use. The first rule is for Firefox. */
 .number:not(:focus) {
   appearance: textfield;

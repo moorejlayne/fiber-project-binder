@@ -14,3 +14,7 @@
 .table td {
   padding: 2px 40px 2px 0;
 }
+
+.table tr > :last-child {
+  padding-right: 0;
+}

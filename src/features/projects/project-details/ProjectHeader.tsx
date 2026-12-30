@@ -1,3 +1,4 @@
+import { useId, useState } from 'react'
 import { Button } from '../../../components/button/Button'
 import { DateField, NumberField, SelectField, TextField } from '../../../components/field/Field'
 import { StarIcon } from '../../../components/icon/StarIcon'
@@ -20,13 +21,18 @@ export const ProjectHeader = ({
   project,
   onChange: change,
   onDelete,
+  startsWithDetails,
 }: {
   /** With its unsaved edits. */
   project: Project
   onChange: (edited: ProjectChanges) => void
   onDelete: () => Promise<unknown>
+  /** Whether the details below the title are shown before anyone presses Details. */
+  startsWithDetails: boolean
 }) => {
   const title = titleOrPlaceholder(project.title)
+  const [showsDetails, setShowsDetails] = useState(startsWithDetails)
+  const detailsId = useId()
 
   return (
     <>
@@ -60,6 +66,13 @@ export const ProjectHeader = ({
           <StarIcon isFilled={project.favorite} />
         </Button>
         <Button
+          aria-expanded={showsDetails}
+          aria-controls={detailsId}
+          onClick={() => setShowsDetails(!showsDetails)}
+        >
+          Details <span aria-hidden="true">{showsDetails ? '▴' : '▾'}</span>
+        </Button>
+        <Button
           variant="warning"
           busyLabel="Deleting…"
           confirmation={{
@@ -72,7 +85,7 @@ export const ProjectHeader = ({
           Delete project
         </Button>
       </PageHeader>
-      <div className={styles.details}>
+      <div id={detailsId} className={styles.details} hidden={!showsDetails}>
         <TextField
           label="Summary"
           placeholder="Summary"

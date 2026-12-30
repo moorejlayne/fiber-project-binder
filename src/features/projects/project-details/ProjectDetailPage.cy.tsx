@@ -31,6 +31,13 @@ beforeEach(() => {
   cy.intercept('GET', cardRequests, { body: [] })
 })
 
+const detailsButton = () => cy.contains('button', 'Details')
+
+const openWithDetails = () => {
+  mountApp('/projects/scarf-id')
+  detailsButton().click()
+}
+
 describe('Edit project', () => {
   beforeEach(() => {
     cy.intercept('GET', projectRequests, { body: [scarf] })
@@ -46,8 +53,20 @@ describe('Edit project', () => {
     }).as('saveWeaving')
   })
 
-  it('saves only the fields that changed', () => {
+  it('starts with the details hidden, and shows and hides them', () => {
     mountApp('/projects/scarf-id')
+    detailsButton().should('have.attr', 'aria-expanded', 'false')
+    field('Title').should('be.visible')
+    field('Summary').should('not.be.visible')
+    detailsButton().click().should('have.attr', 'aria-expanded', 'true')
+    field('Summary').should('be.visible')
+    field('Kind').should('be.visible')
+    detailsButton().click()
+    field('Summary').should('not.be.visible')
+  })
+
+  it('saves only the fields that changed', () => {
+    openWithDetails()
     field('Title').type(' in wool').blur()
     cy.wait('@save').its('request.body').should('deep.equal', { title: 'Twill scarf in wool' })
     cy.contains('[role=status]', /^Saved$/).should('be.visible')
@@ -77,7 +96,7 @@ describe('Edit project', () => {
   })
 
   it('creates the weaving details on the first edit, with the fields for the kind of weaving', () => {
-    mountApp('/projects/scarf-id')
+    openWithDetails()
     field('Shafts').type('8').blur()
     cy.wait('@saveWeaving')
       .its('request.body')
@@ -104,7 +123,7 @@ describe('Edit project', () => {
 
   it('keeps every field in its place, whatever is chosen', () => {
     cy.viewport(1100, 700)
-    mountApp('/projects/scarf-id')
+    openWithDetails()
     const positionOf = (label: string) =>
       field(label).then((input) => {
         const { left, top } = input.get(0).getBoundingClientRect()
@@ -126,7 +145,7 @@ describe('Edit project', () => {
   for (const width of [1100, 375])
     it(`keeps rows the same height for every kind of weaving, ${width} pixels wide`, () => {
       cy.viewport(width, 900)
-      mountApp('/projects/scarf-id')
+      openWithDetails()
       const rowOfKind = () => field('Kind').closest('label').parent()
       const heightsOf = (elements: JQuery) =>
         elements.get().map((element) => element.getBoundingClientRect().height)
@@ -154,11 +173,12 @@ describe('Edit project', () => {
       statusCode: 400,
       body: { message: 'Made-up failure' },
     })
-    mountApp('/projects/scarf-id')
+    openWithDetails()
     field('Summary').type('Warm').blur()
     cy.contains('[role=alert]', 'Not saved').should('be.visible')
     cy.contains('a', 'Back to projects').click()
     cy.contains('a', 'Twill scarf').click()
+    detailsButton().click()
     field('Summary').should('have.value', 'Warm')
     cy.intercept('PATCH', projectRequests, { body: { ...scarf, summary: 'Warm' } })
     cy.contains('button', 'Retry').click()
@@ -168,7 +188,7 @@ describe('Edit project', () => {
 
   it('opens on the tab for its status, and changing the status opens that tab', () => {
     cy.intercept('GET', projectRequests, { body: [{ ...scarf, status: ProjectStatus.inProgress }] })
-    mountApp('/projects/scarf-id')
+    openWithDetails()
     const selectedTab = () => cy.get('[role=tab][aria-selected=true]')
     selectedTab().should('have.text', 'Progress Log')
     cy.contains('[role=tab]', 'Planning').click()
@@ -189,7 +209,7 @@ describe('Edit project', () => {
 
     const openLongPage = (width: number, height: number) => {
       cy.viewport(width, height)
-      mountApp('/projects/scarf-id')
+      openWithDetails()
       cy.get('[role=tabpanel]').then((panel) => {
         panel.css('height', 3000)
       })
@@ -237,7 +257,7 @@ describe('Edit project', () => {
 
   it('makes the description taller as its text grows, up to four lines', () => {
     cy.viewport(1100, 900)
-    mountApp('/projects/scarf-id')
+    openWithDetails()
     field('Description').type('{selectall}One')
     field('Description')
       .invoke('outerHeight')
@@ -252,7 +272,7 @@ describe('Edit project', () => {
 
   it('takes four lines of description in a short window too, and scrolls them', () => {
     cy.viewport(1100, 600)
-    mountApp('/projects/scarf-id')
+    openWithDetails()
     field('Description').type('{selectall}One{enter}two{enter}three{enter}four{enter}')
     field('Description').should('have.value', 'One\ntwo\nthree\nfour')
     field('Description').invoke('outerHeight').should('be.lessThan', 60)
@@ -260,7 +280,7 @@ describe('Edit project', () => {
 
   it('shows no weaving fields for another type of project', () => {
     cy.intercept('GET', projectRequests, { body: [{ ...scarf, type: ProjectType.spinning }] })
-    mountApp('/projects/scarf-id')
+    openWithDetails()
     field('Fiber').should('be.visible')
     cy.contains('label', 'Kind').should('not.exist')
   })

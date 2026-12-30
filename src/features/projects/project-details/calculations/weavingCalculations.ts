@@ -3,8 +3,12 @@ import type { WeavingDetails } from '../../api/projectSaving'
 /** The numbers someone enters. Lengths are in inches. */
 export type CalculationInputs = Pick<
   WeavingDetails,
+  /** For all the ends together, before take-up. */
+  | 'width_on_loom_in'
   | 'total_ends'
   | 'sett_epi'
+  /** For one project, without its fringe. */
+  | 'length_on_loom_in'
   | 'picks_per_project'
   /** Measured on the loom, so shrinkage changes only the finished size and not the warp needed. */
   | 'ppi'
@@ -29,9 +33,51 @@ const lessPercentage = (length: number, percentage: number) => length * (1 - per
 /** What to start with so that this much is left after losing a percentage: 90 after 10% needs 100. */
 const beforePercentage = (length: number, percentage: number) => length / (1 - percentage / 100)
 
+/** Someone enters one of size and threads. The other follows from the threads per inch. */
+const pairs = [
+  { size: 'length_on_loom_in', threads: 'picks_per_project', threadsPerInch: 'ppi' },
+  { size: 'width_on_loom_in', threads: 'total_ends', threadsPerInch: 'sett_epi' },
+] as const satisfies Record<string, CalculationInput>[]
+
+const findPair = (input: CalculationInput) =>
+  pairs.find(({ size, threads }) => size === input || threads === input)
+
+const findPartner = (input: CalculationInput) => {
+  const pair = findPair(input)
+  return pair && (pair.size === input ? pair.threads : pair.size)
+}
+
+/** Whether the app works this input out, because its partner was entered instead. */
+export const isCalculated = (entered: CalculationInputs, input: CalculationInput) => {
+  const partner = findPartner(input)
+  return entered[input] === null && partner !== undefined && entered[partner] !== null
+}
+
+/** What to save when an input is edited. A new number replaces its partner, which is then worked out. */
+export const changeInput = (
+  input: CalculationInput,
+  value: number | null,
+): Partial<CalculationInputs> => {
+  const partner = findPartner(input)
+  return { [input]: value, ...(value !== null && partner && { [partner]: null }) }
+}
+
+/** Adds the partner of each entered size or number of threads. Threads are whole. */
+export const fillInPairs = (entered: CalculationInputs): CalculationInputs => {
+  const filled = { ...entered }
+  for (const { size, threads, threadsPerInch } of pairs) {
+    const enteredSize = entered[size]
+    const enteredThreads = entered[threads]
+    const perInch = entered[threadsPerInch]
+    if (perInch === null) continue
+    if (enteredSize !== null) filled[threads] = Math.round(enteredSize * perInch)
+    else if (enteredThreads !== null) filled[size] = enteredThreads / perInch
+  }
+  return filled
+}
+
 const warpLengthNeeds = [
-  'picks_per_project',
-  'ppi',
+  'length_on_loom_in',
   'project_count',
   'sampling_in',
   'length_take_up_pct',
@@ -42,7 +88,7 @@ const warpLengthNeeds = [
 /** Only woven cloth takes up warp. Fringe and loom waste stay unwoven. */
 const getWarpLength = (numbers: EnteredNumbers<(typeof warpLengthNeeds)[number]>) =>
   beforePercentage(
-    (numbers.picks_per_project / numbers.ppi) * numbers.project_count + numbers.sampling_in,
+    numbers.length_on_loom_in * numbers.project_count + numbers.sampling_in,
     numbers.length_take_up_pct,
   ) +
   numbers.fringe_per_project_in * numbers.project_count +
@@ -54,8 +100,7 @@ const getWarpYards = (numbers: EnteredNumbers<(typeof warpYardsNeeds)[number]>) 
   (getWarpLength(numbers) * numbers.total_ends) / inchesPerYard
 
 const weftYardsNeeds = [
-  'total_ends',
-  'sett_epi',
+  'width_on_loom_in',
   'picks_per_project',
   'ppi',
   'project_count',
@@ -65,15 +110,17 @@ const weftYardsNeeds = [
 
 /** Includes the weft for sampling, woven at the same picks per inch. */
 const getWeftYards = (numbers: EnteredNumbers<(typeof weftYardsNeeds)[number]>) => {
-  const widthInReed = numbers.total_ends / numbers.sett_epi
   const picks =
     numbers.picks_per_project * numbers.project_count + numbers.sampling_in * numbers.ppi
-  return (picks * beforePercentage(widthInReed, numbers.width_take_up_pct)) / inchesPerYard
+  return (
+    (picks * beforePercentage(numbers.width_on_loom_in, numbers.width_take_up_pct)) / inchesPerYard
+  )
 }
 
 export type Calculation = {
   /** Null while an input is missing, so that a blank is never taken for zero. */
   value: number | null
+  /** What to enter. For a pair, that is its size, or the threads per inch if one of them is entered. */
   missingInputs: CalculationInput[]
 }
 
@@ -82,43 +129,53 @@ const calculate = <Needed extends CalculationInput>(
   neededInputs: readonly Needed[],
   formula: (numbers: EnteredNumbers<Needed>) => number,
 ): Calculation => {
-  const missingInputs = [...new Set(neededInputs)].filter((input) => inputs[input] === null)
+  const missingInputs = neededInputs
+    .filter((input) => inputs[input] === null)
+    .map((input): CalculationInput => {
+      const pair = findPair(input)
+      if (!pair) return input
+      return isCalculated(inputs, input) ? pair.threadsPerInch : pair.size
+    })
   return {
     value: missingInputs.length === 0 ? formula(inputs as EnteredNumbers<Needed>) : null,
-    missingInputs,
+    missingInputs: [...new Set(missingInputs)],
   }
 }
 
 /** Works out the yarn needed and the finished size of a weaving project. */
-export const calculateWeaving = (inputs: CalculationInputs) => ({
-  warpLengthInches: calculate(inputs, warpLengthNeeds, getWarpLength),
-  warpYards: calculate(inputs, warpYardsNeeds, getWarpYards),
-  weftYards: calculate(inputs, weftYardsNeeds, getWeftYards),
-  totalYards: calculate(
-    inputs,
-    [...warpYardsNeeds, ...weftYardsNeeds],
-    (numbers) => getWarpYards(numbers) + getWeftYards(numbers),
-  ),
-  /** One project, with its fringe. */
-  finalLengthInches: calculate(
-    inputs,
-    ['picks_per_project', 'ppi', 'fringe_per_project_in', 'length_shrinkage_pct'],
-    (numbers) =>
-      lessPercentage(
-        numbers.picks_per_project / numbers.ppi + numbers.fringe_per_project_in,
-        numbers.length_shrinkage_pct,
-      ),
-  ),
-  finalWidthInches: calculate(
-    inputs,
-    ['total_ends', 'sett_epi', 'width_take_up_pct', 'width_shrinkage_pct'],
-    (numbers) =>
-      lessPercentage(
-        lessPercentage(numbers.total_ends / numbers.sett_epi, numbers.width_take_up_pct),
-        numbers.width_shrinkage_pct,
-      ),
-  ),
-})
+export const calculateWeaving = (entered: CalculationInputs) => {
+  const inputs = fillInPairs(entered)
+  return {
+    warpLengthInches: calculate(inputs, warpLengthNeeds, getWarpLength),
+    warpYards: calculate(inputs, warpYardsNeeds, getWarpYards),
+    weftYards: calculate(inputs, weftYardsNeeds, getWeftYards),
+    totalYards: calculate(
+      inputs,
+      // The warp needs the ends and the weft the width, so one of them is never enough without the sett.
+      [...warpYardsNeeds, ...weftYardsNeeds, 'sett_epi'],
+      (numbers) => getWarpYards(numbers) + getWeftYards(numbers),
+    ),
+    /** One project, with its fringe. */
+    finalLengthInches: calculate(
+      inputs,
+      ['length_on_loom_in', 'fringe_per_project_in', 'length_shrinkage_pct'],
+      (numbers) =>
+        lessPercentage(
+          numbers.length_on_loom_in + numbers.fringe_per_project_in,
+          numbers.length_shrinkage_pct,
+        ),
+    ),
+    finalWidthInches: calculate(
+      inputs,
+      ['width_on_loom_in', 'width_take_up_pct', 'width_shrinkage_pct'],
+      (numbers) =>
+        lessPercentage(
+          lessPercentage(numbers.width_on_loom_in, numbers.width_take_up_pct),
+          numbers.width_shrinkage_pct,
+        ),
+    ),
+  }
+}
 
 /**
  * The yards of one yarn, as its share of all the warp or weft: its ends out of the total ends, or its

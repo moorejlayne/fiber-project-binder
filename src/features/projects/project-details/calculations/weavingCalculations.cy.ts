@@ -2,6 +2,8 @@ import {
   type Calculation,
   type CalculationInputs,
   calculateWeaving,
+  changeInput,
+  fillInPairs,
   getYarnYards,
 } from './weavingCalculations'
 
@@ -10,8 +12,10 @@ import {
  * and 20 inches wide in the reed.
  */
 const towels: CalculationInputs = {
+  width_on_loom_in: null,
   total_ends: 360,
   sett_epi: 18,
+  length_on_loom_in: null,
   picks_per_project: 1800,
   ppi: 20,
   project_count: 2,
@@ -76,6 +80,40 @@ describe('weaving calculations', () => {
       missingInputs: ['loom_waste_in', 'sett_epi'],
     })
     expectValue(results.finalLengthInches, 92)
+  })
+
+  it('gives the same results from the size on the loom', () => {
+    const fromSize = {
+      ...towels,
+      ...changeInput('length_on_loom_in', 90),
+      ...changeInput('width_on_loom_in', 20),
+    }
+    expect(fromSize.picks_per_project).to.equal(null)
+    expect(fromSize.total_ends).to.equal(null)
+    expect(calculateWeaving(fromSize)).to.deep.equal(calculateWeaving(towels))
+  })
+
+  it('works out the other of size and threads, in whole threads', () => {
+    expect(fillInPairs(towels)).to.include({ length_on_loom_in: 90, width_on_loom_in: 20 })
+    const uneven = { ...towels, ...changeInput('width_on_loom_in', 20.3) }
+    // 20.3 × 18 = 365.4
+    expect(fillInPairs(uneven)).to.include({ width_on_loom_in: 20.3, total_ends: 365 })
+  })
+
+  it('keeps the partner when an input is cleared', () => {
+    expect(changeInput('picks_per_project', null)).to.deep.equal({ picks_per_project: null })
+    expect(changeInput('sampling_in', 5)).to.deep.equal({ sampling_in: 5 })
+  })
+
+  it('asks for the size, or for the threads per inch when that is what is missing', () => {
+    const missing = (inputs: Partial<CalculationInputs>) =>
+      calculateWeaving({ ...towels, ...inputs }).totalYards.missingInputs
+    expect(missing({ total_ends: null })).to.deep.equal(['width_on_loom_in'])
+    expect(missing({ total_ends: null, sett_epi: null })).to.deep.equal([
+      'width_on_loom_in',
+      'sett_epi',
+    ])
+    expect(missing({ ppi: null })).to.deep.equal(['ppi'])
   })
 
   it('counts an entered zero as a number', () => {

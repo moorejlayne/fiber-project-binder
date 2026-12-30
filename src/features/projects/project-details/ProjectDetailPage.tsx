@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
-import { useNavigate, useParams } from 'react-router'
+import { useLocation, useNavigate, useParams } from 'react-router'
 import { NotFoundPage } from '../../../components/layout/messages/NotFoundPage'
 import { StatusMessage } from '../../../components/layout/messages/StatusMessage'
 import { TabList, TabPanel } from '../../../components/tabs/Tabs'
@@ -8,6 +8,7 @@ import { ProjectStatus } from '../../../enums/projectStatus'
 import { useDeleteProject } from '../api/projectMutations'
 import { type Project, projectQuery } from '../api/projectQueries'
 import { useProjectAutosave } from '../api/projectSaving'
+import { isNewProjectState } from '../newProjectState'
 import styles from './ProjectDetailPage.module.css'
 import { ProjectHeader } from './ProjectHeader'
 import { ProjectTabContent } from './tabs/ProjectTabContent'
@@ -37,6 +38,7 @@ const tabGroupId = 'project'
 
 const ProjectDetails = ({ project: loadedProject }: { project: Project }) => {
   const navigate = useNavigate()
+  const { state } = useLocation()
   const deleteProject = useDeleteProject(loadedProject.id, () => {
     // Replaced, so the back button does not return to a project that is gone.
     void navigate('/', { replace: true })
@@ -50,6 +52,7 @@ const ProjectDetails = ({ project: loadedProject }: { project: Project }) => {
       <div className={styles.pinned}>
         <ProjectHeader
           project={project}
+          startsWithDetails={isNewProjectState(state)}
           onChange={(edited) => {
             change(edited)
             if (edited.status) setSelectedTab(edited.status)

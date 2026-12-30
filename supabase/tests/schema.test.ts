@@ -211,6 +211,22 @@ test('calculation inputs refuse numbers that leave no answer', async () => {
   }
 })
 
+test('only one of length and picks, and of width and ends, is stored', async () => {
+  const projectId = await createProject()
+  await database.query(
+    'insert into weaving_details(project_id, length_on_loom_in, width_on_loom_in) values($1, 90, 20)',
+    [projectId],
+  )
+  const update = (assignment: string) =>
+    database.query(`update weaving_details set ${assignment} where project_id = $1`, [projectId])
+
+  await rejects(() => update('picks_per_project = 1800'), /weaving_details_length_or_picks/)
+  await rejects(() => update('total_ends = 360'), /weaving_details_width_or_ends/)
+  await update('picks_per_project = 1800, length_on_loom_in = null')
+  await update('total_ends = 360, width_on_loom_in = null')
+  await rejects(() => update('length_on_loom_in = 0'), /violates check constraint/)
+})
+
 test('a project has a fiber size and details, blank unless entered', async () => {
   const projectId = await createProject()
   assert.deepEqual(

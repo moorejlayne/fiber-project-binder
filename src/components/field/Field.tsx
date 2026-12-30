@@ -101,9 +101,12 @@ export const NumberField = ({
   isLabelHidden,
   value,
   onChange,
+  isCalculated = false,
   ...limits
 }: FieldProperties & {
   value: number | null
+  /** Shows that the app worked the number out. Typing another one replaces it. */
+  isCalculated?: boolean
   onChange: (value: number | null) => void
 } & Pick<ComponentProps<'input'>, 'min' | 'max' | 'step'>) => {
   const [typedText, setTypedText] = useState<string>()
@@ -111,7 +114,12 @@ export const NumberField = ({
     <Field label={label} isLabelHidden={isLabelHidden}>
       <input
         type="number"
-        className={inputClassName(value === null, styles.number)}
+        className={inputClassName(
+          value === null,
+          isCalculated && typedText === undefined
+            ? `${styles.number} ${styles.calculated}`
+            : styles.number,
+        )}
         {...limits}
         value={typedText ?? value ?? ''}
         onChange={(event) => {

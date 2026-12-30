@@ -96,9 +96,61 @@ describe('Calculations', () => {
     })
   })
 
+  it('works out the picks from the length on the loom, and back', () => {
+    const lengthField = () => field('Length of project on loom (in)')
+    const picksField = () => field('Picks per project')
+    showProject(towelDetails)
+    lengthField().should('have.value', '90').and('have.css', 'font-style', 'italic')
+    picksField().should('have.css', 'font-style', 'normal')
+
+    lengthField().type('{selectall}100').should('have.css', 'font-style', 'normal')
+    picksField().should('have.value', '2000').and('have.css', 'font-style', 'italic')
+    // (100 + 10) × 0.92
+    result('Final length per project').should('have.text', '101.2 in')
+    field('Picks per inch (ppi)').type('{selectall}10')
+    lengthField().should('have.value', '100')
+    picksField().should('have.value', '1000')
+    // Clearing a calculated number changes nothing, so it comes back.
+    picksField().clear().blur().should('have.value', '1000')
+
+    cy.contains('[role=status]', 'Saved')
+    cy.get('@save.all').then((saves) => {
+      const requests = saves as unknown as { request: { body: object } }[]
+      const saved = Object.assign({}, ...requests.map(({ request }) => request.body))
+      expect(saved).to.deep.equal({
+        project_id: 'towels-id',
+        length_on_loom_in: 100,
+        picks_per_project: null,
+        ppi: 10,
+      })
+    })
+  })
+
+  it('works out the ends from the width on the loom, and back', () => {
+    const widthField = () => field('Width of project on loom (in)')
+    const endsField = () => field('Total ends')
+    showProject({ ...towelDetails, total_ends: null, width_on_loom_in: 20 })
+    endsField().should('have.value', '360').and('have.css', 'font-style', 'italic')
+    endsField().type('{selectall}400')
+    // 400 ÷ 18, to two decimals.
+    widthField().should('have.value', '22.22').and('have.css', 'font-style', 'italic')
+  })
+
+  it('keeps take-up and shrinkage beside the other inputs', () => {
+    showProject(towelDetails)
+    field('Length of project on loom (in)').then((loomField) => {
+      cy.contains('th', 'Take-up (%)').should((heading) => {
+        const loomBox = loomField.get(0).getBoundingClientRect()
+        const headingBox = heading.get(0).getBoundingClientRect()
+        expect(headingBox.top).to.be.lessThan(loomBox.bottom)
+        expect(headingBox.left).to.be.greaterThan(loomBox.right)
+      })
+    })
+  })
+
   it('says what is missing, for a project without weaving details', () => {
     showProject(null)
-    result('Final width').should('have.text', 'Needs 4 more numbers')
+    result('Final width').should('have.text', 'Needs 3 more numbers')
     field('Total ends').type('360')
     field('Sett (epi)').type('18')
     result('Final width').should('have.text', 'Needs Width take-up (%) and Width shrinkage (%)')
@@ -118,6 +170,7 @@ describe('Calculations', () => {
   it('explains total ends only for tablet weaving', () => {
     showProject({ ...towelDetails, kind: WeavingKind.tablet })
     cy.contains('= tablets × holes').should('be.visible')
+    cy.contains('button', 'Details').click()
     cy.contains('label', 'Kind').find('select').select('Inkle')
     cy.contains('= tablets × holes').should('not.exist')
   })

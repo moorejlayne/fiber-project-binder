@@ -1,9 +1,9 @@
 .inputs {
-  display: grid;
-  /* Wide enough for the note on tablets, so that showing it moves nothing. */
-  grid-template-columns: repeat(auto-fit, 430px);
-  gap: 4px 48px;
-  margin-bottom: 20px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 20px 24px;
+  margin-bottom: 24px;
 }
 
 .column {
@@ -12,6 +12,14 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
+}
+
+/* Wide enough for the note on tablets, so that showing it moves nothing. */
+.loom {
+  --field-label-width: 222px;
+
+  width: 420px;
+  max-width: 100%;
 }
 
 .fieldWithNote {
