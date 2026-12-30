@@ -118,6 +118,32 @@ describe('Edit project', () => {
     })
   })
 
+  for (const width of [1100, 375])
+    it(`keeps rows the same height for every kind of weaving, ${width} pixels wide`, () => {
+      cy.viewport(width, 900)
+      mountApp('/projects/scarf-id')
+      const rowOfKind = () => field('Kind').closest('label').parent()
+      const heightsOf = (elements: JQuery) =>
+        elements.get().map((element) => element.getBoundingClientRect().height)
+      const kindLabels = ['Multi-shaft', 'Inkle', 'Tablet', 'Tapestry']
+      const fieldHeights = new Set<number>()
+      for (const kindLabel of kindLabels) {
+        field('Kind').select(kindLabel)
+        rowOfKind()
+          .children()
+          .then((children) => {
+            heightsOf(children).forEach((height) => fieldHeights.add(height))
+          })
+        if (width > 760)
+          rowOfKind().then((row) => {
+            heightsOf(row).forEach((height) => fieldHeights.add(height))
+          })
+      }
+      cy.then(() => {
+        expect([...fieldHeights]).to.have.length(1)
+      })
+    })
+
   it('keeps an edit that could not be saved after leaving the page, and retries it', () => {
     cy.intercept('PATCH', projectRequests, {
       statusCode: 400,

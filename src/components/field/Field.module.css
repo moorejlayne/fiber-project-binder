@@ -26,6 +26,8 @@
 /* Quiet: no border, and a background only when empty, pointed at or focused. */
 .input {
   min-width: 0;
+  /* Browsers give each kind of input its own height. The same one keeps rows from shifting. */
+  min-height: calc(1.5em + 8px);
   padding: 4px 6px;
   border: 0;
   border-radius: 6px;
