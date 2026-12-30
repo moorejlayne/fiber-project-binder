@@ -7,22 +7,28 @@ export const CardGrid = ({ children }: { children: ReactNode }) => (
 )
 
 export const Card = ({
+  element: Element = 'li',
   ref,
   isLifted = false,
   actions,
   children,
 }: {
-  ref?: Ref<HTMLLIElement>
+  /** A div is for a card on its own, outside a CardGrid. */
+  element?: 'li' | 'div'
+  ref?: Ref<HTMLElement>
   /** Adds a shadow, while the card is being dragged. */
   isLifted?: boolean
   /** Buttons for the right edge, spread from top to bottom. */
   actions?: ReactNode
   children: ReactNode
 }) => (
-  <li ref={ref} className={isLifted ? `${styles.card} ${styles.lifted}` : styles.card}>
+  <Element
+    ref={ref as Ref<HTMLLIElement & HTMLDivElement>}
+    className={isLifted ? `${styles.card} ${styles.lifted}` : styles.card}
+  >
     <div className={styles.content}>{children}</div>
     {actions && <div className={styles.actions}>{actions}</div>}
-  </li>
+  </Element>
 )
 
 /** The last place in a grid, for the button that adds a card. */

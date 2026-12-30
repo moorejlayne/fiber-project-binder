@@ -26,6 +26,11 @@
   min-width: 0;
 }
 
+/* The card is outline enough, and the cursor shows where typing goes. */
+.content textarea:focus-visible {
+  outline: none;
+}
+
 .actions {
   display: flex;
   flex-direction: column;
