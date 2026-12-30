@@ -10,6 +10,7 @@ import { cardsQuery } from '../../api/cardQueries'
 import type { Project } from '../../api/projectQueries'
 import { Calculations } from '../calculations/Calculations'
 import { CardList } from '../cards/CardList'
+import { FinalDesignYarns } from '../yarns/final-design/FinalDesignYarns'
 import { YarnOptions } from '../yarns/YarnOptions'
 import { Finishing } from '../finishing/Finishing'
 
@@ -38,6 +39,7 @@ export const ProjectTabContent = ({ project, tab }: { project: Project; tab: Pro
           <Section title="Notes" level={3}>
             {cardsIn(CardSection.finalNotes, CardKind.note)}
           </Section>
+          <FinalDesignYarns project={project} />
           <Section title="Mockup" level={3}>
             {cardsIn(CardSection.finalMockups, CardKind.image)}
           </Section>

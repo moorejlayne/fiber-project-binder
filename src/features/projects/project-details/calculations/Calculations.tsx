@@ -4,6 +4,7 @@ import { Section } from '../../../../components/section/Section'
 import { WeavingKind } from '../../../../enums/weavingKind'
 import type { Project } from '../../api/projectQueries'
 import { useWeavingDetails } from '../../api/projectSaving'
+import { describeMissing, formatInches, formatYards, inputLabels } from './describeCalculations'
 import styles from './Calculations.module.css'
 import {
   type Calculation,
@@ -15,23 +16,6 @@ import {
   isCalculated,
 } from './weavingCalculations'
 
-const inputLabels: Record<CalculationInput, string> = {
-  width_on_loom_in: 'Width of project on loom (in)',
-  total_ends: 'Total ends',
-  sett_epi: 'Sett (epi)',
-  length_on_loom_in: 'Length of project on loom (in)',
-  picks_per_project: 'Picks per project',
-  ppi: 'Picks per inch (ppi)',
-  project_count: 'Total projects',
-  fringe_per_project_in: 'Total fringe per project (in)',
-  sampling_in: 'Sampling (in)',
-  loom_waste_in: 'Loom waste (in)',
-  length_take_up_pct: 'Length take-up (%)',
-  width_take_up_pct: 'Width take-up (%)',
-  length_shrinkage_pct: 'Length shrinkage (%)',
-  width_shrinkage_pct: 'Width shrinkage (%)',
-}
-
 const wholeNumber = { min: 1, max: 999999 }
 const perInch = { min: 0.01, max: 999, step: 'any' }
 const inches = { min: 0, max: 99999, step: 'any' }
@@ -41,16 +25,6 @@ const percentage = { min: 0, max: 99, step: 'any' }
 /** Hides the long tail of a calculated number, such as 26.666… */
 const roundToHundredths = (value: number | null) =>
   value === null ? null : Math.round(value * 100) / 100
-
-const formatNumber = (value: number) =>
-  value.toLocaleString(undefined, { maximumFractionDigits: 1 })
-const formatInches = (value: number) => `${formatNumber(value)} in`
-const formatYards = (value: number) => `${formatNumber(value)} yd`
-
-const describeMissing = (missingInputs: CalculationInput[]) =>
-  missingInputs.length > 2
-    ? `Needs ${missingInputs.length} more numbers`
-    : `Needs ${missingInputs.map((input) => inputLabels[input]).join(' and ')}`
 
 /** Works out the yarn to buy and the finished size, from numbers saved as they are typed. */
 export const Calculations = ({ project }: { project: Project }) => {

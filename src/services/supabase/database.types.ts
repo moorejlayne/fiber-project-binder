@@ -616,6 +616,17 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      add_final_design_yarn: {
+        Args: {
+          custom_fields?: Json
+          final_sort_key: string
+          from_library_yarn_id?: string
+          new_id: string
+          option_sort_key: string
+          to_project_id: string
+        }
+        Returns: string
+      }
       add_image_card: {
         Args: {
           card_id: string

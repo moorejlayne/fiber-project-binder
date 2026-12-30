@@ -26,3 +26,9 @@ export const pickYarnFields = (yarn: YarnFields): YarnFields => ({
   fiber: yarn.fiber,
   size: yarn.size,
 })
+
+/** Whether a yarn differs from the library yarn it came from. */
+export const isEdited = (yarn: YarnFields, original: YarnFields) =>
+  (Object.entries(pickYarnFields(original)) as [keyof YarnFields, string | null][]).some(
+    ([field, value]) => yarn[field] !== value,
+  )

@@ -626,6 +626,32 @@ test('a project yarn can be added to the library, once, and is then linked to it
   assert.equal((await firstRow('select count(*)::int as count from library_yarns')).count, 1)
   await rejects(() => add(randomUUID(), randomUUID()), /not found/)
 })
+test('a yarn added to Final Design is in Yarn Options too', async () => {
+  const projectId = await createProject()
+  const libraryYarnId = await createCatalogYarn()
+  const add = (newId: string, name: string, libraryId: string | null) =>
+    database.query(`select ${name}($1,$2,'a0',${name === 'add_yarn_option' ? '' : `'a5',`}$3,$4)`, [
+      newId,
+      projectId,
+      libraryId,
+      libraryId ? null : { hex: '#7C8B6F' },
+    ])
+  await add(NEW_YARN_ID, 'add_yarn_option', libraryYarnId)
+  await add(randomUUID(), 'add_final_design_yarn', libraryYarnId) // reuses the yarn of Yarn Options
+  const customId = randomUUID()
+  await add(customId, 'add_final_design_yarn', null)
+  await add(customId, 'add_final_design_yarn', null) // a retry
+  const { rows } = await database.query(
+    `select project_yarn_id, sort_key, yardage_role, ends from final_design_yarns`,
+  )
+  assert.deepEqual(
+    rows.map((row: Row) => row.project_yarn_id).sort(),
+    [NEW_YARN_ID, customId].sort(),
+  )
+  assert.deepEqual([rows[0].sort_key, rows[0].yardage_role, rows[0].ends], ['a5', 'warp', null])
+  assert.equal((await firstRow('select count(*)::int as count from yarn_options')).count, 2)
+  await rejects(() => database.query('update final_design_yarns set ends=0'), /ends_check/)
+})
 test('a project yarn is deleted once it is in no list', async () => {
   const projectId = await createProject()
   const projectYarnId = await createProjectYarn(projectId)

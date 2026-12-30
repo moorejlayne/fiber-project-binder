@@ -1,6 +1,7 @@
 import { Fiber } from '../../enums/fiber'
 import { ProjectStatus } from '../../enums/projectStatus'
 import { ProjectType } from '../../enums/projectType'
+import { YardageRole } from '../../enums/yardageRole'
 import { WeavingKind } from '../../enums/weavingKind'
 
 export const projectTypeLabels: Record<ProjectType, string> = {
@@ -30,6 +31,12 @@ export const weavingKindLabels: Record<WeavingKind, string> = {
   [WeavingKind.inkle]: 'Inkle',
   [WeavingKind.tablet]: 'Tablet',
   [WeavingKind.tapestry]: 'Tapestry',
+}
+
+export const yardageRoleLabels: Record<YardageRole, string> = {
+  [YardageRole.warp]: 'Warp',
+  [YardageRole.weft]: 'Weft',
+  [YardageRole.both]: 'Both',
 }
 
 /** A stored date, such as 2027-01-05, the way the person's language writes it. */
