@@ -14,3 +14,8 @@
   font-family: var(--font-metadata);
   font-size: 12px;
 }
+
+.line {
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}

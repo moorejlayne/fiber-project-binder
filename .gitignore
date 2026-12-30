@@ -16,9 +16,10 @@ supabase/.branches
 *.pem
 .claude/settings.local.json
 
-# Kept out of this public repository on purpose: planning documents and real drafts
+# Kept out of this public repository on purpose: planning documents, real drafts and yarn colors
 decisions.md
 phases.md
 /docs/
 /planning/
 *.[wW][iI][fF]
+/yarn-colors/

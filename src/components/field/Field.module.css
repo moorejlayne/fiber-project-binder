@@ -29,7 +29,8 @@
   /* Browsers give each kind of input its own height. The same one keeps rows from shifting. */
   min-height: calc(1.5em + 8px);
   padding: 4px 6px;
-  border: 0;
+  /* For a form on a white background, where an empty field could not be seen. */
+  border: var(--field-border, 0);
   border-radius: 6px;
   background: transparent;
   color: inherit;
@@ -44,6 +45,27 @@
 
 .text {
   flex: 1;
+}
+
+/* Centered by the box to press, which has no text to line up with. */
+.color {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.color input[type='color'] {
+  width: 44px;
+  height: 34px;
+  padding: 2px;
+  border: 1px solid var(--color-fiber);
+  border-radius: 6px;
+  background: none;
+  cursor: pointer;
+}
+
+.color input[type='text'] {
+  width: 6em;
 }
 
 /* Four lines and the padding. Browsers without field-sizing always show all four. */

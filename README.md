@@ -140,6 +140,28 @@ Two colors are the same one if their brand, line and number match, or their name
 A blank optional field leaves the catalog as it is. Catalog colors are hidden rather than deleted, so a later
 import can offer them again.
 
+### Gather yarn colors
+
+`.claude/skills/update-yarn-colors/` holds a [Claude Code skill](https://code.claude.com/docs/en/skills) that reads
+yarn shops' pages and makes these files. It needs [Claude Code](https://code.claude.com/docs/en/overview), and Python 3
+with [Pillow](https://pillow.readthedocs.io/en/stable/installation/basic-installation.html) to measure colors from
+photos.
+
+1. In this folder, run `claude`.
+2. Type the skill's name and the yarn lines you want, or no lines to choose from a list:
+
+   ```
+   /update-yarn-colors Maurice Brassard Cotton 8/2
+   ```
+
+3. Allow it to read the shops' pages and run its script when Claude asks.
+4. Look at `check.png`, which shows each photo beside its measured color, and ask for corrections.
+5. In the app, choose **Yarn library**, then **Import yarns**, and pick the JSON file.
+
+The files go in `yarn-colors/`, which Git ignores. Colors are approximate, because lighting, screens and dye lots
+vary. The skill lists the yarn lines it knows and where each one's colors come from. To add a line, add it to that
+table.
+
 ## Calculation formulas
 
 Picks per inch is measured on the loom, so shrinkage affects only the finished size.

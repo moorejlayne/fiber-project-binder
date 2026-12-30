@@ -4,25 +4,10 @@ import {
   mountApp,
   projectRequests,
 } from '../../../cypress/support/mountApp'
+import { makeYarn } from '../../../cypress/support/madeUpYarn'
 import { Fiber } from '../../enums/fiber'
 import { YarnOrigin } from '../../enums/yarnOrigin'
 import type { LibraryYarn } from './api/libraryQueries'
-
-const makeYarn = (color_name: string, fields: Partial<LibraryYarn> = {}): LibraryYarn => ({
-  id: `${color_name}-id`,
-  origin: YarnOrigin.default,
-  brand: 'Made Up Mill',
-  line: 'Cotton 8/2',
-  color_name,
-  color_number: '',
-  hex: '#35496B',
-  fiber: Fiber.cotton,
-  size: '8/2',
-  source_url: null,
-  notes: null,
-  hidden_at: null,
-  ...fields,
-})
 
 const indigo = makeYarn('Indigo', { color_number: '12' })
 const madder = makeYarn('Madder', { hex: '#A8443C' })
@@ -51,7 +36,7 @@ describe('Yarn catalog', () => {
     })
     cy.contains('Indigo').should('not.exist')
     lineButton('Cotton 8/2 (4)').should('have.attr', 'aria-expanded', 'false').click()
-    cy.get('li').then((cards) => {
+    cy.get('h4 + div li').then((cards) => {
       expect([...cards].map((card) => card.textContent)).to.deep.equal([
         '5 Red8/2 · Cotton',
         '10 Red8/2 · Cotton',
@@ -87,7 +72,7 @@ describe('Yarn catalog', () => {
 
   it('leaves out deleted colors', () => {
     showLibrary({ ...indigo, hidden_at: '2027-01-05T00:00:00Z' })
-    cy.contains('No yarns yet').should('be.visible')
+    cy.contains('The catalog is empty').should('be.visible')
   })
 
   it('loads a library larger than one answer can hold', () => {
@@ -212,7 +197,7 @@ describe('Importing yarns', () => {
 
   it('says when the library cannot be loaded for comparison', () => {
     showLibrary()
-    cy.contains('No yarns yet').should('be.visible')
+    cy.contains('The catalog is empty').should('be.visible')
     cy.intercept('GET', libraryRequests, { statusCode: 500, body: {} })
     chooseFile([toEntry(weld)])
     cy.contains('[role=alert]', 'Your library could not be loaded', { timeout: 10_000 })
