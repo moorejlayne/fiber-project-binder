@@ -1,7 +1,9 @@
 import { queryOptions } from '@tanstack/react-query'
 import { supabase } from '../../../services/supabase/client'
 
-const listColumns = 'id, type, status, title, sort_key'
+/** What the project list shows of each project. */
+const listColumns =
+  'id, type, status, title, summary, project_date, fiber, favorite, sort_key, weaving_details(kind, shafts)'
 
 /** What a project page loads from the projects table, for any type of project. */
 export const sharedDetailColumns =
@@ -24,6 +26,10 @@ export const projectListQuery = queryOptions({
     return data
   },
 })
+
+export type ListedProject = NonNullable<
+  Awaited<ReturnType<NonNullable<typeof projectListQuery.queryFn>>>
+>[number]
 
 /** Postgres reports this when an id in the address is not a valid UUID. */
 const invalidIdCode = '22P02'

@@ -6,9 +6,9 @@ import { ProjectType } from '../../../enums/projectType'
 import { WeavingKind } from '../../../enums/weavingKind'
 import type { Project } from '../api/projectQueries'
 import { type ProjectChanges, useWeavingDetails } from '../api/projectSaving'
+import { ProjectStatusField } from '../project-status/ProjectStatusField'
 import {
   fiberLabels,
-  projectStatusLabels,
   projectTypeLabels,
   titleOrPlaceholder,
   weavingKindLabels,
@@ -49,14 +49,8 @@ export const ProjectHeader = ({
           value={project.project_date}
           onChange={(date) => change({ project_date: date })}
         />
-        <span className={styles.status} data-status={project.status}>
-          <SelectField
-            label="Status"
-            isLabelHidden
-            choiceLabels={projectStatusLabels}
-            value={project.status}
-            onChange={(status) => change({ status })}
-          />
+        <span className={styles.status}>
+          <ProjectStatusField status={project.status} onChange={(status) => change({ status })} />
         </span>
         <Button
           aria-label="Favorite"

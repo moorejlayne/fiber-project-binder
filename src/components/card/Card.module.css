@@ -12,10 +12,13 @@
 }
 
 .card {
+  position: relative;
+  isolation: isolate;
   display: flex;
   gap: 6px;
   padding: 12px;
-  border: 1px solid var(--color-fiber);
+  /* A page can set this to tell kinds of cards apart. */
+  border: var(--card-border, 1px solid var(--color-fiber));
   border-radius: 12px;
   background: var(--color-paper-raised);
 }
@@ -35,6 +38,8 @@
 }
 
 .actions {
+  /* Above a link that covers the whole card. */
+  z-index: 1;
   display: flex;
   flex-direction: column;
   justify-content: space-between;

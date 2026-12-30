@@ -1,6 +1,13 @@
-import { mountApp, projectRequests } from '../../../../cypress/support/mountApp'
+import {
+  cardRequests,
+  mountApp,
+  projectRequests,
+  weavingDetailRequests,
+} from '../../../../cypress/support/mountApp'
+import { Fiber } from '../../../enums/fiber'
 import { ProjectStatus } from '../../../enums/projectStatus'
 import { ProjectType } from '../../../enums/projectType'
+import { WeavingKind } from '../../../enums/weavingKind'
 
 const scarf = {
   id: 'scarf-id',
@@ -8,6 +15,11 @@ const scarf = {
   status: ProjectStatus.planning,
   title: 'Twill scarf',
   sort_key: 'a0',
+  summary: 'Warm and light',
+  project_date: '2027-01-05',
+  fiber: Fiber.wool,
+  favorite: false,
+  weaving_details: { kind: WeavingKind.multiShaft, shafts: 8 },
 }
 
 describe('New project', () => {
@@ -51,5 +63,103 @@ describe('New project', () => {
     cy.contains('button', 'Creating…').should('be.disabled')
     cy.contains('[role=alert]', 'could not be created').should('be.visible')
     cy.contains('button', 'New project').should('be.enabled')
+  })
+})
+
+describe('Project cards', () => {
+  const band = {
+    ...scarf,
+    id: 'band-id',
+    title: 'Tablet band',
+    summary: '',
+    project_date: null,
+    fiber: null,
+    sort_key: 'a1',
+    // The shafts were entered before the kind changed.
+    weaving_details: { kind: WeavingKind.tablet, shafts: 4 },
+  }
+
+  const card = (title: string) => cy.contains('li', title)
+
+  /** Answers like the database: a save changes what later requests load. */
+  const showProjects = (...projects: object[]) => {
+    const savedProjects = projects as { id: string }[]
+    cy.intercept('GET', projectRequests, (request) => {
+      const id = String(request.query.id ?? '').replace('eq.', '')
+      request.reply(savedProjects.filter((project) => !id || project.id === id))
+    }).as('load')
+    cy.intercept('PATCH', projectRequests, (request) => {
+      const id = String(request.query.id).replace('eq.', '')
+      const project = savedProjects.find((savedProject) => savedProject.id === id)
+      request.reply({ body: Object.assign(project!, request.body) })
+    }).as('save')
+    cy.intercept('GET', cardRequests, { body: [] })
+    mountApp('/')
+  }
+
+  it('show the details of a project, and leave out what is not entered', () => {
+    showProjects({ ...scarf }, { ...band })
+    card('Twill scarf')
+      .should('contain', 'Warm and light')
+      .and('contain', 'Wool')
+      .and('contain', '8-shaft')
+      .find('time')
+      .should('have.attr', 'datetime', '2027-01-05')
+      .and('contain', '2027')
+      .and('contain', '5')
+    card('Tablet band').should('not.contain', 'shaft').find('time').should('not.exist')
+  })
+
+  it('open the project when clicked anywhere but on a control', () => {
+    showProjects({ ...scarf })
+    card('Twill scarf').click('bottom')
+    cy.get('h1 input').should('have.value', 'Twill scarf')
+  })
+
+  it('change the status and favorite without opening the project', () => {
+    showProjects({ ...scarf }, { ...band })
+    card('Twill scarf').find('select').select('Completed')
+    card('Twill scarf').find('button[aria-label=Favorite]').click()
+    // Leaving the drop-down saves the status before the favorite.
+    cy.wait('@save').then(({ request }) => {
+      expect(request.query.id).to.equal('eq.scarf-id')
+      expect(request.body).to.deep.equal({ status: ProjectStatus.completed })
+    })
+    cy.wait('@save').its('request.body').should('deep.equal', { favorite: true })
+    cy.contains('[role=status]', /^Saved$/).should('be.visible')
+    card('Twill scarf').find('select').should('have.value', ProjectStatus.completed)
+    card('Twill scarf')
+      .find('button[aria-label=Favorite]')
+      .should('have.attr', 'aria-pressed', 'true')
+    card('Tablet band').find('select').should('have.value', ProjectStatus.planning)
+    cy.contains('h1', 'My projects').should('be.visible')
+  })
+
+  it('keep a change that could not be saved, and offer to retry', () => {
+    showProjects({ ...scarf })
+    cy.intercept('PATCH', projectRequests, {
+      statusCode: 400,
+      body: { message: 'Made-up failure' },
+    })
+    card('Twill scarf').find('select').select('Completed')
+    cy.contains('[role=alert]', 'Not saved').should('be.visible')
+    card('Twill scarf').find('select').should('have.value', ProjectStatus.completed)
+  })
+
+  it('show edits made on the project page right after returning', () => {
+    showProjects({ ...scarf })
+    cy.intercept('POST', weavingDetailRequests, {
+      statusCode: 201,
+      body: { kind: WeavingKind.multiShaft, shafts: 16 },
+      delay: 300,
+    }).as('saveWeaving')
+    cy.contains('a', 'Twill scarf').click()
+    cy.contains('label', 'Shafts').find('input').type('{selectall}16')
+    cy.contains('label', 'Summary').find('input').type('{selectall}Very warm')
+    cy.contains('a', 'Back to projects').click()
+    card('Twill scarf').should('contain', '16-shaft').and('contain', 'Very warm')
+    cy.wait('@saveWeaving')
+    cy.contains('[role=status]', /^Saved$/).should('be.visible')
+    card('Twill scarf').should('contain', 'Very warm')
   })
 })

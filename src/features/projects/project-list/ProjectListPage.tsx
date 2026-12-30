@@ -1,13 +1,16 @@
 import { useQuery } from '@tanstack/react-query'
-import { Link, useNavigate } from 'react-router'
+import { useNavigate } from 'react-router'
 import { Button, ButtonLink } from '../../../components/button/Button'
+import { CardGrid } from '../../../components/card/Card'
 import { PageHeader } from '../../../components/layout/page-header/PageHeader'
 import { StatusMessage } from '../../../components/layout/messages/StatusMessage'
+import { Section } from '../../../components/section/Section'
 import { ProjectType } from '../../../enums/projectType'
-import { projectStatusLabels, projectTypeLabels, titleOrPlaceholder } from '../projectLabels'
+import { projectTypeLabels } from '../projectLabels'
 import styles from './ProjectListPage.module.css'
 import { useCreateProject } from '../api/projectMutations'
 import { projectListQuery } from '../api/projectQueries'
+import { ProjectCard } from './ProjectCard'
 
 export const ProjectListPage = () => {
   const navigate = useNavigate()
@@ -52,19 +55,15 @@ const ProjectSections = () => {
     const projectsOfType = projects.filter((project) => project.type === type)
     if (projectsOfType.length === 0) return null
     return (
-      <section key={type} className={styles.section} data-type={type}>
-        <h2>{projectTypeLabels[type]}</h2>
-        <ul className={styles.list}>
-          {projectsOfType.map((project) => (
-            <li key={project.id}>
-              <Link to={`/projects/${project.id}`} className={styles.card}>
-                {titleOrPlaceholder(project.title)}
-                <span className={styles.status}>{projectStatusLabels[project.status]}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
+      <div key={type} className={styles.type} data-type={type}>
+        <Section title={projectTypeLabels[type]}>
+          <CardGrid>
+            {projectsOfType.map((project) => (
+              <ProjectCard key={project.id} project={project} />
+            ))}
+          </CardGrid>
+        </Section>
+      </div>
     )
   })
 }
