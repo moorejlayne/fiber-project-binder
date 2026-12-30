@@ -61,6 +61,10 @@ describe('Finishing', () => {
   it('shows the finishing process and measurements, and saves edits', () => {
     showProject(runner)
     field('Wet finishing process').should('have.value', 'Warm soak.')
+    // Three lines and the padding.
+    field('Wet finishing process')
+      .invoke('outerHeight')
+      .should('be.closeTo', 3 * 21 + 8, 1)
     field('Pre-finish length (in)').should('have.value', '74')
     field('Pre-finish width (in)').should('have.value', '15')
     field('Post-finish length (in)').type('70.5')

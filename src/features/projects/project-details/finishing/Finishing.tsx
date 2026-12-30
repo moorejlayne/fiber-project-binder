@@ -38,6 +38,7 @@ export const Finishing = ({ project }: { project: Project }) => {
               label="Wet finishing process"
               isLabelHidden
               multiline="scrolls"
+              scrollingLineCount={3}
               placeholder="Describe the washing, pressing and drying…"
               value={details.wet_finishing}
               onChange={(process) => change({ wet_finishing: process })}

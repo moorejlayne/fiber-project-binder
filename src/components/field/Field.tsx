@@ -27,7 +27,7 @@ const inputClassName = (isEmpty: boolean, extraClassName = '') =>
 /**
  * Text on one line, or on several with multiline:
  * - grows: the box gets taller with the text, up to four lines, and takes no more text after that
- * - scrolls: the box is always six lines tall, and shows the start of the text again when left
+ * - scrolls: the box is always scrollingLineCount lines tall, and shows the start of the text again when left
  */
 export const TextField = ({
   label,
@@ -35,12 +35,14 @@ export const TextField = ({
   value,
   onChange,
   multiline,
+  scrollingLineCount = 6,
   isFocusedAtFirst = false,
   placeholder,
 }: FieldProperties & {
   value: string
   onChange: (value: string) => void
   multiline?: 'grows' | 'scrolls'
+  scrollingLineCount?: number
   /** For a field that someone just asked for, such as in a card they added. */
   isFocusedAtFirst?: boolean
   placeholder?: string
@@ -66,7 +68,9 @@ export const TextField = ({
           }}
         />
       )}
-      {multiline === 'scrolls' && <ScrollableTextArea rows={6} {...shared} returnsToTop />}
+      {multiline === 'scrolls' && (
+        <ScrollableTextArea rows={scrollingLineCount} {...shared} returnsToTop />
+      )}
     </Field>
   )
 }
