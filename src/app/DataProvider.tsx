@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { type ReactNode, useState } from 'react'
+import { type ReactNode, useEffect, useState } from 'react'
+import { removeUnusedFilesQuietly } from '../features/projects/api/photos/unusedFiles'
 import { AutosaveProvider } from '../services/autosave/AutosaveProvider'
 
 /**
@@ -10,6 +11,8 @@ export const DataProvider = ({ children }: { children: ReactNode }) => {
   const [queryClient] = useState(
     () => new QueryClient({ defaultOptions: { queries: { staleTime: 60_000, retry: 1 } } }),
   )
+  // Catches up on files that could not be removed before, such as when the connection was lost.
+  useEffect(removeUnusedFilesQuietly, [])
   return (
     <QueryClientProvider client={queryClient}>
       <AutosaveProvider>{children}</AutosaveProvider>

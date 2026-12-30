@@ -31,6 +31,8 @@ export default defineConfig(({ mode }) => {
       // Hot reload adds its own code to each component, which would count as uncovered.
       ...(coverage && { hmr: false }),
     },
+    // Only a worker uses it, so the dev server would find it late and reload the page.
+    optimizeDeps: { include: ['libheif-js/libheif-wasm/libheif-bundle.mjs'] },
     plugins: [
       react(),
       pagesFallback(),

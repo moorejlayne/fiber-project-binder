@@ -1,14 +1,15 @@
 import { useQuery } from '@tanstack/react-query'
-import type { ReactNode } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
 import { StatusMessage } from '../../../../components/layout/messages/StatusMessage'
 import { Section } from '../../../../components/section/Section'
+import { CardKind } from '../../../../enums/cardKind'
 import { CardSection } from '../../../../enums/cardSection'
 import { ProjectStatus } from '../../../../enums/projectStatus'
 import { ProjectType } from '../../../../enums/projectType'
 import { cardsQuery } from '../../api/cardQueries'
 import type { Project } from '../../api/projectQueries'
 import { Calculations } from '../calculations/Calculations'
-import { NoteCards } from '../cards/NoteCards'
+import { CardList } from '../cards/CardList'
 import { Finishing } from '../finishing/Finishing'
 
 /** What the tab for a status shows. */
@@ -17,11 +18,11 @@ export const ProjectTabContent = ({ project, tab }: { project: Project; tab: Pro
 
   if (isPending) return <StatusMessage>Loading…</StatusMessage>
   if (isLoadingError || !cards)
-    return <StatusMessage isError>The notes could not be loaded.</StatusMessage>
+    return <StatusMessage isError>The notes and images could not be loaded.</StatusMessage>
 
-  const notesIn = (section: CardSection) => (
+  const cardsIn = (section: CardSection, ...kinds: ComponentProps<typeof CardList>['kinds']) => (
     // The key keeps one tab's state, such as a failed attempt to add, out of the next.
-    <NoteCards key={section} projectId={project.id} section={section} cards={cards} />
+    <CardList key={section} projectId={project.id} section={section} kinds={kinds} cards={cards} />
   )
 
   const contentByTab: Record<ProjectStatus, ReactNode> = {
@@ -29,27 +30,34 @@ export const ProjectTabContent = ({ project, tab }: { project: Project; tab: Pro
       <>
         <Section title="Brainstorming">
           <Section title="Notes" isSubsection>
-            {notesIn(CardSection.brainstormNotes)}
+            {cardsIn(CardSection.brainstormNotes, CardKind.note)}
           </Section>
           <Section title="Sketches" isSubsection>
-            {notesIn(CardSection.sketches)}
+            {cardsIn(CardSection.sketches, CardKind.note, CardKind.image)}
           </Section>
         </Section>
         {project.type === ProjectType.weaving && <Calculations project={project} />}
         <Section title="Final Design">
           <Section title="Notes" isSubsection>
-            {notesIn(CardSection.finalNotes)}
+            {cardsIn(CardSection.finalNotes, CardKind.note)}
+          </Section>
+          <Section title="Mockup" isSubsection>
+            {cardsIn(CardSection.finalMockups, CardKind.image)}
           </Section>
         </Section>
       </>
     ),
     [ProjectStatus.inProgress]: (
-      <Section title="Notes">{notesIn(CardSection.progressNotes)}</Section>
+      <>
+        <Section title="Notes">{cardsIn(CardSection.progressNotes, CardKind.note)}</Section>
+        <Section title="Images">{cardsIn(CardSection.progressImages, CardKind.image)}</Section>
+      </>
     ),
     [ProjectStatus.completed]: (
       <>
         {project.type === ProjectType.weaving && <Finishing project={project} />}
-        <Section title="Notes">{notesIn(CardSection.completedNotes)}</Section>
+        <Section title="Notes">{cardsIn(CardSection.completedNotes, CardKind.note)}</Section>
+        <Section title="Images">{cardsIn(CardSection.completedImages, CardKind.image)}</Section>
       </>
     ),
   }

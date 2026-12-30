@@ -237,6 +237,7 @@ export type Database = {
           owner_id: string
           project_id: string
           storage_path: string
+          thumbnail_path: string
           updated_at: string
           width: number | null
         }
@@ -247,6 +248,7 @@ export type Database = {
           owner_id?: string
           project_id: string
           storage_path: string
+          thumbnail_path: string
           updated_at?: string
           width?: number | null
         }
@@ -256,6 +258,7 @@ export type Database = {
           owner_id?: string
           project_id?: string
           storage_path?: string
+          thumbnail_path?: string
           updated_at?: string
           width?: number | null
         }
@@ -398,6 +401,25 @@ export type Database = {
             referencedColumns: ['id']
           },
         ]
+      }
+      unused_files: {
+        Row: {
+          owner_id: string
+          path: string
+          remove_after: string
+        }
+        ComputedFields: never
+        Insert: {
+          owner_id?: string
+          path: string
+          remove_after?: string
+        }
+        Update: {
+          owner_id?: string
+          path?: string
+          remove_after?: string
+        }
+        Relationships: []
       }
       weaving_details: {
         Row: {
@@ -584,6 +606,20 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      add_image_card: {
+        Args: {
+          card_id: string
+          height: number
+          photo_id: string
+          project_id: string
+          section: Database['public']['Enums']['card_section']
+          sort_key: string
+          storage_path: string
+          thumbnail_path: string
+          width: number
+        }
+        Returns: undefined
+      }
       import_library_yarns: {
         Args: { added: Json; removed: string[]; updated: Json }
         Returns: undefined

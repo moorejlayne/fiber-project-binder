@@ -1,0 +1,10 @@
+/* The outline is always there, so that nothing moves when it shows. */
+.area {
+  border-radius: 12px;
+  outline: 2px dashed transparent;
+  outline-offset: 6px;
+}
+
+.over {
+  outline-color: var(--color-ink);
+}

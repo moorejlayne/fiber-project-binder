@@ -31,7 +31,7 @@ export const Card = ({
   </Element>
 )
 
-/** The last place in a grid, for the button that adds a card. */
+/** The last place in a grid, for the buttons that add a card. */
 export const CardTile = ({ children }: { children: ReactNode }) => (
   <li className={styles.tile}>{children}</li>
 )
