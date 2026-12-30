@@ -1,44 +1,11 @@
-.section {
-  margin-bottom: 32px;
+.type[data-type='weaving'] {
+  --card-border: 2px solid var(--color-type-weaving);
 }
 
-.section[data-type='weaving'] {
-  --type-color: var(--color-type-weaving);
+.type[data-type='spinning'] {
+  --card-border: 2px solid var(--color-type-spinning);
 }
 
-.section[data-type='spinning'] {
-  --type-color: var(--color-type-spinning);
-}
-
-.section[data-type='dyeing'] {
-  --type-color: var(--color-type-dyeing);
-}
-
-.list {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-  gap: 16px;
-  margin: 12px 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.card {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  height: 100%;
-  padding: 16px;
-  border: 2px solid var(--type-color);
-  border-radius: 12px;
-  background: var(--color-paper-raised);
-  font-weight: 500;
-  text-decoration: none;
-}
-
-.status {
-  color: var(--color-ink-muted);
-  font-family: var(--font-metadata);
-  font-size: 12px;
-  font-weight: 400;
+.type[data-type='dyeing'] {
+  --card-border: 2px solid var(--color-type-dyeing);
 }

@@ -31,4 +31,9 @@ export const weavingKindLabels: Record<WeavingKind, string> = {
   [WeavingKind.tapestry]: 'Tapestry',
 }
 
+/** A stored date, such as 2027-01-05, the way the person's language writes it. */
+export const formatProjectDate = (date: string) =>
+  // Without a time, the date would be read as UTC, which can be the day before.
+  new Date(`${date}T00:00`).toLocaleDateString(undefined, { dateStyle: 'medium' })
+
 export const titleOrPlaceholder = (title: string) => title || 'Untitled project'

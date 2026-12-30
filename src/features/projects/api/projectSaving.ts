@@ -1,10 +1,11 @@
-import { useQueryClient } from '@tanstack/react-query'
+import { type QueryClient, useQueryClient } from '@tanstack/react-query'
 import { WeavingKind } from '../../../enums/weavingKind'
 import { useAutosave } from '../../../services/autosave/useAutosave'
 import { supabase } from '../../../services/supabase/client'
 import type { TablesUpdate } from '../../../services/supabase/database.types'
 import { updateLoadedData } from './loadedData'
 import {
+  type ListedProject,
   type Project,
   projectListQuery,
   projectQuery,
@@ -17,6 +18,18 @@ type WeavingChanges = Omit<TablesUpdate<'weaving_details'>, 'project_id' | 'owne
 
 /** Every key of a project's unsaved edits starts with this, so deleting it can drop them all. */
 export const projectSaveKey = (projectId: string) => `projects/${projectId}/`
+
+/** Shows what was just saved in the project list, then reloads the list for changes made elsewhere. */
+const updateListedProject = async (
+  queryClient: QueryClient,
+  projectId: string,
+  saved: Partial<ListedProject>,
+) => {
+  await updateLoadedData(queryClient, projectListQuery.queryKey, (projects) =>
+    projects.map((project) => (project.id === projectId ? { ...project, ...saved } : project)),
+  )
+  void queryClient.invalidateQueries({ queryKey: projectListQuery.queryKey, exact: true })
+}
 
 /** Saves the fields that every project has. */
 export const useProjectAutosave = (projectId: string) => {
@@ -34,7 +47,7 @@ export const useProjectAutosave = (projectId: string) => {
       projectQuery(projectId).queryKey,
       (project) => project && { ...project, ...data },
     )
-    void queryClient.invalidateQueries({ queryKey: projectListQuery.queryKey, exact: true })
+    await updateListedProject(queryClient, projectId, data)
   })
 }
 
@@ -55,7 +68,14 @@ const defaultWeavingDetails: WeavingDetails = {
 }
 
 /** The fields that only weaving projects have, with their unsaved edits. Saves them as they change. */
-export const useWeavingDetails = ({ id: projectId, weaving_details: loadedDetails }: Project) => {
+export const useWeavingDetails = ({
+  id: projectId,
+  weaving_details: loadedDetails,
+}: {
+  id: string
+  /** The project list loads only some of them. */
+  weaving_details: Partial<WeavingDetails> | null
+}) => {
   const queryClient = useQueryClient()
   const { changes, change } = useAutosave<WeavingChanges>(
     `${projectSaveKey(projectId)}weaving`,
@@ -71,6 +91,7 @@ export const useWeavingDetails = ({ id: projectId, weaving_details: loadedDetail
         projectQuery(projectId).queryKey,
         (project) => project && { ...project, weaving_details: data },
       )
+      await updateListedProject(queryClient, projectId, { weaving_details: data })
     },
   )
   return { details: { ...defaultWeavingDetails, ...loadedDetails, ...changes }, change }
