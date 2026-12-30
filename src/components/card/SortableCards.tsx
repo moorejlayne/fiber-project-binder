@@ -70,6 +70,7 @@ export const SortableCard = ({
   index,
   canMove,
   moveLabel,
+  picture,
   actions,
   children,
 }: {
@@ -79,6 +80,7 @@ export const SortableCard = ({
   canMove: boolean
   /** The name of the grip, such as "Move note". */
   moveLabel: string
+  picture?: ReactNode
   actions?: ReactNode
   children: ReactNode
 }) => {
@@ -87,6 +89,7 @@ export const SortableCard = ({
     <Card
       ref={ref}
       isLifted={isDragging}
+      picture={picture}
       actions={
         <>
           {actions}

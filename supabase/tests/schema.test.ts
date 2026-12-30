@@ -275,6 +275,46 @@ const addImageCard = async (projectId: string, section = 'progressImages', name 
     [storagePath],
   )
 }
+const getCover = async (projectId: string) =>
+  (await firstRow('select cover_photo_id from projects where id=$1', [projectId])).cover_photo_id
+
+/** A test is one transaction, so its photos would all be from the same moment. */
+const setTimesAdded = async (photoIds: string[]) => {
+  await database.query('reset role')
+  await database.query('alter table photos disable trigger touch')
+  for (const [index, photoId] of photoIds.entries())
+    await database.query(
+      `update photos set updated_at = now() + $1 * interval '1 minute' where id=$2`,
+      [index, photoId],
+    )
+  await database.query('alter table photos enable trigger touch')
+  await as(OWNER)
+}
+
+test('the first image added is the cover until another is chosen or it is deleted', async () => {
+  const projectId = await createProject()
+  assert.equal(await getCover(projectId), null)
+  const first = await addImageCard(projectId, 'completedImages', 'first')
+  // Earlier in the tabs.
+  const second = await addImageCard(projectId, 'sketches', 'second')
+  const third = await addImageCard(projectId, 'sketches', 'third')
+  await setTimesAdded([first.photo_id, second.photo_id, third.photo_id])
+  assert.equal(await getCover(projectId), first.photo_id)
+
+  await database.query('update projects set cover_photo_id=$1 where id=$2', [
+    third.photo_id,
+    projectId,
+  ])
+  await database.query('delete from photos where id=$1', [first.photo_id])
+  assert.equal(await getCover(projectId), third.photo_id)
+  const fourth = await addImageCard(projectId, 'sketches', 'fourth')
+  await setTimesAdded([second.photo_id, third.photo_id, fourth.photo_id])
+  await database.query('delete from photos where id=$1', [third.photo_id])
+  assert.equal(await getCover(projectId), second.photo_id)
+  await database.query('delete from photos where project_id=$1', [projectId])
+  assert.equal(await getCover(projectId), null)
+})
+
 const filesToRemove = async () =>
   (
     await database.query('select path from unused_files where remove_after <= now() order by path')

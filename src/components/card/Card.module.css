@@ -15,8 +15,7 @@
   position: relative;
   isolation: isolate;
   display: flex;
-  gap: 6px;
-  padding: 12px;
+  flex-direction: column;
   /* A page can set this to tell kinds of cards apart. */
   border: var(--card-border, 1px solid var(--color-fiber));
   border-radius: 12px;
@@ -25,6 +24,17 @@
 
 .lifted {
   box-shadow: 0 6px 18px rgb(from var(--color-ink) r g b / 25%);
+}
+
+.picture {
+  --photo-corners: 10px 10px 0 0;
+}
+
+.body {
+  display: flex;
+  flex: 1;
+  gap: 6px;
+  padding: 12px;
 }
 
 .content {

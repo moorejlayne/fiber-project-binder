@@ -1,14 +1,17 @@
-import { type ReactNode, useEffect, useId, useRef } from 'react'
+import { type ReactNode, useId, useLayoutEffect, useRef } from 'react'
 import styles from './Dialog.module.css'
 
 /** A box over the page that must be answered before going on. Open for as long as it is rendered. */
 export const Dialog = ({
   title,
+  layout = 'question',
   onClose,
   actions,
   children,
 }: {
   title: string
+  /** A picture has its title below it, as a caption, and sets the width of the box. */
+  layout?: 'question' | 'picture'
   /** Called when Escape is pressed or the background is clicked. */
   onClose: () => void
   /** The buttons along the bottom. */
@@ -19,16 +22,17 @@ export const Dialog = ({
   const titleId = useId()
   const pressStartedOnBackground = useRef(false)
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const dialog = dialogReference.current
     dialog?.showModal()
+    // Closed before it is removed, or the browser would not return the focus to where it was.
     return () => dialog?.close()
   }, [])
 
   return (
     <dialog
       ref={dialogReference}
-      className={styles.dialog}
+      className={`${styles.dialog} ${styles[layout]}`}
       aria-labelledby={titleId}
       // The browser sends this when Escape is pressed. It would close the box without telling React.
       onCancel={(event) => {

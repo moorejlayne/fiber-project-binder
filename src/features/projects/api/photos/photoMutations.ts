@@ -9,6 +9,7 @@ import { supabase } from '../../../../services/supabase/client'
 import { cardSaveKey } from '../cardMutations'
 import { type Card, cardsQuery } from '../cardQueries'
 import { updateLoadedData } from '../loadedData'
+import { reloadCover } from '../projectQueries'
 import { photoStorage } from './photoStorage'
 import { removeUnusedFilesQuietly } from './unusedFiles'
 
@@ -42,7 +43,13 @@ const addImage = async (projectId: string, section: CardSection, sortKey: string
     kind: CardKind.image,
     body: '',
     sort_key: sortKey,
-    photo: { id: crypto.randomUUID(), thumbnail_path: paths.thumbnail },
+    photo: {
+      id: crypto.randomUUID(),
+      storage_path: paths.photo,
+      thumbnail_path: paths.thumbnail,
+      width,
+      height,
+    },
   }
   await supabase
     .rpc('add_image_card', {
@@ -89,6 +96,7 @@ export const useAddImages = (projectId: string, section: CardSection) => {
               ...cards,
               card,
             ])
+            reloadCover(queryClient, projectId)
           } catch {
             failedNames.push(file.name)
           }
@@ -112,6 +120,7 @@ export const useDeleteImage = (projectId: string, card: Card) => {
     },
     onSuccess: () => {
       removeUnusedFilesQuietly()
+      reloadCover(queryClient, projectId)
       autosaveStore.forget(cardSaveKey(projectId, card.id))
       return updateLoadedData(queryClient, cardsQuery(projectId).queryKey, (cards) =>
         cards.filter((otherCard) => otherCard.id !== card.id),

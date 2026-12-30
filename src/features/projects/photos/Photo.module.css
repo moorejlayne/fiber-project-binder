@@ -1,0 +1,24 @@
+.frame {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  /* What holds the picture can set this to match its own corners. */
+  border-radius: var(--photo-corners, 6px);
+  background: var(--color-paper);
+  color: var(--color-ink-muted);
+  font-size: 13px;
+  text-align: center;
+}
+
+.frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* The space left over is for the caption and the button below. */
+.whole {
+  width: min(100vw - 48px, (100dvh - 170px) * var(--width) / var(--height), var(--width) * 1px);
+  aspect-ratio: var(--width) / var(--height);
+}
