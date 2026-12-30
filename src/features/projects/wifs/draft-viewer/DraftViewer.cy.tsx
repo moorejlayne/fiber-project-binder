@@ -57,9 +57,9 @@ const red = [255, 0, 0]
 const blue = [0, 0, 255]
 const ink = [43, 42, 40]
 const white = [255, 255, 255]
-/** Osage at 45%, over white and over red. */
+/** Osage at 45%, over white, and in full. */
 const highlighted = [228, 195, 161]
-const highlightedRed = [228, 54, 21]
+const osage = [196, 119, 46]
 
 // In the small draft at 100%: cells are 14 pixels, the cloth starts at 34, 66 and the tie-up at 100, 6.
 const cell = 14
@@ -118,9 +118,10 @@ describe('DraftViewer', () => {
     zoomIs('100%')
     draftArea().trigger('pointermove', middleOf(clothLeft, 3), middleOf(clothTop, 1))
     cy.contains('End 1 · Pick 2 · Shaft 1 · Treadle 2').should('be.visible')
-    // The column of the end, in the threading and the cloth.
+    // The column of the end is tinted in the threading, and has a border in the cloth.
     colorIs(middleOf(clothLeft, 3), middleOf(shaftsTop, 0), highlighted)
-    colorIs(middleOf(clothLeft, 3), middleOf(clothTop, 0), highlightedRed)
+    colorIs(middleOf(clothLeft, 3), middleOf(clothTop, 0), red)
+    colorIs(clothLeft + 3 * cell - 1, middleOf(clothTop, 0), osage)
     // The row of the pick in the treadling, and of the shaft in the threading.
     colorIs(middleOf(rightLeft, 0), middleOf(clothTop, 1), highlighted)
     colorIs(middleOf(clothLeft, 0), middleOf(shaftsTop, 2), highlighted)
@@ -130,11 +131,12 @@ describe('DraftViewer', () => {
 
     draftArea().trigger('pointermove', middleOf(clothLeft, 3), middleOf(shaftsTop, 0))
     cy.contains('End 1 · Shaft 3').should('be.visible')
-    colorIs(middleOf(clothLeft, 3), middleOf(clothTop, 0), highlightedRed)
-    colorIs(middleOf(rightLeft, 0), middleOf(shaftsTop, 0), highlighted)
+    colorIs(middleOf(clothLeft, 3), middleOf(clothTop, 0), red)
+    colorIs(clothLeft + 3 * cell - 1, middleOf(clothTop, 0), osage)
+    colorIs(middleOf(rightLeft, 0), shaftsTop - 1, osage)
     draftArea().trigger('pointermove', middleOf(rightLeft, 0), middleOf(clothTop, 1))
     cy.contains('Pick 2 · Treadle 1').should('be.visible')
-    colorIs(middleOf(rightLeft, 0), middleOf(shaftsTop, 0), highlighted)
+    colorIs(rightLeft - 1, middleOf(shaftsTop, 0), osage)
     draftArea().trigger('pointerout')
     cy.contains('Pick 2').should('not.exist')
   })

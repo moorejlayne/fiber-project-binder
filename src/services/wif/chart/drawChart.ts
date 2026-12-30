@@ -171,8 +171,28 @@ export const makeChartDrawer = (chart: DraftChart, colors: ChartColors) => {
       context.globalAlpha = 1
     }
 
+    /** Draws lines along both sides of whole columns and rows, which leaves the color of every cell. */
+    const outlineWhole = (
+      { left, top, columnCount, rowCount }: Grid,
+      columns: number[],
+      rows: number[],
+    ) => {
+      const width = cellSize >= smallestCellWithLines ? 2 : 1
+      const drawEdges = (cellLeft: number, cellTop: number, columnSpan: number, rowSpan: number) =>
+        context.strokeRect(
+          cellLeft - width / 2,
+          cellTop - width / 2,
+          columnSpan * cellSize + width,
+          rowSpan * cellSize + width,
+        )
+      context.strokeStyle = colors.highlight
+      context.lineWidth = width
+      for (const column of columns) drawEdges(left + column * cellSize, top, 1, rowCount)
+      for (const row of rows) drawEdges(left, top + row * cellSize, columnCount, 1)
+    }
+
     /** Draws a border around a cell, dark and light so that it shows on any color. */
-    const outline = ({ left, top }: Grid, column: number, row: number, width: number) => {
+    const outlineCell = ({ left, top }: Grid, column: number, row: number, width: number) => {
       for (const [color, distance] of [
         [colors.ink, width / 2],
         [colors.background, width * 1.5],
@@ -245,10 +265,12 @@ export const makeChartDrawer = (chart: DraftChart, colors: ChartColors) => {
           ? [{ part: ChartPart.tieUp, grid: tieUp, columns: rightColumns, rows: shaftRows }]
           : []),
       ]
-      for (const { grid, columns, rows } of crossings) tint(grid, columns, rows)
+      for (const { grid, columns, rows } of crossings)
+        if (grid === drawdown || grid === tieUp) outlineWhole(grid, columns, rows)
+        else tint(grid, columns, rows)
       for (const { part, grid, columns, rows } of crossings)
         for (const column of columns)
-          for (const row of rows) outline(grid, column, row, part === place.part ? 2 : 1)
+          for (const row of rows) outlineCell(grid, column, row, part === place.part ? 2 : 1)
     }
 
     context.fillStyle = colors.inkMuted
