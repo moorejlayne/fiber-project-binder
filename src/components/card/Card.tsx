@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import type { ReactNode, Ref } from 'react'
 import styles from './Card.module.css'
 
 /** Lays cards out in as many columns as fit. Its children are Cards, and the tile to add one. */
@@ -7,16 +7,21 @@ export const CardGrid = ({ children }: { children: ReactNode }) => (
 )
 
 export const Card = ({
+  ref,
+  isLifted = false,
   actions,
   children,
 }: {
-  /** Buttons for the top right corner. */
+  ref?: Ref<HTMLLIElement>
+  /** Adds a shadow, while the card is being dragged. */
+  isLifted?: boolean
+  /** Buttons for the right edge, spread from top to bottom. */
   actions?: ReactNode
   children: ReactNode
 }) => (
-  <li className={styles.card}>
+  <li ref={ref} className={isLifted ? `${styles.card} ${styles.lifted}` : styles.card}>
     <div className={styles.content}>{children}</div>
-    {actions}
+    {actions && <div className={styles.actions}>{actions}</div>}
   </li>
 )
 

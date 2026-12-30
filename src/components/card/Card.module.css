@@ -9,7 +9,6 @@
 
 .card {
   display: flex;
-  align-items: flex-start;
   gap: 6px;
   min-height: 160px;
   padding: 12px;
@@ -18,9 +17,19 @@
   background: var(--color-paper-raised);
 }
 
+.lifted {
+  box-shadow: 0 6px 18px rgb(from var(--color-ink) r g b / 25%);
+}
+
 .content {
   flex: 1;
   min-width: 0;
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
 }
 
 .tile {
