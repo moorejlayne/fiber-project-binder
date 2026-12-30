@@ -5,7 +5,7 @@ import { supabase } from '../../../../services/supabase/client'
 import { parseWif, readWifFile } from '../../../../services/wif/parseWif'
 import { useDropCard } from '../cardMutations'
 import type { Card } from '../cardQueries'
-import { reloadProjectList } from '../projectQueries'
+import { reloadCover } from '../projectQueries'
 import { wifTextQuery } from './wifQueries'
 
 /** Adds a WIF file and a card for it. Fails if there is no draft in the file. */
@@ -48,7 +48,7 @@ export const addWif = async (
     })
     .throwOnError()
   queryClient.setQueryData(wifTextQuery(wif.id).queryKey, text)
-  reloadProjectList(queryClient)
+  reloadCover(queryClient, projectId)
   return card
 }
 
@@ -61,7 +61,7 @@ export const useDeleteWif = (projectId: string, card: Card) => {
       await supabase.from('wifs').delete().eq('id', card.wif!.id).throwOnError()
     },
     onSuccess: () => {
-      reloadProjectList(queryClient)
+      reloadCover(queryClient, projectId)
       return dropCard()
     },
   })

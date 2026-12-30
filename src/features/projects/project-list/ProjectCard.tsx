@@ -31,7 +31,7 @@ export const ProjectCard = ({
 }) => {
   const { change } = useProjectAutosave(project.id)
   const coverPath = project.cover_photo?.thumbnail_path
-  const firstWif = project.wifs[0]
+  const coverWifId = project.cover_wif_id ?? (coverPath ? null : project.wifs[0]?.id)
 
   return (
     <SortableCard
@@ -40,10 +40,10 @@ export const ProjectCard = ({
       canMove={canMove}
       moveLabel="Move project"
       picture={
-        coverPath ? (
-          <Photo path={coverPath} description="" />
+        coverWifId ? (
+          <DraftPreview wifId={coverWifId} description="" />
         ) : (
-          firstWif && <DraftPreview wifId={firstWif.id} description="" />
+          coverPath && <Photo path={coverPath} description="" />
         )
       }
       actions={

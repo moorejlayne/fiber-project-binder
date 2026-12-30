@@ -3,13 +3,14 @@ import { Button } from '../../../../components/button/Button'
 import { SortableCard } from '../../../../components/card/SortableCards'
 import { Dialog } from '../../../../components/dialog/Dialog'
 import { TextField } from '../../../../components/field/Field'
-import { PictureIcon } from '../../../../components/icon/PictureIcon'
 import { TrashIcon } from '../../../../components/icon/TrashIcon'
 import { useCardAutosave } from '../../api/cardMutations'
+import { CardKind } from '../../../../enums/cardKind'
 import type { Card as CardData } from '../../api/cardQueries'
-import { useCoverChoice } from '../../api/photos/coverPhoto'
+import { useCoverChoice } from '../../api/coverChoice'
 import { useDeleteImage } from '../../api/photos/photoMutations'
 import { Photo } from '../../photos/Photo'
+import { CoverButton } from './CoverButton'
 import styles from './ImageCard.module.css'
 
 /** A card with a photo and its caption. The database refuses an image card without a photo. */
@@ -27,7 +28,7 @@ export const ImageCard = ({
   const { changes, change } = useCardAutosave(projectId, card.id)
   const photo = card.photo!
   const deleteImage = useDeleteImage(projectId, card)
-  const { isCover, chooseCover, forgetChoice } = useCoverChoice(projectId, photo.id)
+  const cover = useCoverChoice(projectId, CardKind.image, photo.id)
   const [isEnlarged, setIsEnlarged] = useState(false)
   const caption = changes.body ?? card.body
   const description = caption || 'No caption'
@@ -40,13 +41,7 @@ export const ImageCard = ({
       moveLabel="Move image"
       actions={
         <>
-          <Button
-            icon={<PictureIcon isFilled={isCover} />}
-            aria-pressed={isCover}
-            onClick={chooseCover}
-          >
-            Use as cover photo
-          </Button>
+          <CoverButton {...cover} />
           <Button
             variant="warning"
             icon={<TrashIcon />}
@@ -57,7 +52,7 @@ export const ImageCard = ({
               failureMessage: 'The image could not be deleted. Try again.',
               onConfirm: async () => {
                 await deleteImage.mutateAsync()
-                forgetChoice()
+                cover.forgetChoice()
               },
             }}
           >

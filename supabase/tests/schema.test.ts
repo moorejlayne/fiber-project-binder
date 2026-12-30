@@ -149,10 +149,10 @@ test('cards only hold the kinds their section allows', async () => {
       section,
       kind,
     ])
-  await add('sketches', 'note')
+  await add('brainstorming', 'note')
   await add('progressNotes', 'note')
   await rejects(() => add('progressNotes', 'wif'), /check/)
-  await rejects(() => add('sketches', 'image'), /check/) // an image card needs a photo
+  await rejects(() => add('brainstorming', 'image'), /check/) // an image card needs a photo
   await rejects(() => add('finalWifs', 'wif'), /check/) // a WIF card needs a file
   const wifId = (
     await firstRow(
@@ -332,8 +332,8 @@ test('the first image added is the cover until another is chosen or it is delete
   assert.equal(await getCover(projectId), null)
   const first = await addImageCard(projectId, 'completedImages', 'first')
   // Earlier in the tabs.
-  const second = await addImageCard(projectId, 'sketches', 'second')
-  const third = await addImageCard(projectId, 'sketches', 'third')
+  const second = await addImageCard(projectId, 'brainstorming', 'second')
+  const third = await addImageCard(projectId, 'brainstorming', 'third')
   await setTimesAdded([first.photo_id, second.photo_id, third.photo_id])
   assert.equal(await getCover(projectId), first.photo_id)
 
@@ -343,12 +343,52 @@ test('the first image added is the cover until another is chosen or it is delete
   ])
   await database.query('delete from photos where id=$1', [first.photo_id])
   assert.equal(await getCover(projectId), third.photo_id)
-  const fourth = await addImageCard(projectId, 'sketches', 'fourth')
+  const fourth = await addImageCard(projectId, 'brainstorming', 'fourth')
   await setTimesAdded([second.photo_id, third.photo_id, fourth.photo_id])
   await database.query('delete from photos where id=$1', [third.photo_id])
   assert.equal(await getCover(projectId), second.photo_id)
   await database.query('delete from photos where project_id=$1', [projectId])
   assert.equal(await getCover(projectId), null)
+})
+
+test('a WIF chosen as the cover stays it until it is deleted, and then the first image is', async () => {
+  const projectId = await createProject()
+  const addWif = async () =>
+    (
+      await firstRow(
+        `insert into wifs(project_id,filename,wif_text) values($1,'a.wif','') returning id`,
+        [projectId],
+      )
+    ).id
+  const choose = (wifId: string) =>
+    database.query('update projects set cover_photo_id=null, cover_wif_id=$1 where id=$2', [
+      wifId,
+      projectId,
+    ])
+  const getCoverWif = async () =>
+    (await firstRow('select cover_wif_id from projects where id=$1', [projectId])).cover_wif_id
+  const chosenWifId = await addWif()
+  const otherWifId = await addWif()
+  await choose(chosenWifId)
+  const photoId = (await addImageCard(projectId, 'completedImages', 'first')).photo_id
+  assert.equal(await getCover(projectId), null)
+  await rejects(
+    () => database.query('update projects set cover_photo_id=$1 where id=$2', [photoId, projectId]),
+    /projects_one_cover/,
+  )
+
+  await database.query('delete from wifs where id=$1', [otherWifId])
+  assert.equal(await getCoverWif(), chosenWifId)
+  await database.query('delete from wifs where id=$1', [chosenWifId])
+  assert.deepEqual([await getCoverWif(), await getCover(projectId)], [null, photoId])
+
+  // Deleting an image leaves a chosen WIF alone, and deleting the project takes everything.
+  const lastWifId = await addWif()
+  await choose(lastWifId)
+  await database.query('delete from photos where id=$1', [photoId])
+  assert.equal(await getCoverWif(), lastWifId)
+  await database.query('delete from projects where id=$1', [projectId])
+  assert.equal((await firstRow('select count(*)::int from wifs')).count, 0)
 })
 
 const filesToRemove = async () =>
@@ -363,7 +403,7 @@ test('files are listed for removal when their card or project is deleted', async
     [card.kind, card.section, card.body, card.width],
     ['image', 'progressImages', '', 2000],
   )
-  await addImageCard(projectId, 'sketches', 'sketch')
+  await addImageCard(projectId, 'brainstorming', 'sketch')
   assert.deepEqual(await filesToRemove(), [])
 
   await database.query('delete from photos where id = $1', [card.photo_id])

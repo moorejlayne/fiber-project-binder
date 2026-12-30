@@ -158,6 +158,13 @@ describe('Project cards', () => {
       .should('be.visible')
   })
 
+  it('show a WIF that was chosen as the cover, not the first one', () => {
+    cy.intercept('GET', wifRequests, { body: { wif_text: twillWif } }).as('wif')
+    showProjects({ ...scarf, cover_wif_id: 'chosen-wif', wifs: [{ id: 'first-wif' }] })
+    cy.wait('@wif').its('request.query.id').should('equal', 'eq.chosen-wif')
+    cy.get('main li canvas').should('be.visible')
+  })
+
   it('show the cover, or no picture without images', () => {
     const photo = (name: string) => ({ thumbnail_path: `made-up/${name}.jpg` })
     cy.intercept('POST', storageRequests.replace('**', 'sign/photos'), (request) => {

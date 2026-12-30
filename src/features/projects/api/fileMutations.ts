@@ -44,7 +44,7 @@ export const useAddFiles = (projectId: string, section: CardSection) => {
       lastSortKey,
     }: {
       files: File[]
-      /** The kinds that the section holds, or the one that was asked for. */
+      /** The kinds that the section holds. */
       kinds: FileKind[]
       lastSortKey: string | null
     }) => {

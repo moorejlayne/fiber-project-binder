@@ -339,6 +339,7 @@ export type Database = {
       projects: {
         Row: {
           cover_photo_id: string | null
+          cover_wif_id: string | null
           description: string
           favorite: boolean
           fiber: Database['public']['Enums']['fiber'] | null
@@ -358,6 +359,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           cover_photo_id?: string | null
+          cover_wif_id?: string | null
           description?: string
           favorite?: boolean
           fiber?: Database['public']['Enums']['fiber'] | null
@@ -376,6 +378,7 @@ export type Database = {
         }
         Update: {
           cover_photo_id?: string | null
+          cover_wif_id?: string | null
           description?: string
           favorite?: boolean
           fiber?: Database['public']['Enums']['fiber'] | null
@@ -398,6 +401,13 @@ export type Database = {
             columns: ['cover_photo_id']
             isOneToOne: false
             referencedRelation: 'photos'
+            referencedColumns: ['id']
+          },
+          {
+            foreignKeyName: 'projects_cover_wif_id_fkey'
+            columns: ['cover_wif_id']
+            isOneToOne: false
+            referencedRelation: 'wifs'
             referencedColumns: ['id']
           },
         ]
@@ -657,8 +667,7 @@ export type Database = {
     Enums: {
       card_kind: 'note' | 'image' | 'wif'
       card_section:
-        | 'brainstormNotes'
-        | 'sketches'
+        | 'brainstorming'
         | 'finalNotes'
         | 'finalMockups'
         | 'finalWifs'
@@ -787,8 +796,7 @@ export const Constants = {
     Enums: {
       card_kind: ['note', 'image', 'wif'],
       card_section: [
-        'brainstormNotes',
-        'sketches',
+        'brainstorming',
         'finalNotes',
         'finalMockups',
         'finalWifs',

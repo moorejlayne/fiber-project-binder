@@ -34,6 +34,7 @@ const scarf = {
   fiber_details: '',
   favorite: false,
   weaving_details: null,
+  wifs: [{ id: 'twill-wif' }],
 }
 
 const makeWifCard = (id: string, sortKey: string, cardSection: CardSection, counts = {}) => ({
@@ -141,19 +142,24 @@ describe('WIF cards', () => {
     cy.wait('@add').its('request.body').should('not.have.any.keys', 'shed', 'drive')
   })
 
-  it('share Sketches with images, and go by the name of a dropped file', () => {
+  it('share Brainstorming with images, and go by the name of a dropped file', () => {
     cy.intercept('POST', addWifCardRequests, { statusCode: 204, delay: 200 }).as('add')
     showProject([])
-    section('Sketches').contains('button', 'Add or drop images').should('be.visible')
-    section('Sketches')
+    section('Brainstorming').contains('button', 'Add or drop images or WIFs').should('be.visible')
+    section('Brainstorming')
       .find('ul')
       .selectFile(wifFile(twillWif, 'twill.wif'), { action: 'drag-drop' })
-    section('Sketches').contains('button', 'Adding…').should('be.disabled')
-    section('Sketches').contains('button', 'Add or drop WIF files').should('be.disabled')
-    cy.wait('@add').its('request.body.section').should('equal', CardSection.sketches)
-    section('Sketches').find('[role=img]').should('have.length', 1)
-    section('Sketches').contains('button', 'Add or drop WIF files').should('be.enabled')
-    // Mockup takes only images.
+    section('Brainstorming').contains('button', 'Adding…').should('be.disabled')
+    cy.wait('@add').its('request.body.section').should('equal', CardSection.brainstorming)
+    section('Brainstorming').find('[role=img]').should('have.length', 1)
+    section('Brainstorming').contains('button', 'Add or drop images or WIFs').should('be.enabled')
+    // Final Design keeps them apart.
+    section('WIF')
+      .contains('button', /^\+ Add or drop WIFs$/)
+      .should('be.visible')
+    section('Mockup')
+      .contains('button', /^\+ Add or drop images$/)
+      .should('be.visible')
     section('Mockup').find('ul').selectFile(wifFile(twillWif, 'twill.wif'), { action: 'drag-drop' })
     section('Mockup')
       .contains('[role=alert]', 'Could not add twill.wif.', { timeout: 10_000 })
@@ -223,14 +229,49 @@ describe('WIF cards', () => {
     section('WIF').contains('button', 'Numbers are in project').should('be.disabled')
   })
 
-  it('leave out shafts for weaving without them, and offer no numbers in Sketches', () => {
+  it('leave out shafts for weaving without them, and offer no numbers in Brainstorming', () => {
     showNumbers({ ...defaultWeavingDetails, kind: WeavingKind.tablet })
     useNumbers()
     cy.wait('@save').its('request.body').should('not.have.property', 'shafts')
-    cy.intercept('GET', cardRequests, { body: [{ ...twill, section: CardSection.sketches }] })
+    cy.intercept('GET', cardRequests, { body: [{ ...twill, section: CardSection.brainstorming }] })
     mountApp('/projects/scarf-id')
-    section('Sketches').find('[role=img]').should('be.visible')
+    section('Brainstorming').find('[role=img]').should('be.visible')
     cy.contains('button', 'numbers').should('not.exist')
+  })
+
+  const coverButton = (index: number) =>
+    section('WIF').find('button[aria-label="Use as cover image"]').eq(index)
+
+  it('can be chosen as the cover, in place of an image', () => {
+    const project = { ...scarf, cover_photo_id: 'loom-photo' }
+    cy.intercept('GET', wifRequests, { body: { wif_text: twillWif } })
+    cy.intercept('PATCH', projectRequests, (request) => {
+      request.reply({ body: { ...project, ...request.body } })
+    }).as('save')
+    showProject([twill, plain], project)
+    coverButton(0).should('have.attr', 'aria-pressed', 'false')
+    coverButton(1).click().should('have.attr', 'aria-pressed', 'true')
+    cy.wait('@save')
+      .its('request.body')
+      .should('deep.equal', { cover_photo_id: null, cover_wif_id: 'plain-wif' })
+    cy.contains('[role=status]', /^Saved$/).should('be.visible')
+    coverButton(1).click().should('have.attr', 'aria-pressed', 'true')
+    coverButton(0).should('have.attr', 'aria-pressed', 'false')
+    cy.get('@save.all').should('have.length', 1)
+  })
+
+  it('start with the first as the cover of a project without images', () => {
+    cy.intercept('GET', wifRequests, { body: { wif_text: twillWif } })
+    cy.intercept('PATCH', projectRequests, (request) => {
+      request.reply({ body: { ...scarf, ...request.body } })
+    }).as('save')
+    showProject([twill, plain])
+    coverButton(1).should('have.attr', 'aria-pressed', 'false')
+    // Choosing it keeps it the cover when images are added.
+    coverButton(0).should('have.attr', 'aria-pressed', 'true').click()
+    cy.wait('@save')
+      .its('request.body')
+      .should('deep.equal', { cover_photo_id: null, cover_wif_id: 'twill-wif' })
   })
 
   it('are deleted with their file', () => {

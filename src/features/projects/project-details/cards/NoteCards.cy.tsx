@@ -28,9 +28,9 @@ const makeNote = (id: string, section: CardSection, body: string, sortKey = 'a0'
 })
 
 const cards = [
-  makeNote('border', CardSection.brainstormNotes, 'Try a darker border.'),
-  makeNote('fringe', CardSection.brainstormNotes, 'Twist the fringe.', 'a1'),
-  makeNote('sketch', CardSection.sketches, 'Diamonds in the middle.'),
+  makeNote('border', CardSection.brainstorming, 'Try a darker border.'),
+  makeNote('fringe', CardSection.brainstorming, 'Twist the fringe.', 'a1'),
+  makeNote('sketch', CardSection.brainstorming, 'Diamonds in the middle.', 'a2'),
   makeNote('final', CardSection.finalNotes, 'Eight shafts.'),
   makeNote('progress', CardSection.progressNotes, 'Fixed the tension.'),
   makeNote('completed', CardSection.completedNotes, 'The hem is wavy.'),
@@ -61,9 +61,10 @@ describe('Note cards', () => {
       project_id: 'eq.scarf-id',
       order: 'sort_key.asc',
     })
-    notesIn('Notes', 'Brainstorming').should('have.length', 2)
-    notesIn('Notes', 'Brainstorming').eq(0).should('have.value', 'Try a darker border.')
-    notesIn('Sketches').should('have.length', 1).and('have.value', 'Diamonds in the middle.')
+    section('Brainstorming').find('h3').should('not.exist')
+    notesIn('Brainstorming').should('have.length', 3)
+    notesIn('Brainstorming').eq(0).should('have.value', 'Try a darker border.')
+    notesIn('Brainstorming').eq(2).should('have.value', 'Diamonds in the middle.')
     notesIn('Notes', 'Final Design').should('have.length', 1).and('have.value', 'Eight shafts.')
     cy.contains('[role=tab]', 'Progress Log').click()
     notesIn('Notes').should('have.length', 1).and('have.value', 'Fixed the tension.')
@@ -73,7 +74,7 @@ describe('Note cards', () => {
 
   it('saves a note as it is edited, and keeps an edit that failed on another tab', () => {
     mountApp('/projects/scarf-id')
-    notesIn('Sketches').type(' And a border.').blur()
+    notesIn('Brainstorming').eq(2).type(' And a border.').blur()
     cy.wait('@save').then(({ request }) => {
       expect(request.query.id).to.equal('eq.sketch')
       expect(request.body).to.deep.equal({ body: 'Diamonds in the middle. And a border.' })
@@ -81,11 +82,11 @@ describe('Note cards', () => {
     cy.contains('[role=status]', /^Saved$/).should('be.visible')
 
     cy.intercept('PATCH', cardRequests, { statusCode: 400, body: { message: 'Made-up failure' } })
-    notesIn('Sketches').type('{selectall}Stars').blur()
+    notesIn('Brainstorming').eq(2).type('{selectall}Stars').blur()
     cy.contains('[role=alert]', 'Not saved').should('be.visible')
     cy.contains('[role=tab]', 'Completed').click()
     cy.contains('[role=tab]', 'Planning').click()
-    notesIn('Sketches').should('have.value', 'Stars')
+    notesIn('Brainstorming').eq(2).should('have.value', 'Stars')
   })
 
   it('adds a blank note after the last one, ready to type in', () => {
@@ -93,20 +94,20 @@ describe('Note cards', () => {
       request.reply({ statusCode: 201, body: { ...request.body, body: '' }, delay: 100 })
     }).as('add')
     mountApp('/projects/scarf-id')
-    section('Notes', 'Brainstorming').contains('button', 'Add note').click()
-    section('Notes', 'Brainstorming').contains('button', 'Adding…').should('be.disabled')
+    section('Brainstorming').contains('button', 'Add note').click()
+    section('Brainstorming').contains('button', 'Adding…').should('be.disabled')
     cy.wait('@add')
       .its('request.body')
       .then((card) => {
         expect(card).to.include({
           project_id: 'scarf-id',
-          section: CardSection.brainstormNotes,
+          section: CardSection.brainstorming,
           kind: CardKind.note,
         })
-        expect(card.sort_key > 'a1').to.equal(true)
+        expect(card.sort_key > 'a2').to.equal(true)
       })
-    notesIn('Notes', 'Brainstorming').should('have.length', 3)
-    notesIn('Notes', 'Brainstorming').eq(2).should('have.value', '').and('have.focus')
+    notesIn('Brainstorming').should('have.length', 4)
+    notesIn('Brainstorming').eq(3).should('have.value', '').and('have.focus')
     notesIn('Notes', 'Final Design').should('have.length', 1)
   })
 
@@ -114,47 +115,49 @@ describe('Note cards', () => {
     cy.intercept('GET', cardRequests, { body: [] })
     cy.intercept('POST', cardRequests, { statusCode: 400, body: { message: 'Made-up failure' } })
     mountApp('/projects/scarf-id')
-    section('Sketches').contains('button', 'Add note').click()
-    section('Sketches').contains('[role=alert]', 'could not be added').should('be.visible')
+    section('Brainstorming').contains('button', 'Add note').click()
+    section('Brainstorming').contains('[role=alert]', 'could not be added').should('be.visible')
     cy.intercept('POST', cardRequests, (request) => {
       request.reply({ statusCode: 201, body: { ...request.body, body: '' } })
     })
-    section('Sketches').contains('button', 'Add note').click()
-    notesIn('Sketches').should('have.length', 1)
-    section('Sketches').find('[role=alert]').should('not.exist')
+    section('Brainstorming').contains('button', 'Add note').click()
+    notesIn('Brainstorming').should('have.length', 1)
+    section('Brainstorming').find('[role=alert]').should('not.exist')
   })
 
   it('deletes a note after confirming', () => {
     cy.intercept('DELETE', cardRequests, { statusCode: 400, body: { message: 'Made-up failure' } })
     mountApp('/projects/scarf-id')
-    section('Notes', 'Brainstorming').find('button[aria-label="Delete note"]').first().click()
+    section('Brainstorming').find('button[aria-label="Delete note"]').first().click()
     cy.contains('dialog', 'Delete this note?').contains('button', 'Delete note').click()
     cy.contains('dialog [role=alert]', 'could not be deleted').should('be.visible')
     cy.intercept('DELETE', cardRequests, { statusCode: 204 }).as('delete')
     cy.contains('dialog button', 'Delete note').click()
     cy.wait('@delete').its('request.query.id').should('equal', 'eq.border')
     cy.get('dialog').should('not.exist')
-    notesIn('Notes', 'Brainstorming')
-      .should('have.length', 1)
-      .and('have.value', 'Twist the fringe.')
+    notesIn('Brainstorming')
+      .should('have.length', 2)
+      .first()
+      .should('have.value', 'Twist the fringe.')
   })
 
   it('keeps its height and scrolls, without an outline, and shows the start when left', () => {
     mountApp('/projects/scarf-id')
-    notesIn('Sketches')
+    notesIn('Brainstorming')
+      .eq(2)
       .invoke('outerHeight')
       .then((height) => {
-        notesIn('Sketches').type('{enter}line'.repeat(8))
-        notesIn('Sketches').invoke('outerHeight').should('equal', height)
+        notesIn('Brainstorming').eq(2).type('{enter}line'.repeat(8))
+        notesIn('Brainstorming').eq(2).invoke('outerHeight').should('equal', height)
       })
-    notesIn('Sketches').should('have.focus').and('have.css', 'outline-style', 'none')
-    notesIn('Sketches').scrollTo('bottom')
-    notesIn('Sketches').invoke('scrollTop').should('be.greaterThan', 0)
-    notesIn('Sketches').blur()
-    notesIn('Sketches').invoke('scrollTop').should('equal', 0)
+    notesIn('Brainstorming').eq(2).should('have.focus').and('have.css', 'outline-style', 'none')
+    notesIn('Brainstorming').eq(2).scrollTo('bottom')
+    notesIn('Brainstorming').eq(2).invoke('scrollTop').should('be.greaterThan', 0)
+    notesIn('Brainstorming').eq(2).blur()
+    notesIn('Brainstorming').eq(2).invoke('scrollTop').should('equal', 0)
     // As when a trackpad's scrolling glides on.
-    notesIn('Sketches').scrollTo('bottom')
-    notesIn('Sketches').invoke('scrollTop').should('equal', 0)
+    notesIn('Brainstorming').eq(2).scrollTo('bottom')
+    notesIn('Brainstorming').eq(2).invoke('scrollTop').should('equal', 0)
   })
 
   it('says when the notes cannot be loaded', () => {
@@ -164,9 +167,9 @@ describe('Note cards', () => {
   })
 
   describe('While moving a note', () => {
-    const brainstormNotes = (...bodies: string[]) =>
+    const brainstormingNotes = (...bodies: string[]) =>
       bodies.map((body, index) =>
-        makeNote(`note-${index}`, CardSection.brainstormNotes, body, `a${index}`),
+        makeNote(`note-${index}`, CardSection.brainstorming, body, `a${index}`),
       )
 
     const showNotes = (notes: ReturnType<typeof makeNote>[]) => {
@@ -187,7 +190,7 @@ describe('Note cards', () => {
     const { SPACE, LEFT, ESC } = Cypress.Keyboard.Keys
 
     const shouldBeInOrder = (...bodies: string[]) =>
-      notesIn('Notes', 'Brainstorming').should(($boxes) => {
+      notesIn('Brainstorming').should(($boxes) => {
         const shownBodies = $boxes.toArray().map((box) => (box as HTMLTextAreaElement).value)
         expect(shownBodies).to.deep.equal(bodies)
       })
@@ -196,8 +199,8 @@ describe('Note cards', () => {
     const shouldAnnounce = (message: string) => cy.contains('[aria-live]', message).should('exist')
 
     it('saves the new place after dragging, and keeps unsaved text', () => {
-      showNotes(brainstormNotes('One', 'Two', 'Three'))
-      notesIn('Notes', 'Brainstorming').eq(0).type('!')
+      showNotes(brainstormingNotes('One', 'Two', 'Three'))
+      notesIn('Brainstorming').eq(0).type('!')
       grip(0).trigger('pointerdown', {
         button: 0,
         isPrimary: true,
@@ -232,7 +235,7 @@ describe('Note cards', () => {
     })
 
     it('moves with the arrow keys, and stays in place when canceled', () => {
-      showNotes(brainstormNotes('One', 'Two', 'Three'))
+      showNotes(brainstormingNotes('One', 'Two', 'Three'))
       grip(2).focus()
       cy.press(SPACE)
       shouldAnnounce('Picked up from position 3.')
@@ -253,7 +256,7 @@ describe('Note cards', () => {
     })
 
     it('moves past notes that share a sort key', () => {
-      const [first, second, third] = brainstormNotes('One', 'Two', 'Three')
+      const [first, second, third] = brainstormingNotes('One', 'Two', 'Three')
       showNotes([first!, { ...second!, sort_key: 'a0' }, third!])
       grip(2).focus()
       cy.press(SPACE)
@@ -265,8 +268,8 @@ describe('Note cards', () => {
     })
 
     it('has no grip on the only note of a section', () => {
-      showNotes(brainstormNotes('One'))
-      notesIn('Notes', 'Brainstorming').should('have.length', 1)
+      showNotes(brainstormingNotes('One'))
+      notesIn('Brainstorming').should('have.length', 1)
       cy.get('button[aria-label="Move note"]').should('not.exist')
     })
   })

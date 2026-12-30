@@ -115,7 +115,7 @@ that stops halfway is cleaned up a day later. Never delete rows from `storage.ob
 
 The original text of a WIF file is stored in the `wifs` table, and `src/services/wif/` reads it again each time
 it is shown. It reads what it can from incomplete files, and lists the rest as warnings. A project without
-images shows the cloth of its first WIF in the project list.
+images shows the cloth of its first WIF in the project list. Any image or WIF can be chosen as the cover.
 
 Never commit a real WIF file. Tests use the made-up ones in `cypress/support/madeUpWif.ts`.
 

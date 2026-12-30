@@ -20,21 +20,19 @@ const cardComponents = {
   [CardKind.wif]: WifCard,
 }
 
-const fileButtons: Record<FileKind, { label: string; accept: string }> = {
-  // Some systems do not count HEIC as an image.
-  [CardKind.image]: { label: '+ Add or drop images', accept: 'image/*,.heic,.heif' },
-  [CardKind.wif]: { label: '+ Add or drop WIF files', accept: '.wif' },
+const fileTexts: Record<FileKind, { accept: string; plural: string; description: string }> = {
+  [CardKind.image]: {
+    // Some systems do not count HEIC as an image.
+    accept: 'image/*,.heic,.heif',
+    plural: 'images',
+    description: 'an image',
+  },
+  [CardKind.wif]: { accept: '.wif', plural: 'WIFs', description: 'a WIF file with a draft in it' },
 }
 
-/** What a file that cannot be added should have been. */
-const fileDescriptions: Record<FileKind, string> = {
-  [CardKind.image]: 'an image',
-  [CardKind.wif]: 'a WIF file with a draft in it',
-}
+const isFileKind = (kind: CardKind): kind is FileKind => kind in fileTexts
 
-const isFileKind = (kind: CardKind): kind is FileKind => kind in fileButtons
-
-/** The cards of one section, and a tile to add one of each kind it holds. */
+/** The cards of one section, and a tile to add a note or files, whichever of them it holds. */
 export const CardList = ({
   projectId,
   section,
@@ -52,18 +50,18 @@ export const CardList = ({
   const addNote = useAddNote(projectId, section, setAddedCardId)
   const addFiles = useAddFiles(projectId, section)
   const fileKinds = kinds.filter(isFileKind)
+  const textsOfFileKinds = fileKinds.map((kind) => fileTexts[kind])
   const moveCard = useMoveCard(projectId)
   const cardsInSection = useSortedCards(projectId, cards).filter((card) => card.section === section)
   const lastSortKey = cardsInSection.at(-1)?.sort_key ?? null
 
-  const add = (files: File[], kindsToAdd: FileKind[]) => {
+  const add = (files: File[]) => {
     setHasEmptyDrop(files.length === 0)
-    if (files.length > 0) addFiles.mutate({ files, kinds: kindsToAdd, lastSortKey })
+    if (files.length > 0) addFiles.mutate({ files, kinds: fileKinds, lastSortKey })
   }
 
   const addNoteButton = (
     <Button
-      key={CardKind.note}
       variant="tile"
       isBusy={addNote.isPending}
       busyLabel="Adding…"
@@ -72,19 +70,15 @@ export const CardList = ({
       + Add note
     </Button>
   )
-  const addFileButton = (kind: FileKind) => (
+  const addFilesButton = (
     <FileButton
-      key={kind}
       variant="tile"
-      accept={fileButtons[kind].accept}
-      // One at a time, or cards from both would get the same place. Files can also be dropped, and then
-      // the first button shows the progress.
-      disabled={addFiles.isPending}
-      isBusy={addFiles.isPending && kind === addFiles.variables.kinds[0]}
+      accept={textsOfFileKinds.map(({ accept }) => accept).join()}
+      isBusy={addFiles.isPending}
       busyLabel={addFiles.progress}
-      onChoose={(files) => add(files, [kind])}
+      onChoose={add}
     >
-      {fileButtons[kind].label}
+      {`+ Add or drop ${textsOfFileKinds.map(({ plural }) => plural).join(' or ')}`}
     </FileButton>
   )
 
@@ -104,7 +98,8 @@ export const CardList = ({
         )
       })}
       <CardTile>
-        {kinds.map((kind) => (isFileKind(kind) ? addFileButton(kind) : addNoteButton))}
+        {kinds.includes(CardKind.note) && addNoteButton}
+        {fileKinds.length > 0 && addFilesButton}
       </CardTile>
     </SortableCardGrid>
   )
@@ -112,7 +107,7 @@ export const CardList = ({
   return (
     <>
       {fileKinds.length > 0 ? (
-        <FileDropArea isDisabled={addFiles.isPending} onDrop={(files) => add(files, fileKinds)}>
+        <FileDropArea isDisabled={addFiles.isPending} onDrop={add}>
           {cardGrid}
         </FileDropArea>
       ) : (
@@ -129,7 +124,7 @@ export const CardList = ({
       {addFiles.failedNames.length > 0 && (
         <StatusMessage isError>
           Could not add {addFiles.failedNames.join(', ')}. Check your connection and that each file
-          is {fileKinds.map((kind) => fileDescriptions[kind]).join(' or ')}, then try again.
+          is {textsOfFileKinds.map(({ description }) => description).join(' or ')}, then try again.
         </StatusMessage>
       )}
     </>
