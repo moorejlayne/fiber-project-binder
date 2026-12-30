@@ -187,6 +187,30 @@ test('weaving is multi-shaft unless told otherwise, and changing the kind keeps 
   ])
   assert.deepEqual(await details(), { kind: 'inkle', shafts: 8 })
 })
+test('calculation inputs refuse numbers that leave no answer', async () => {
+  const projectId = await createProject()
+  await database.query('insert into weaving_details(project_id) values($1)', [projectId])
+  const update = (assignment: string) =>
+    database.query(`update weaving_details set ${assignment} where project_id = $1`, [projectId])
+
+  for (const column of [
+    'length_take_up_pct',
+    'width_take_up_pct',
+    'length_shrinkage_pct',
+    'width_shrinkage_pct',
+  ]) {
+    await update(`${column} = 0`)
+    await update(`${column} = 99.5`)
+    await rejects(() => update(`${column} = 100`), /violates check constraint/)
+    await rejects(() => update(`${column} = -1`), /violates check constraint/)
+  }
+  for (const column of ['sett_epi', 'ppi']) {
+    await update(`${column} = 0.5`)
+    await rejects(() => update(`${column} = 0`), /violates check constraint/)
+    await update(`${column} = null`)
+  }
+})
+
 test('a project has a fiber size and details, blank unless entered', async () => {
   const projectId = await createProject()
   assert.deepEqual(

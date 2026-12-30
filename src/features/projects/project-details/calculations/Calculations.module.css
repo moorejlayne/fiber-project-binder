@@ -1,0 +1,43 @@
+.inputs {
+  display: grid;
+  /* Wide enough for the note on tablets, so that showing it moves nothing. */
+  grid-template-columns: repeat(auto-fit, 430px);
+  gap: 4px 48px;
+  margin-bottom: 20px;
+}
+
+.column {
+  --field-label-width: 210px;
+
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.fieldWithNote {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.results {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  /* The same height with a number or a note, so that nothing below moves. */
+  grid-auto-rows: 24px;
+  align-items: baseline;
+  gap: 5px 24px;
+  margin: 0;
+}
+
+.results dt,
+.note {
+  color: var(--color-ink-muted);
+  font-family: var(--font-metadata);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.results dd {
+  margin: 0;
+}

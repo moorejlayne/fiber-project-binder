@@ -1,5 +1,6 @@
 import { Card } from '../../../../components/card/Card'
 import { NumberField, TextField } from '../../../../components/field/Field'
+import { FieldTable } from '../../../../components/field/FieldTable'
 import { Section } from '../../../../components/section/Section'
 import type { Project } from '../../api/projectQueries'
 import { useWeavingDetails } from '../../api/projectSaving'
@@ -47,24 +48,16 @@ export const Finishing = ({ project }: { project: Project }) => {
         </div>
       </Section>
       <Section title="Measurements" isSubsection>
-        <table className={styles.measurements}>
-          <thead>
-            <tr>
-              <td />
-              <th scope="col">Pre-finish</th>
-              <th scope="col">Post-finish</th>
-            </tr>
-          </thead>
-          <tbody>
-            {measurements.map(({ name, beforeColumn, afterColumn }) => (
-              <tr key={name}>
-                <th scope="row">{name} (in)</th>
-                <td>{measurementField(`Pre-finish ${name.toLowerCase()} (in)`, beforeColumn)}</td>
-                <td>{measurementField(`Post-finish ${name.toLowerCase()} (in)`, afterColumn)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <FieldTable
+          columnTitles={['Pre-finish', 'Post-finish']}
+          rows={measurements.map(({ name, beforeColumn, afterColumn }) => ({
+            title: `${name} (in)`,
+            fields: [
+              measurementField(`Pre-finish ${name.toLowerCase()} (in)`, beforeColumn),
+              measurementField(`Post-finish ${name.toLowerCase()} (in)`, afterColumn),
+            ],
+          }))}
+        />
       </Section>
     </Section>
   )

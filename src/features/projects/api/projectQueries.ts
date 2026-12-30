@@ -9,7 +9,7 @@ const listColumns =
 export const sharedDetailColumns =
   'id, type, status, title, summary, description, project_date, fiber, fiber_size, fiber_details, favorite, sort_key'
 export const weavingDetailColumns =
-  'kind, shafts, tablet_count, holes_per_tablet, structure, wet_finishing, pre_length_in, pre_width_in, post_length_in, post_width_in'
+  'kind, shafts, tablet_count, holes_per_tablet, structure, total_ends, sett_epi, picks_per_project, ppi, project_count, fringe_per_project_in, sampling_in, loom_waste_in, length_take_up_pct, width_take_up_pct, length_shrinkage_pct, width_shrinkage_pct, wet_finishing, pre_length_in, pre_width_in, post_length_in, post_width_in'
 /** Everything a project page loads. weaving_details is null until its first edit. */
 export const detailColumns =
   `${sharedDetailColumns}, weaving_details(${weavingDetailColumns})` as const

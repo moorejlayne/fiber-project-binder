@@ -1,0 +1,139 @@
+import { FieldTable } from '../../../../components/field/FieldTable'
+import { NumberField } from '../../../../components/field/Field'
+import { Section } from '../../../../components/section/Section'
+import { WeavingKind } from '../../../../enums/weavingKind'
+import type { Project } from '../../api/projectQueries'
+import { useWeavingDetails } from '../../api/projectSaving'
+import styles from './Calculations.module.css'
+import {
+  type Calculation,
+  type CalculationInput,
+  calculateWeaving,
+  inchesPerYard,
+} from './weavingCalculations'
+
+const inputLabels: Record<CalculationInput, string> = {
+  total_ends: 'Total ends',
+  sett_epi: 'Sett (epi)',
+  picks_per_project: 'Picks per project',
+  ppi: 'Picks per inch on loom (ppi)',
+  project_count: 'Total projects',
+  fringe_per_project_in: 'Total fringe per project (in)',
+  sampling_in: 'Sampling (in)',
+  loom_waste_in: 'Loom waste (in)',
+  length_take_up_pct: 'Length take-up (%)',
+  width_take_up_pct: 'Width take-up (%)',
+  length_shrinkage_pct: 'Length shrinkage (%)',
+  width_shrinkage_pct: 'Width shrinkage (%)',
+}
+
+const wholeNumber = { min: 1, max: 999999 }
+const perInch = { min: 0.01, max: 999, step: 'any' }
+const inches = { min: 0, max: 99999, step: 'any' }
+const percentage = { min: 0, max: 99, step: 'any' }
+
+const formatNumber = (value: number) =>
+  value.toLocaleString(undefined, { maximumFractionDigits: 1 })
+const formatInches = (value: number) => `${formatNumber(value)} in`
+const formatYards = (value: number) => `${formatNumber(value)} yd`
+
+const describeMissing = (missingInputs: CalculationInput[]) =>
+  missingInputs.length > 2
+    ? `Needs ${missingInputs.length} more numbers`
+    : `Needs ${missingInputs.map((input) => inputLabels[input]).join(' and ')}`
+
+/** Works out the yarn to buy and the finished size, from numbers saved as they are typed. */
+export const Calculations = ({ project }: { project: Project }) => {
+  const { details, change } = useWeavingDetails(project)
+  const results = calculateWeaving(details)
+
+  const inputField = (
+    input: CalculationInput,
+    limits: { min: number; max: number; step?: string },
+    isLabelHidden = false,
+  ) => (
+    <NumberField
+      label={inputLabels[input]}
+      isLabelHidden={isLabelHidden}
+      {...limits}
+      value={details[input]}
+      onChange={(value) => change({ [input]: value })}
+    />
+  )
+
+  const resultRow = (
+    label: string,
+    { value, missingInputs }: Calculation,
+    format: (value: number) => string,
+  ) => (
+    <>
+      <dt>{label}</dt>
+      <dd>
+        {value === null ? (
+          <span className={styles.note}>{describeMissing(missingInputs)}</span>
+        ) : (
+          format(value)
+        )}
+      </dd>
+    </>
+  )
+
+  return (
+    <Section title="Calculations">
+      <div className={styles.inputs}>
+        <div className={styles.column}>
+          <div className={styles.fieldWithNote}>
+            {inputField('total_ends', wholeNumber)}
+            {details.kind === WeavingKind.tablet && (
+              <span className={styles.note}>= tablets × holes</span>
+            )}
+          </div>
+          {inputField('sett_epi', perInch)}
+          {inputField('picks_per_project', wholeNumber)}
+          {inputField('ppi', perInch)}
+        </div>
+        <div className={styles.column}>
+          {inputField('project_count', wholeNumber)}
+          {inputField('fringe_per_project_in', inches)}
+          {inputField('sampling_in', inches)}
+          {inputField('loom_waste_in', inches)}
+        </div>
+      </div>
+      <Section title="Take-up and shrinkage" isSubsection>
+        <FieldTable
+          columnTitles={['Take-up (%)', 'Shrinkage (%)']}
+          rows={[
+            {
+              title: 'Length',
+              fields: [
+                inputField('length_take_up_pct', percentage, true),
+                inputField('length_shrinkage_pct', percentage, true),
+              ],
+            },
+            {
+              title: 'Width',
+              fields: [
+                inputField('width_take_up_pct', percentage, true),
+                inputField('width_shrinkage_pct', percentage, true),
+              ],
+            },
+          ]}
+        />
+      </Section>
+      <Section title="Results" isSubsection>
+        <dl className={styles.results}>
+          {resultRow(
+            'Total warp length',
+            results.warpLengthInches,
+            (value) => `${formatInches(value)} (${formatYards(value / inchesPerYard)})`,
+          )}
+          {resultRow('Warp yarn', results.warpYards, formatYards)}
+          {resultRow('Weft yarn', results.weftYards, formatYards)}
+          {resultRow('Total yarn', results.totalYards, formatYards)}
+          {resultRow('Final length per project', results.finalLengthInches, formatInches)}
+          {resultRow('Final width', results.finalWidthInches, formatInches)}
+        </dl>
+      </Section>
+    </Section>
+  )
+}
