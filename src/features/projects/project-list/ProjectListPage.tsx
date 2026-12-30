@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { useNavigate } from 'react-router'
 import { Button, ButtonLink } from '../../../components/button/Button'
-import { CardGrid } from '../../../components/card/Card'
+import { SortableCardGrid } from '../../../components/card/SortableCards'
 import { PageHeader } from '../../../components/layout/page-header/PageHeader'
 import { StatusMessage } from '../../../components/layout/messages/StatusMessage'
 import { Section } from '../../../components/section/Section'
@@ -11,9 +11,11 @@ import styles from './ProjectListPage.module.css'
 import { useCreateProject } from '../api/projectMutations'
 import { useEditedProjects } from '../api/listedProjects'
 import { type ListedProject, projectListQuery } from '../api/projectQueries'
+import { useMoveProject } from '../api/projectSaving'
+import { compareSortKeys } from '../api/sortKeys'
 import { matchesFilters } from './controls/projectFilters'
 import { ProjectListControls } from './controls/ProjectListControls'
-import { sortProjects } from './controls/projectSorting'
+import { ProjectSort, sortProjects } from './controls/projectSorting'
 import { useProjectListChoices } from './controls/useProjectListChoices'
 import { ProjectCard } from './ProjectCard'
 
@@ -33,7 +35,7 @@ export const ProjectListPage = () => {
           isBusy={createProject.isPending}
           busyLabel="Creating…"
           onClick={() =>
-            createProject.mutate(projects?.[0]?.sort_key ?? null, {
+            createProject.mutate(projects?.toSorted(compareSortKeys)[0]?.sort_key ?? null, {
               onSuccess: (project) => navigate(`/projects/${project.id}`),
             })
           }
@@ -61,6 +63,7 @@ const ProjectSections = () => {
 
 const SortedProjects = ({ projects: loadedProjects }: { projects: ListedProject[] }) => {
   const projects = useEditedProjects(loadedProjects)
+  const moveProject = useMoveProject(projects)
   const choices = useProjectListChoices()
   const shownProjects = projects.filter((project) => matchesFilters(project, choices.filters))
 
@@ -77,11 +80,18 @@ const SortedProjects = ({ projects: loadedProjects }: { projects: ListedProject[
         return (
           <div key={type} className={styles.type} data-type={type}>
             <Section title={projectTypeLabels[type]}>
-              <CardGrid>
-                {sortProjects(projectsOfType, choices.sort).map((project) => (
-                  <ProjectCard key={project.id} project={project} />
+              <SortableCardGrid
+                onMove={(oldIndex, newIndex) => moveProject(projectsOfType, oldIndex, newIndex)}
+              >
+                {sortProjects(projectsOfType, choices.sort).map((project, index) => (
+                  <ProjectCard
+                    key={project.id}
+                    project={project}
+                    index={index}
+                    canMove={choices.sort === ProjectSort.manual && projectsOfType.length > 1}
+                  />
                 ))}
-              </CardGrid>
+              </SortableCardGrid>
             </Section>
           </div>
         )

@@ -8,6 +8,7 @@ import { supabase } from '../../../services/supabase/client'
 import { type Card, cardColumns, cardsQuery } from './cardQueries'
 import { updateLoadedData } from './loadedData'
 import { projectSaveKey } from './projectSaving'
+import { compareSortKeys, getMovedSortKey } from './sortKeys'
 
 /** Starts with the project's key, so deleting the project drops its cards' unsaved edits too. */
 const cardSaveKey = (projectId: string, cardId: string) =>
@@ -94,13 +95,9 @@ export const useSortedCards = (projectId: string, cards: Card[]) => {
     const currentSortKeys = JSON.parse(sortKeys) as string[]
     return cards
       .map((card, index) => ({ ...card, sort_key: currentSortKeys[index] ?? card.sort_key }))
-      .sort((first, second) => compareSortKeys(first.sort_key, second.sort_key))
+      .sort(compareSortKeys)
   }, [cards, sortKeys])
 }
-
-/** As the database orders them: by character code, not by the rules of a language. */
-const compareSortKeys = (first: string, second: string) =>
-  first === second ? 0 : first < second ? -1 : 1
 
 /** Moves a card to another place among the sorted cards of its section, and saves that. */
 export const useMoveCard = (projectId: string) => {
@@ -109,15 +106,9 @@ export const useMoveCard = (projectId: string) => {
   return (sortedCards: Card[], oldIndex: number, newIndex: number) => {
     const movedCard = sortedCards[oldIndex]
     if (!movedCard) return
-    const otherCards = sortedCards.toSpliced(oldIndex, 1)
-    const previousSortKey = otherCards[newIndex - 1]?.sort_key ?? null
-    // Cards added on two devices at once can share a sort key, and nothing fits between those.
-    const nextCard = otherCards
-      .slice(newIndex)
-      .find((card) => previousSortKey === null || card.sort_key > previousSortKey)
     autosaveStore.change(
       cardSaveKey(projectId, movedCard.id),
-      { sort_key: generateKeyBetween(previousSortKey, nextCard?.sort_key ?? null) },
+      { sort_key: getMovedSortKey(sortedCards, oldIndex, newIndex) },
       (changes) => saveCard(queryClient, projectId, movedCard.id, changes),
     )
   }

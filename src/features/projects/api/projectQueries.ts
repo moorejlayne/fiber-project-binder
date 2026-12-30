@@ -7,7 +7,7 @@ const listColumns =
 
 /** What a project page loads from the projects table, for any type of project. */
 export const sharedDetailColumns =
-  'id, type, status, title, summary, description, project_date, fiber, fiber_size, fiber_details, favorite'
+  'id, type, status, title, summary, description, project_date, fiber, fiber_size, fiber_details, favorite, sort_key'
 export const weavingDetailColumns =
   'kind, shafts, tablet_count, holes_per_tablet, structure, wet_finishing, pre_length_in, pre_width_in, post_length_in, post_width_in'
 /** Everything a project page loads. weaving_details is null until its first edit. */

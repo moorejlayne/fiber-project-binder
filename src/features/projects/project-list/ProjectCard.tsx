@@ -1,6 +1,6 @@
 import { Link } from 'react-router'
 import { Button } from '../../../components/button/Button'
-import { Card } from '../../../components/card/Card'
+import { SortableCard } from '../../../components/card/SortableCards'
 import { StarIcon } from '../../../components/icon/StarIcon'
 import { ProjectType } from '../../../enums/projectType'
 import { WeavingKind } from '../../../enums/weavingKind'
@@ -16,11 +16,24 @@ import {
 import styles from './ProjectCard.module.css'
 
 /** A project in the list. Clicking anywhere but its controls opens the project. */
-export const ProjectCard = ({ project }: { project: EditedListedProject }) => {
+export const ProjectCard = ({
+  project,
+  index,
+  canMove,
+}: {
+  project: EditedListedProject
+  /** Its place among the cards of its type. */
+  index: number
+  canMove: boolean
+}) => {
   const { change } = useProjectAutosave(project.id)
 
   return (
-    <Card
+    <SortableCard
+      id={project.id}
+      index={index}
+      canMove={canMove}
+      moveLabel="Move project"
       actions={
         <Button
           icon={<StarIcon isFilled={project.favorite} />}
@@ -49,7 +62,7 @@ export const ProjectCard = ({ project }: { project: EditedListedProject }) => {
           )}
         </div>
       </div>
-    </Card>
+    </SortableCard>
   )
 }
 
