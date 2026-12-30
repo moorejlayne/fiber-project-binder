@@ -17,6 +17,7 @@ import { matchesFilters } from './controls/projectFilters'
 import { ProjectListControls } from './controls/ProjectListControls'
 import { ProjectSort, sortProjects } from './controls/projectSorting'
 import { useProjectListChoices } from './controls/useProjectListChoices'
+import { newProjectState } from '../newProjectState'
 import { ProjectCard } from './ProjectCard'
 
 export const ProjectListPage = () => {
@@ -36,7 +37,8 @@ export const ProjectListPage = () => {
           busyLabel="Creating…"
           onClick={() =>
             createProject.mutate(projects?.toSorted(compareSortKeys)[0]?.sort_key ?? null, {
-              onSuccess: (project) => navigate(`/projects/${project.id}`),
+              onSuccess: (project) =>
+                navigate(`/projects/${project.id}`, { state: newProjectState }),
             })
           }
         >

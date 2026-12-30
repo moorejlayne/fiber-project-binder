@@ -404,6 +404,9 @@ export type Database = {
           fringe_per_project_in: number | null
           holes_per_tablet: number | null
           kind: Database['public']['Enums']['weaving_kind']
+          length_on_loom_in: number | null
+          length_shrinkage_pct: number | null
+          length_take_up_pct: number | null
           loom_waste_in: number | null
           owner_id: string
           picks_per_project: number | null
@@ -417,19 +420,23 @@ export type Database = {
           sampling_in: number | null
           sett_epi: number | null
           shafts: number | null
-          shrinkage_pct: number | null
           structure: string
           tablet_count: number | null
-          take_up_pct: number | null
           total_ends: number | null
           updated_at: string
           wet_finishing: string
+          width_on_loom_in: number | null
+          width_shrinkage_pct: number | null
+          width_take_up_pct: number | null
         }
         ComputedFields: never
         Insert: {
           fringe_per_project_in?: number | null
           holes_per_tablet?: number | null
           kind?: Database['public']['Enums']['weaving_kind']
+          length_on_loom_in?: number | null
+          length_shrinkage_pct?: number | null
+          length_take_up_pct?: number | null
           loom_waste_in?: number | null
           owner_id?: string
           picks_per_project?: number | null
@@ -443,18 +450,22 @@ export type Database = {
           sampling_in?: number | null
           sett_epi?: number | null
           shafts?: number | null
-          shrinkage_pct?: number | null
           structure?: string
           tablet_count?: number | null
-          take_up_pct?: number | null
           total_ends?: number | null
           updated_at?: string
           wet_finishing?: string
+          width_on_loom_in?: number | null
+          width_shrinkage_pct?: number | null
+          width_take_up_pct?: number | null
         }
         Update: {
           fringe_per_project_in?: number | null
           holes_per_tablet?: number | null
           kind?: Database['public']['Enums']['weaving_kind']
+          length_on_loom_in?: number | null
+          length_shrinkage_pct?: number | null
+          length_take_up_pct?: number | null
           loom_waste_in?: number | null
           owner_id?: string
           picks_per_project?: number | null
@@ -468,13 +479,14 @@ export type Database = {
           sampling_in?: number | null
           sett_epi?: number | null
           shafts?: number | null
-          shrinkage_pct?: number | null
           structure?: string
           tablet_count?: number | null
-          take_up_pct?: number | null
           total_ends?: number | null
           updated_at?: string
           wet_finishing?: string
+          width_on_loom_in?: number | null
+          width_shrinkage_pct?: number | null
+          width_take_up_pct?: number | null
         }
         Relationships: [
           {

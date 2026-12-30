@@ -1,0 +1,20 @@
+.table {
+  border-spacing: 0;
+}
+
+.table th {
+  padding: 0 24px 0 0;
+  color: var(--color-ink-muted);
+  font-family: var(--font-metadata);
+  font-size: 12px;
+  font-weight: 400;
+  text-align: left;
+}
+
+.table td {
+  padding: 2px 40px 2px 0;
+}
+
+.table tr > :last-child {
+  padding-right: 0;
+}

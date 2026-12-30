@@ -93,6 +93,26 @@ npx supabase config diff
 npx supabase config push
 ```
 
+## Calculation formulas
+
+Picks per inch is measured on the loom, so shrinkage affects only the finished size.
+
+| Result                   | Formula                                                                                        |
+| ------------------------ | ---------------------------------------------------------------------------------------------- |
+| Warp length              | (length on loom × projects + sampling) ÷ (1 − length take-up) + fringe × projects + loom waste |
+| Warp yarn                | warp length × ends ÷ 36                                                                        |
+| Weft yarn                | (picks × projects + sampling × ppi) × width on loom ÷ (1 − width take-up) ÷ 36                 |
+| Total yarn               | warp yarn + weft yarn                                                                          |
+| Final length per project | (length on loom + fringe) × (1 − length shrinkage)                                             |
+| Final width              | width on loom × (1 − width take-up) × (1 − width shrinkage)                                    |
+
+Lengths are in inches. Length and width on the loom come from picks ÷ ppi and ends ÷ sett when those are
+entered instead.
+
+One test compares the formulas with
+[Handwoven's worked example](https://handwovenmagazine.com/calculating-yarn/). They agree within 1%; the
+difference is that the example adds 10% where this divides by 0.90, and it rounds.
+
 ## Deployment
 
 Merging to `main` runs the same checks, then publishes to GitHub Pages at

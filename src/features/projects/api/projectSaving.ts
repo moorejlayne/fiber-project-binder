@@ -77,7 +77,7 @@ export const useMoveProject = (allProjects: ListedProject[]) => {
   }
 }
 
-type WeavingDetails = NonNullable<Project['weaving_details']>
+export type WeavingDetails = NonNullable<Project['weaving_details']>
 
 /** What a project shows until its first edit creates its row. */
 export const defaultWeavingDetails: WeavingDetails = {
@@ -86,6 +86,20 @@ export const defaultWeavingDetails: WeavingDetails = {
   tablet_count: null,
   holes_per_tablet: null,
   structure: '',
+  width_on_loom_in: null,
+  total_ends: null,
+  sett_epi: null,
+  length_on_loom_in: null,
+  picks_per_project: null,
+  ppi: null,
+  project_count: null,
+  fringe_per_project_in: null,
+  sampling_in: null,
+  loom_waste_in: null,
+  length_take_up_pct: null,
+  width_take_up_pct: null,
+  length_shrinkage_pct: null,
+  width_shrinkage_pct: null,
   wet_finishing: '',
   pre_length_in: null,
   pre_width_in: null,

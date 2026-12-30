@@ -40,6 +40,8 @@ describe('New project', () => {
         expect(project.sort_key < scarf.sort_key).to.equal(true)
       })
     cy.get('h1 input').should('have.value', '').and('have.attr', 'placeholder', 'Untitled project')
+    // Open, to fill in. A project that already existed starts with them hidden.
+    cy.contains('button', 'Details').should('have.attr', 'aria-expanded', 'true')
   })
 
   it('creates the first project', () => {
@@ -183,6 +185,7 @@ describe('Project cards', () => {
       delay: 300,
     }).as('saveWeaving')
     cy.contains('a', 'Twill scarf').click()
+    cy.contains('button', 'Details').click()
     cy.contains('label', 'Shafts').find('input').type('{selectall}16')
     cy.contains('label', 'Summary').find('input').type('{selectall}Very warm')
     cy.contains('a', 'Back to projects').click()

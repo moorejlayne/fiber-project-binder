@@ -7,6 +7,7 @@ import { ProjectStatus } from '../../../../enums/projectStatus'
 import { ProjectType } from '../../../../enums/projectType'
 import { cardsQuery } from '../../api/cardQueries'
 import type { Project } from '../../api/projectQueries'
+import { Calculations } from '../calculations/Calculations'
 import { NoteCards } from '../cards/NoteCards'
 import { Finishing } from '../finishing/Finishing'
 
@@ -34,6 +35,7 @@ export const ProjectTabContent = ({ project, tab }: { project: Project; tab: Pro
             {notesIn(CardSection.sketches)}
           </Section>
         </Section>
+        {project.type === ProjectType.weaving && <Calculations project={project} />}
         <Section title="Final Design">
           <Section title="Notes" isSubsection>
             {notesIn(CardSection.finalNotes)}

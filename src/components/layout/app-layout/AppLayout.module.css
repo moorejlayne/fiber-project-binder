@@ -1,7 +1,7 @@
 .layout {
   /* What a page pins goes below the bar, which is itself pinned on all but phones. */
-  --app-bar-height: 73px;
-  --page-top-space: 16px;
+  --app-bar-height: 48px;
+  --page-top-space: 8px;
 }
 
 .bar,
@@ -51,6 +51,7 @@
  */
 @media (max-width: 760px), (max-height: 500px) {
   .layout {
+    --app-bar-height: 73px;
     --page-top-space: 0;
     --pinned-row-height: 36px;
   }
