@@ -162,4 +162,110 @@ describe('Note cards', () => {
     mountApp('/projects/scarf-id')
     cy.contains('[role=tabpanel] [role=alert]', 'could not be loaded').should('be.visible')
   })
+
+  describe('While moving a note', () => {
+    const brainstormNotes = (...bodies: string[]) =>
+      bodies.map((body, index) =>
+        makeNote(`note-${index}`, CardSection.brainstormNotes, body, `a${index}`),
+      )
+
+    const showNotes = (notes: ReturnType<typeof makeNote>[]) => {
+      const savedNotes = new Map(notes.map((note) => [note.id, note]))
+      cy.intercept('GET', cardRequests, { body: notes })
+      cy.intercept('PATCH', cardRequests, (request) => {
+        const id = String(request.query.id).replace('eq.', '')
+        savedNotes.set(id, { ...savedNotes.get(id), ...request.body })
+        request.reply({ body: savedNotes.get(id) })
+      }).as('save')
+      mountApp('/projects/scarf-id')
+    }
+
+    const grip = (index: number) => cy.get('button[aria-label="Move note"]').eq(index)
+
+    const { SPACE, LEFT, ESC } = Cypress.Keyboard.Keys
+
+    const shouldBeInOrder = (...bodies: string[]) =>
+      notesIn('Notes', 'Brainstorming').should(($boxes) => {
+        const shownBodies = $boxes.toArray().map((box) => (box as HTMLTextAreaElement).value)
+        expect(shownBodies).to.deep.equal(bodies)
+      })
+
+    /** What a screen reader hears. Waiting for it also gives each step time to finish. */
+    const shouldAnnounce = (message: string) => cy.contains('[aria-live]', message).should('exist')
+
+    it('saves the new place after dragging, and keeps unsaved text', () => {
+      showNotes(brainstormNotes('One', 'Two', 'Three'))
+      notesIn('Notes', 'Brainstorming').eq(0).type('!')
+      grip(0).trigger('pointerdown', {
+        button: 0,
+        isPrimary: true,
+        pointerId: 1,
+        eventConstructor: 'PointerEvent',
+      })
+      grip(2).then(($grip) => {
+        const { x, y } = ($grip[0] as HTMLElement).getBoundingClientRect()
+        for (const distance of [60, 30, 0])
+          cy.document().trigger('pointermove', {
+            clientX: x + 8 - distance,
+            clientY: y + 8,
+            isPrimary: true,
+            eventConstructor: 'PointerEvent',
+            pointerId: 1,
+          })
+      })
+      shouldAnnounce('Moved to position 3.')
+      cy.document().trigger('pointerup', {
+        isPrimary: true,
+        pointerId: 1,
+        eventConstructor: 'PointerEvent',
+      })
+      shouldBeInOrder('Two', 'Three', 'One!')
+      cy.contains('[role=status]', 'Saved')
+      cy.get('@save.all').then((saves) => {
+        const requests = saves as unknown as { request: { body: object } }[]
+        const saved = Object.assign({}, ...requests.map(({ request }) => request.body))
+        expect(saved).to.deep.equal({ body: 'One!', sort_key: 'a3' })
+      })
+      shouldBeInOrder('Two', 'Three', 'One!')
+    })
+
+    it('moves with the arrow keys, and stays in place when canceled', () => {
+      showNotes(brainstormNotes('One', 'Two', 'Three'))
+      grip(2).focus()
+      cy.press(SPACE)
+      shouldAnnounce('Picked up from position 3.')
+      cy.press(LEFT)
+      shouldAnnounce('Moved to position 2.')
+      cy.press(SPACE)
+      shouldAnnounce('Dropped at position 2.')
+      shouldBeInOrder('One', 'Three', 'Two')
+      cy.wait('@save').its('request.body').should('deep.equal', { sort_key: 'a0V' })
+      cy.focused().should('have.attr', 'aria-label', 'Move note')
+      cy.press(SPACE)
+      shouldAnnounce('Picked up from position 2.')
+      cy.press(LEFT)
+      shouldAnnounce('Moved to position 1.')
+      cy.press(ESC)
+      shouldAnnounce('Move canceled.')
+      shouldBeInOrder('One', 'Three', 'Two')
+    })
+
+    it('moves past notes that share a sort key', () => {
+      const [first, second, third] = brainstormNotes('One', 'Two', 'Three')
+      showNotes([first!, { ...second!, sort_key: 'a0' }, third!])
+      grip(2).focus()
+      cy.press(SPACE)
+      shouldAnnounce('Picked up from position 3.')
+      cy.press(LEFT)
+      shouldAnnounce('Moved to position 2.')
+      cy.press(SPACE)
+      cy.wait('@save').its('request.body').should('deep.equal', { sort_key: 'a1' })
+    })
+
+    it('has no grip on the only note of a section', () => {
+      showNotes(brainstormNotes('One'))
+      notesIn('Notes', 'Brainstorming').should('have.length', 1)
+      cy.get('button[aria-label="Move note"]').should('not.exist')
+    })
+  })
 })

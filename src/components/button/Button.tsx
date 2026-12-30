@@ -8,9 +8,10 @@ import styles from './Button.module.css'
  * - secondary: outlined, for other actions
  * - tertiary: looks like a link, for minor actions
  * - warning: outlined in red, for anything that permanently removes something
+ * - handle: a grip to drag something by
  * - tile: fills its place in a grid with a dashed outline, for adding a card there
  */
-type ButtonVariant = 'primary' | 'secondary' | 'tertiary' | 'warning' | 'tile'
+type ButtonVariant = 'primary' | 'secondary' | 'tertiary' | 'warning' | 'handle' | 'tile'
 
 type Confirmation = {
   title: string

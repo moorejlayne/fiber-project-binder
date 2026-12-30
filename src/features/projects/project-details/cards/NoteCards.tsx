@@ -1,12 +1,19 @@
 import { useState } from 'react'
 import { Button } from '../../../../components/button/Button'
-import { Card, CardGrid, CardTile } from '../../../../components/card/Card'
+import { CardTile } from '../../../../components/card/Card'
+import { SortableCard, SortableCardGrid } from '../../../../components/card/SortableCards'
 import { TextField } from '../../../../components/field/Field'
 import { TrashIcon } from '../../../../components/icon/TrashIcon'
 import { StatusMessage } from '../../../../components/layout/messages/StatusMessage'
 import { CardKind } from '../../../../enums/cardKind'
 import type { CardSection } from '../../../../enums/cardSection'
-import { useAddNote, useCardAutosave, useDeleteCard } from '../../api/cardMutations'
+import {
+  useAddNote,
+  useCardAutosave,
+  useDeleteCard,
+  useMoveCard,
+  useSortedCards,
+} from '../../api/cardMutations'
 import type { Card as CardData } from '../../api/cardQueries'
 import styles from './NoteCards.module.css'
 
@@ -23,21 +30,23 @@ export const NoteCards = ({
 }) => {
   const [addedCardId, setAddedCardId] = useState<string>()
   const addNote = useAddNote(projectId, section, setAddedCardId)
-  const cardsInSection = cards.filter((card) => card.section === section)
+  const moveCard = useMoveCard(projectId)
+  const cardsInSection = useSortedCards(projectId, cards).filter((card) => card.section === section)
+  const notes = cardsInSection.filter((card) => card.kind === CardKind.note)
 
   return (
     <>
-      <CardGrid>
-        {cardsInSection
-          .filter((card) => card.kind === CardKind.note)
-          .map((card) => (
-            <NoteCard
-              key={card.id}
-              projectId={projectId}
-              card={card}
-              isJustAdded={card.id === addedCardId}
-            />
-          ))}
+      <SortableCardGrid onMove={(oldIndex, newIndex) => moveCard(notes, oldIndex, newIndex)}>
+        {notes.map((card, index) => (
+          <NoteCard
+            key={card.id}
+            projectId={projectId}
+            card={card}
+            index={index}
+            isOnlyNote={notes.length === 1}
+            isJustAdded={card.id === addedCardId}
+          />
+        ))}
         <CardTile>
           <Button
             variant="tile"
@@ -48,7 +57,7 @@ export const NoteCards = ({
             + Add note
           </Button>
         </CardTile>
-      </CardGrid>
+      </SortableCardGrid>
       {addNote.isError && (
         <StatusMessage isError>The note could not be added. Try again.</StatusMessage>
       )}
@@ -59,17 +68,25 @@ export const NoteCards = ({
 const NoteCard = ({
   projectId,
   card,
+  index,
+  isOnlyNote,
   isJustAdded,
 }: {
   projectId: string
   card: CardData
+  index: number
+  isOnlyNote: boolean
   isJustAdded: boolean
 }) => {
   const { changes, change } = useCardAutosave(projectId, card.id)
   const deleteCard = useDeleteCard(projectId, card.id)
 
   return (
-    <Card
+    <SortableCard
+      id={card.id}
+      index={index}
+      isOnlyCard={isOnlyNote}
+      moveLabel="Move note"
       actions={
         <Button
           variant="warning"
@@ -97,6 +114,6 @@ const NoteCard = ({
           onChange={(body) => change({ body })}
         />
       </div>
-    </Card>
+    </SortableCard>
   )
 }

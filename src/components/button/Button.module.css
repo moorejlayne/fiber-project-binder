@@ -41,6 +41,14 @@
   color: var(--color-ink);
 }
 
+.handle {
+  border: 1px solid;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--color-ink-muted);
+  cursor: grab;
+}
+
 /* An icon needs no outline, only room to press it. */
 .icon {
   display: grid;
