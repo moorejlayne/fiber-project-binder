@@ -18,6 +18,10 @@ const Field = ({
   </label>
 )
 
+/** An empty field looks different, so that its placeholder is not taken for an answer. */
+const inputClassName = (isEmpty: boolean, extraClassName = '') =>
+  [styles.input, extraClassName, isEmpty ? styles.empty : ''].filter(Boolean).join(' ')
+
 /** Text on one line, or on several with isMultiline, where the box grows with the text. */
 export const TextField = ({
   label,
@@ -33,7 +37,7 @@ export const TextField = ({
   placeholder?: string
 }) => {
   const shared = {
-    className: styles.input,
+    className: inputClassName(value === '', styles.text),
     value,
     placeholder,
     onChange: (event: { target: { value: string } }) => onChange(event.target.value),
@@ -55,7 +59,7 @@ export const DateField = ({
     <input
       type="date"
       max="9999-12-31"
-      className={styles.input}
+      className={inputClassName(value === null)}
       value={value ?? ''}
       onChange={(event) => onChange(event.target.value || null)}
     />
@@ -81,7 +85,7 @@ export const NumberField = ({
     <Field label={label} isLabelHidden={isLabelHidden}>
       <input
         type="number"
-        className={`${styles.input} ${styles.number}`}
+        className={inputClassName(value === null, styles.number)}
         {...limits}
         value={typedText ?? value ?? ''}
         onChange={(event) => {
@@ -111,7 +115,7 @@ export const SelectField = <Value extends string | null>({
 }) => (
   <Field {...fieldProperties}>
     <select
-      className={styles.input}
+      className={inputClassName(value === null)}
       value={value ?? ''}
       onChange={(event) => onChange((event.target.value || null) as Value)}
     >

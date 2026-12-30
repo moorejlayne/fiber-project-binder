@@ -26,14 +26,28 @@ export const ProjectHeader = ({
   const { changes, change } = useProjectAutosave(loadedProject.id)
   const project = { ...loadedProject, ...changes }
   const title = titleOrPlaceholder(project.title)
-  const fiberField = (
-    <SelectField
-      label="Fiber"
-      emptyLabel="Not set"
-      choiceLabels={fiberLabels}
-      value={project.fiber}
-      onChange={(fiber) => change({ fiber })}
-    />
+  const fiberFields = (
+    <>
+      <SelectField
+        label="Fiber"
+        emptyLabel="Not set"
+        choiceLabels={fiberLabels}
+        value={project.fiber}
+        onChange={(fiber) => change({ fiber })}
+      />
+      <TextField
+        label="Size"
+        value={project.fiber_size}
+        onChange={(size) => change({ fiber_size: size })}
+      />
+      <div className={styles.wide}>
+        <TextField
+          label="Fiber Details"
+          value={project.fiber_details}
+          onChange={(details) => change({ fiber_details: details })}
+        />
+      </div>
+    </>
   )
 
   return (
@@ -80,25 +94,23 @@ export const ProjectHeader = ({
       <div className={styles.details}>
         <TextField
           label="Summary"
-          isLabelHidden
-          placeholder="One line summary"
+          placeholder="Summary"
           value={project.summary}
           onChange={(summary) => change({ summary })}
         />
         <TextField
           label="Description"
-          isLabelHidden
           isMultiline
-          placeholder="Add a longer description…"
+          placeholder="Project description"
           value={project.description}
           onChange={(description) => change({ description })}
         />
-        <div className={styles.row}>
+        <div className={styles.grid}>
           <span className={styles.type}>{projectTypeLabels[project.type]}</span>
           {project.type === ProjectType.weaving ? (
-            <WeavingFields project={loadedProject}>{fiberField}</WeavingFields>
+            <WeavingFields project={loadedProject}>{fiberFields}</WeavingFields>
           ) : (
-            fiberField
+            fiberFields
           )}
         </div>
       </div>
@@ -120,7 +132,7 @@ const WeavingFields = ({
   children,
 }: {
   project: Project
-  /** Shown after the kind. */
+  /** Fields shown between the structure and the kind. */
   children: ReactNode
 }) => {
   const { changes, change } = useWeavingAutosave(project.id)
@@ -128,13 +140,21 @@ const WeavingFields = ({
 
   return (
     <>
+      <div className={styles.wide}>
+        <TextField
+          label="Structure"
+          placeholder="Weaving structure"
+          value={details.structure}
+          onChange={(structure) => change({ structure })}
+        />
+      </div>
+      {children}
       <SelectField
         label="Kind"
         choiceLabels={weavingKindLabels}
         value={details.kind}
         onChange={(kind) => change({ kind })}
       />
-      {children}
       {details.kind === WeavingKind.multiShaft && (
         <NumberField
           label="Shafts"
@@ -162,14 +182,6 @@ const WeavingFields = ({
           />
         </>
       )}
-      <div className={styles.structure}>
-        <TextField
-          label="Structure"
-          placeholder="Weaving structure"
-          value={details.structure}
-          onChange={(structure) => change({ structure })}
-        />
-      </div>
     </>
   )
 }

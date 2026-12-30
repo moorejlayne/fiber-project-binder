@@ -339,6 +339,8 @@ export type Database = {
           description: string
           favorite: boolean
           fiber: Database['public']['Enums']['fiber'] | null
+          fiber_details: string
+          fiber_size: string
           id: string
           owner_id: string
           pdf_export_layouts: NonNullable<Json>
@@ -356,6 +358,8 @@ export type Database = {
           description?: string
           favorite?: boolean
           fiber?: Database['public']['Enums']['fiber'] | null
+          fiber_details?: string
+          fiber_size?: string
           id?: string
           owner_id?: string
           pdf_export_layouts?: NonNullable<Json>
@@ -372,6 +376,8 @@ export type Database = {
           description?: string
           favorite?: boolean
           fiber?: Database['public']['Enums']['fiber'] | null
+          fiber_details?: string
+          fiber_size?: string
           id?: string
           owner_id?: string
           pdf_export_layouts?: NonNullable<Json>

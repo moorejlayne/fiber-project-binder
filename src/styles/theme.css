@@ -3,10 +3,10 @@
  * variable, which says what the color means.
  */
 :root {
-  --cochineal: #9c4f63;
   --indigo: #35496b;
   --logwood: #6b5b7a;
   --madder: #a8443c;
+  --marigold: #e0a526;
   --osage: #c4772e;
   --walnut: #8a6d4b;
   --weld: #8c7a2e;
@@ -21,7 +21,7 @@
   --color-status-in-progress: var(--madder);
   --color-status-completed: var(--weld);
   --color-warning: var(--madder); /* errors, and buttons that permanently remove something */
-  --color-favorite: var(--cochineal);
+  --color-favorite: var(--marigold);
 
   --color-type-weaving: var(--walnut);
   --color-type-spinning: var(--logwood);

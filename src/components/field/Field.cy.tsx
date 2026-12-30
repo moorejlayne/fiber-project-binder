@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { DateField, NumberField, SelectField } from './Field'
+import { DateField, NumberField, SelectField, TextField } from './Field'
 
 const ShaftsField = ({ onChange }: { onChange: (value: number | null) => void }) => {
   const [value, setValue] = useState<number | null>(8)
@@ -16,7 +16,21 @@ const ShaftsField = ({ onChange }: { onChange: (value: number | null) => void })
   )
 }
 
+const TitleField = () => {
+  const [value, setValue] = useState('')
+  return <TextField label="Title" placeholder="Title" value={value} onChange={setValue} />
+}
+
 describe('Fields', () => {
+  it('has a white background only while empty, and a space is not empty', () => {
+    const white = 'rgb(255, 255, 255)'
+    cy.mount(<TitleField />)
+    cy.get('input').should('have.css', 'background-color', white)
+    cy.get('input').type(' ')
+    cy.get('input').blur()
+    cy.get('input').should('not.have.css', 'background-color', white)
+  })
+
   it('never passes on a number that is not allowed, and brings back the last allowed one', () => {
     const onChange = cy.stub()
     cy.mount(<ShaftsField onChange={onChange} />)

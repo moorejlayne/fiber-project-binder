@@ -18,6 +18,8 @@ const scarf = {
   description: '',
   project_date: '2027-01-05',
   fiber: null,
+  fiber_size: '',
+  fiber_details: '',
   favorite: false,
   weaving_details: null,
 }
@@ -50,6 +52,8 @@ describe('Edit project', () => {
     field('Description').type('For winter')
     field('Date').type('2027-02-01')
     field('Fiber').select('Wool')
+    field('Size').type('8/2')
+    field('Fiber Details').type('Undyed')
     cy.get('button[aria-label=Favorite]').click()
     cy.get('button[aria-label=Favorite]').should('have.attr', 'aria-pressed', 'true')
     cy.contains('[role=status]', /^Saved$/).should('be.visible')
@@ -60,6 +64,8 @@ describe('Edit project', () => {
         description: 'For winter',
         project_date: '2027-02-01',
         fiber: Fiber.wool,
+        fiber_size: '8/2',
+        fiber_details: 'Undyed',
         favorite: true,
       })
     })
@@ -87,6 +93,27 @@ describe('Edit project', () => {
         tablet_count: 24,
         holes_per_tablet: 4,
         structure: 'Threaded in',
+      })
+    })
+  })
+
+  it('keeps every field in its place, whatever is chosen', () => {
+    cy.viewport(1100, 700)
+    mountApp('/projects/scarf-id')
+    const positionOf = (label: string) =>
+      field(label).then((input) => {
+        const { left, top } = input.get(0).getBoundingClientRect()
+        return { left, top }
+      })
+    positionOf('Kind').then((kindPosition) => {
+      positionOf('Fiber Details').then((detailsPosition) => {
+        field('Fiber').select('Tencel/Bamboo')
+        field('Structure').type(
+          'A long name for a weaving structure that does not fit in its field',
+        )
+        field('Kind').select('Tablet')
+        positionOf('Fiber Details').should('deep.equal', detailsPosition)
+        positionOf('Kind').should('deep.equal', kindPosition)
       })
     })
   })

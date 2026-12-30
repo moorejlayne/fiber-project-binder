@@ -7,6 +7,8 @@
 
 .label {
   flex: none;
+  /* A page can set this so that the inputs of stacked fields line up. */
+  min-width: var(--field-label-width, auto);
   color: var(--color-ink-muted);
   font-family: var(--font-metadata);
   font-size: 12px;
@@ -21,7 +23,7 @@
   white-space: nowrap;
 }
 
-/* Quiet until used: no border, and a background only when pointed at or focused. */
+/* Quiet: no border, and a background only when empty, pointed at or focused. */
 .input {
   min-width: 0;
   padding: 4px 6px;
@@ -30,19 +32,27 @@
   background: transparent;
   color: inherit;
   font: inherit;
-  field-sizing: content;
 }
 
 /* Lines the text up with the page. */
 .hiddenLabel + .input {
-  flex: 1;
   margin: 0 -6px;
 }
 
+.text {
+  flex: 1;
+}
+
 textarea.input {
+  resize: none;
+  field-sizing: content;
+}
+
+textarea.input:focus {
   resize: vertical;
 }
 
+.empty,
 .input:hover,
 .input:focus {
   background: var(--color-paper-raised);
@@ -54,7 +64,16 @@ textarea.input {
 }
 
 .number {
-  min-width: 4em;
+  width: 5em;
+}
+
+/* Hides the arrows until they are of use. The first rule is for Firefox. */
+.number:not(:focus) {
+  appearance: textfield;
+}
+
+.number:not(:focus)::-webkit-inner-spin-button {
+  appearance: none;
 }
 
 /* Smaller text makes iPhones zoom in on a focused field. */
