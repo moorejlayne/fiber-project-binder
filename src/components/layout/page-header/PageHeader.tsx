@@ -6,12 +6,15 @@ export const PageHeader = ({
   title,
   heading = title,
   showBackLink = false,
+  isTitlePinnedOnSmallScreens = false,
   children,
 }: {
   /** Shown in the browser tab, and as the heading unless there is another. */
   title: string
   heading?: ReactNode
   showBackLink?: boolean
+  /** Keeps the title at the top while the page scrolls. It needs --pinned-title-height. */
+  isTitlePinnedOnSmallScreens?: boolean
   /** Buttons for the right-hand side. */
   children?: ReactNode
 }) => (
@@ -22,9 +25,9 @@ export const PageHeader = ({
         ← Back to projects
       </Link>
     )}
-    <div className={styles.row}>
+    <div className={isTitlePinnedOnSmallScreens ? `${styles.row} ${styles.pinned}` : styles.row}>
       <h1>{heading}</h1>
-      {children}
+      <div className={styles.actions}>{children}</div>
     </div>
   </>
 )

@@ -24,3 +24,31 @@
   min-width: min(100%, 200px);
   overflow-wrap: anywhere;
 }
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Sticky only works within the parent, so the row steps aside and the page becomes the parent. */
+@media (max-width: 760px), (max-height: 700px) {
+  .pinned {
+    display: contents;
+  }
+
+  .pinned h1 {
+    position: sticky;
+    z-index: 1;
+    top: 0;
+    height: var(--pinned-title-height);
+    margin: 0 -24px;
+    padding: 4px 24px;
+    background: var(--color-paper);
+  }
+
+  .pinned .actions {
+    margin: 4px 0 14px;
+  }
+}

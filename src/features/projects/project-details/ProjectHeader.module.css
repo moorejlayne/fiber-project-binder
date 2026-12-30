@@ -6,12 +6,40 @@
   display: grid;
   grid-template-columns: max-content 180px minmax(0, 1fr);
   gap: 4px 14px;
-  margin-bottom: 28px;
+  margin-bottom: 12px;
   --field-label-width: 80px;
 }
 
 .details > * {
   grid-column: 1 / -1;
+}
+
+/* A dot in the status's color, before its name. */
+.status {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: 6px;
+}
+
+.status::before {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--status-color);
+  content: '';
+}
+
+.status[data-status='planning'] {
+  --status-color: var(--color-status-planning);
+}
+
+.status[data-status='inProgress'] {
+  --status-color: var(--color-status-in-progress);
+}
+
+.status[data-status='completed'] {
+  --status-color: var(--color-status-completed);
 }
 
 .row {

@@ -161,6 +161,42 @@ describe('Edit project', () => {
     field('Summary').should('have.value', 'Warm')
   })
 
+  it('opens on the tab for its status, and changing the status opens that tab', () => {
+    cy.intercept('GET', projectRequests, { body: [{ ...scarf, status: ProjectStatus.inProgress }] })
+    mountApp('/projects/scarf-id')
+    const selectedTab = () => cy.get('[role=tab][aria-selected=true]')
+    selectedTab().should('have.text', 'Progress Log')
+    cy.contains('[role=tab]', 'Planning').click()
+    selectedTab().should('have.text', 'Planning')
+    field('Status').should('have.value', ProjectStatus.inProgress)
+    field('Status').select('Completed')
+    selectedTab().should('have.text', 'Completed')
+    cy.wait('@save').its('request.body').should('deep.equal', { status: ProjectStatus.completed })
+    field('Summary').type('Warm').blur()
+    cy.contains('[role=tab]', 'Planning').click()
+    cy.contains('[role=status]', /^Saved$/).should('be.visible')
+    selectedTab().should('have.text', 'Planning')
+  })
+
+  for (const { screen, width, height, areDetailsPinned } of [
+    { screen: 'large', width: 1100, height: 800, areDetailsPinned: true },
+    { screen: 'phone', width: 375, height: 700, areDetailsPinned: false },
+    { screen: 'short', width: 1100, height: 500, areDetailsPinned: false },
+  ])
+    it(`keeps the title and tabs in view on a ${screen} screen`, () => {
+      cy.viewport(width, height)
+      mountApp('/projects/scarf-id')
+      cy.get('[role=tabpanel]').then((panel) => {
+        panel.css('height', 3000)
+      })
+      cy.scrollTo(0, 1500)
+      const topOf = (selector: string) =>
+        cy.get(selector).then((element) => element.get(0).getBoundingClientRect().top)
+      topOf('h1').should('be.within', 0, 60)
+      topOf('[role=tablist]').should('be.within', 40, 400)
+      topOf('textarea').should(areDetailsPinned ? 'be.greaterThan' : 'be.lessThan', 0)
+    })
+
   it('shows no weaving fields for another type of project', () => {
     cy.intercept('GET', projectRequests, { body: [{ ...scarf, type: ProjectType.spinning }] })
     mountApp('/projects/scarf-id')

@@ -1,0 +1,48 @@
+.page {
+  --pinned-title-height: 51px;
+}
+
+/* The negative margins cover the page's side padding, so nothing shows beside what is pinned. */
+.pinned {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  margin: 0 -24px;
+  padding: 12px 24px 0;
+  background: var(--color-paper);
+}
+
+/* Keeps a long description from filling the window. It scrolls instead. */
+.pinned textarea {
+  max-height: calc(5lh + 8px);
+}
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 12px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid var(--color-fiber);
+}
+
+/* On a small screen, only the title (see PageHeader) and the tabs stay, and the rest scrolls away. */
+@media (max-width: 760px), (max-height: 700px) {
+  .pinned {
+    display: contents;
+  }
+
+  .pinned textarea {
+    max-height: none;
+  }
+
+  .tabs {
+    position: sticky;
+    z-index: 1;
+    top: var(--pinned-title-height);
+    margin: 0 -24px 20px;
+    padding: 0 24px;
+    background: var(--color-paper);
+  }
+}

@@ -1,0 +1,30 @@
+.list {
+  display: flex;
+  gap: 22px;
+}
+
+.tab {
+  padding: 10px 0;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--color-ink-muted);
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.tab:hover {
+  color: var(--color-ink);
+}
+
+.tab[aria-selected='true'] {
+  border-bottom-color: var(--color-ink);
+  color: var(--color-ink);
+}
+
+@media (max-width: 760px) {
+  .list {
+    gap: 14px;
+  }
+}

@@ -10,7 +10,7 @@ import {
   weavingDetailColumns,
 } from './projectQueries'
 
-type ProjectChanges = Omit<TablesUpdate<'projects'>, 'id' | 'owner_id'>
+export type ProjectChanges = Omit<TablesUpdate<'projects'>, 'id' | 'owner_id'>
 type WeavingChanges = Omit<TablesUpdate<'weaving_details'>, 'project_id' | 'owner_id'>
 
 /** Every key of a project's unsaved edits starts with this, so deleting it can drop them all. */
