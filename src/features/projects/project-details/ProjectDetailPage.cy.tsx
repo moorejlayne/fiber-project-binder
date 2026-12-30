@@ -1,4 +1,5 @@
 import {
+  cardRequests,
   mountApp,
   projectRequests,
   weavingDetailRequests,
@@ -25,6 +26,10 @@ const scarf = {
 }
 
 const field = (label: string) => cy.contains('label', label).find('input, textarea, select')
+
+beforeEach(() => {
+  cy.intercept('GET', cardRequests, { body: [] })
+})
 
 describe('Edit project', () => {
   beforeEach(() => {
@@ -228,6 +233,29 @@ describe('Edit project', () => {
         cy.contains('a', 'Back to projects').click({ scrollBehavior: false })
         cy.contains('h1', 'My projects').should('be.visible')
       })
+  })
+
+  it('makes the description taller as its text grows, up to four lines', () => {
+    cy.viewport(1100, 900)
+    mountApp('/projects/scarf-id')
+    field('Description').type('{selectall}One')
+    field('Description')
+      .invoke('outerHeight')
+      .then((oneLineHeight) => {
+        field('Description').type('{enter}two{enter}three{enter}four{enter}{enter}')
+        field('Description').should('have.value', 'One\ntwo\nthree\nfour')
+        field('Description')
+          .invoke('outerHeight')
+          .should('be.closeTo', Number(oneLineHeight) + 3 * 21, 1)
+      })
+  })
+
+  it('takes four lines of description in a short window too, and scrolls them', () => {
+    cy.viewport(1100, 600)
+    mountApp('/projects/scarf-id')
+    field('Description').type('{selectall}One{enter}two{enter}three{enter}four{enter}')
+    field('Description').should('have.value', 'One\ntwo\nthree\nfour')
+    field('Description').invoke('outerHeight').should('be.lessThan', 60)
   })
 
   it('shows no weaving fields for another type of project', () => {

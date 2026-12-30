@@ -1,5 +1,7 @@
 import { type ComponentProps, type ReactNode, useState } from 'react'
 import styles from './Field.module.css'
+import { fitToLines } from './fitToLines'
+import { ScrollableTextArea } from './ScrollableTextArea'
 
 type FieldProperties = {
   label: string
@@ -22,29 +24,49 @@ const Field = ({
 const inputClassName = (isEmpty: boolean, extraClassName = '') =>
   [styles.input, extraClassName, isEmpty ? styles.empty : ''].filter(Boolean).join(' ')
 
-/** Text on one line, or on several with isMultiline, where the box grows with the text. */
+/**
+ * Text on one line, or on several with multiline:
+ * - grows: the box gets taller with the text, up to four lines, and takes no more text after that
+ * - scrolls: the box is always six lines tall, and shows the start of the text again when left
+ */
 export const TextField = ({
   label,
   isLabelHidden,
   value,
   onChange,
-  isMultiline = false,
+  multiline,
+  isFocusedAtFirst = false,
   placeholder,
 }: FieldProperties & {
   value: string
   onChange: (value: string) => void
-  isMultiline?: boolean
+  multiline?: 'grows' | 'scrolls'
+  /** For a field that someone just asked for, such as in a card they added. */
+  isFocusedAtFirst?: boolean
   placeholder?: string
 }) => {
   const shared = {
     className: inputClassName(value === '', styles.text),
     value,
     placeholder,
+    autoFocus: isFocusedAtFirst,
     onChange: (event: { target: { value: string } }) => onChange(event.target.value),
   }
   return (
     <Field label={label} isLabelHidden={isLabelHidden}>
-      {isMultiline ? <textarea rows={2} {...shared} /> : <input type="text" {...shared} />}
+      {multiline === undefined && <input type="text" {...shared} />}
+      {multiline === 'grows' && (
+        <ScrollableTextArea
+          rows={4}
+          {...shared}
+          className={`${shared.className} ${styles.growing}`}
+          onChange={(event) => {
+            const text = fitToLines(event.target, value, 4)
+            if (text !== value) onChange(text)
+          }}
+        />
+      )}
+      {multiline === 'scrolls' && <ScrollableTextArea rows={6} {...shared} returnsToTop />}
     </Field>
   )
 }

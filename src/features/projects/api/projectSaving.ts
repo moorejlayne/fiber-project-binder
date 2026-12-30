@@ -1,9 +1,9 @@
-import { notifyManager, type QueryClient, useQueryClient } from '@tanstack/react-query'
+import { useQueryClient } from '@tanstack/react-query'
 import { useAutosave } from '../../../services/autosave/useAutosave'
 import { supabase } from '../../../services/supabase/client'
 import type { TablesUpdate } from '../../../services/supabase/database.types'
+import { updateLoadedData } from './loadedData'
 import {
-  type Project,
   projectListQuery,
   projectQuery,
   sharedDetailColumns,
@@ -16,23 +16,6 @@ type WeavingChanges = Omit<TablesUpdate<'weaving_details'>, 'project_id' | 'owne
 /** Every key of a project's unsaved edits starts with this, so deleting it can drop them all. */
 export const projectSaveKey = (projectId: string) => `projects/${projectId}/`
 
-/**
- * Puts saved values into the loaded project, and waits until the page has them. The unsaved edit is
- * dropped after this, so without the wait the page would show the old values for a moment. A field
- * could then disappear while someone is typing in it.
- */
-const showSaved = async (
-  queryClient: QueryClient,
-  projectId: string,
-  savedValues: Partial<Project>,
-) => {
-  const { queryKey } = projectQuery(projectId)
-  // A reload that started before the save would bring back the old values.
-  await queryClient.cancelQueries({ queryKey, exact: true })
-  queryClient.setQueryData(queryKey, (project) => project && { ...project, ...savedValues })
-  await new Promise<void>((resolve) => notifyManager.schedule(resolve))
-}
-
 /** Saves the fields that every project has. */
 export const useProjectAutosave = (projectId: string) => {
   const queryClient = useQueryClient()
@@ -44,7 +27,11 @@ export const useProjectAutosave = (projectId: string) => {
       .select(sharedDetailColumns)
       .single()
       .throwOnError()
-    await showSaved(queryClient, projectId, data)
+    await updateLoadedData(
+      queryClient,
+      projectQuery(projectId).queryKey,
+      (project) => project && { ...project, ...data },
+    )
     void queryClient.invalidateQueries({ queryKey: projectListQuery.queryKey, exact: true })
   })
 }
@@ -59,6 +46,10 @@ export const useWeavingAutosave = (projectId: string) => {
       .select(weavingDetailColumns)
       .single()
       .throwOnError()
-    await showSaved(queryClient, projectId, { weaving_details: data })
+    await updateLoadedData(
+      queryClient,
+      projectQuery(projectId).queryKey,
+      (project) => project && { ...project, weaving_details: data },
+    )
   })
 }

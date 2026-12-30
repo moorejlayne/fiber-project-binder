@@ -8,8 +8,9 @@ import styles from './Button.module.css'
  * - secondary: outlined, for other actions
  * - tertiary: looks like a link, for minor actions
  * - warning: outlined in red, for anything that permanently removes something
+ * - tile: fills its place in a grid with a dashed outline, for adding a card there
  */
-type ButtonVariant = 'primary' | 'secondary' | 'tertiary' | 'warning'
+type ButtonVariant = 'primary' | 'secondary' | 'tertiary' | 'warning' | 'tile'
 
 type Confirmation = {
   title: string
@@ -30,8 +31,12 @@ type SharedProperties = {
 /** Everything a normal button accepts, such as ref, disabled and aria-label. */
 type NativeProperties = Omit<ComponentProps<'button'>, 'className' | 'onClick'>
 
+/** Shows only the icon. The label is still a tooltip, and what screen readers read. */
+type IconProperties = { icon: ReactNode; children: string } | { icon?: never }
+
 type ButtonProperties = SharedProperties &
   NativeProperties &
+  IconProperties &
   (
     | { onClick?: ComponentProps<'button'>['onClick']; confirmation?: never }
     /** Asks first, and acts only if the answer is yes. */
@@ -46,6 +51,7 @@ export const Button = ({
   confirmation,
   onClick,
   disabled,
+  icon,
   children,
   ...nativeProperties
 }: ButtonProperties) => {
@@ -55,12 +61,13 @@ export const Button = ({
     <>
       <button
         type="button"
+        {...(icon && { title: children as string, 'aria-label': children as string })}
         {...nativeProperties}
-        className={styles[variant]}
+        className={icon ? `${styles[variant]} ${styles.icon}` : styles[variant]}
         disabled={disabled || isBusy}
         onClick={confirmation ? () => setIsConfirming(true) : onClick}
       >
-        {isBusy && busyLabel ? busyLabel : children}
+        {icon ?? (isBusy && busyLabel ? busyLabel : children)}
       </button>
       {confirmation && isConfirming && (
         <ConfirmationDialog

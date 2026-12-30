@@ -10,6 +10,7 @@ import { type Project, projectQuery } from '../api/projectQueries'
 import { useProjectAutosave } from '../api/projectSaving'
 import styles from './ProjectDetailPage.module.css'
 import { ProjectHeader } from './ProjectHeader'
+import { ProjectTabContent } from './tabs/ProjectTabContent'
 
 export const ProjectDetailPage = () => {
   const { projectId = '' } = useParams()
@@ -66,7 +67,7 @@ const ProjectDetails = ({ project: loadedProject }: { project: Project }) => {
         </div>
       </div>
       <TabPanel groupId={tabGroupId} selectedTab={selectedTab}>
-        <StatusMessage>{tabLabels[selectedTab]} details will go here.</StatusMessage>
+        <ProjectTabContent projectId={project.id} tab={selectedTab} />
       </TabPanel>
     </>
   )

@@ -37,7 +37,8 @@
 }
 
 /* Lines the text up with the page. */
-.hiddenLabel + .input {
+.hiddenLabel + .input,
+.hiddenLabel + :has(> .text) {
   margin: 0 -6px;
 }
 
@@ -45,13 +46,10 @@
   flex: 1;
 }
 
-textarea.input {
-  resize: none;
+/* Four lines and the padding. Browsers without field-sizing always show all four. */
+.growing {
+  max-height: calc(4lh + 8px);
   field-sizing: content;
-}
-
-textarea.input:focus {
-  resize: vertical;
 }
 
 /*
