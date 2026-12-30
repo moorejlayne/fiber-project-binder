@@ -96,9 +96,10 @@ export const Calculations = ({ project }: { project: Project }) => {
     <Section title="Calculations">
       <div className={styles.inputs}>
         <div className={`${styles.column} ${styles.loom}`}>
+          {inputField('ppi', perInch)}
           {inputField('length_on_loom_in', loomSize)}
           {inputField('picks_per_project', wholeNumber)}
-          {inputField('ppi', perInch)}
+          {inputField('sett_epi', perInch)}
           {inputField('width_on_loom_in', loomSize)}
           {inputField('total_ends', wholeNumber, {
             label:
@@ -106,7 +107,6 @@ export const Calculations = ({ project }: { project: Project }) => {
                 ? 'Total ends (tablets × holes)'
                 : inputLabels.total_ends,
           })}
-          {inputField('sett_epi', perInch)}
         </div>
         <div className={styles.column}>
           {inputField('project_count', wholeNumber)}
