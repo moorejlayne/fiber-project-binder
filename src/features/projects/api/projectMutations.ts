@@ -3,6 +3,7 @@ import { generateKeyBetween } from 'fractional-indexing'
 import { ProjectType } from '../../../enums/projectType'
 import { useAutosaveStore } from '../../../services/autosave/useAutosave'
 import { supabase } from '../../../services/supabase/client'
+import { libraryQuery } from '../../yarn-library/api/libraryQueries'
 import { removeUnusedFilesQuietly } from './photos/unusedFiles'
 import { detailColumns, projectListQuery, projectQuery, reloadProjectList } from './projectQueries'
 import { projectSaveKey } from './projectSaving'
@@ -67,6 +68,8 @@ export const useDeleteProject = (projectId: string, onDeleted: () => void) => {
         projects?.filter((project) => project.id !== projectId),
       )
       reloadProjectList(queryClient)
+      // It says how many projects use each yarn.
+      void queryClient.invalidateQueries({ queryKey: libraryQuery.queryKey })
       queryClient.removeQueries({ queryKey: projectQuery(projectId).queryKey })
     },
   })

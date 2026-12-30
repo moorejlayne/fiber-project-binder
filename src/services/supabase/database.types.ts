@@ -630,6 +630,10 @@ export type Database = {
         }
         Returns: undefined
       }
+      add_project_yarn_to_library: {
+        Args: { fields: Json; from_project_yarn_id: string; new_id: string }
+        Returns: undefined
+      }
       add_wif_card: {
         Args: {
           card_id: string
@@ -647,6 +651,16 @@ export type Database = {
           wif_text: string
         }
         Returns: undefined
+      }
+      add_yarn_option: {
+        Args: {
+          custom_fields?: Json
+          from_library_yarn_id?: string
+          new_id: string
+          option_sort_key: string
+          to_project_id: string
+        }
+        Returns: string
       }
       import_library_yarns: {
         Args: { added: Json; removed: string[]; updated: Json }

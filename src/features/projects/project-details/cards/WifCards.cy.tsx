@@ -149,8 +149,11 @@ describe('WIF cards', () => {
     cy.intercept('POST', addWifCardRequests, { statusCode: 204, delay: 200 }).as('add')
     showProject([])
     section('Brainstorming').contains('button', 'Add or drop images or WIFs').should('be.visible')
+    // Yarn options has a list of its own, which can appear at any moment.
+    section('Brainstorming').contains('button', 'Add yarn').should('be.visible')
     section('Brainstorming')
       .find('ul')
+      .first()
       .selectFile(wifFile(twillWif, 'twill.wif'), { action: 'drag-drop' })
     section('Brainstorming').contains('button', 'Adding…').should('be.disabled')
     cy.wait('@add').its('request.body.section').should('equal', CardSection.brainstorming)

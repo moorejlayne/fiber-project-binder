@@ -10,6 +10,7 @@ import { cardsQuery } from '../../api/cardQueries'
 import type { Project } from '../../api/projectQueries'
 import { Calculations } from '../calculations/Calculations'
 import { CardList } from '../cards/CardList'
+import { YarnOptions } from '../yarns/YarnOptions'
 import { Finishing } from '../finishing/Finishing'
 
 /** What the tab for a status shows. */
@@ -30,6 +31,7 @@ export const ProjectTabContent = ({ project, tab }: { project: Project; tab: Pro
       <>
         <Section title="Brainstorming">
           {cardsIn(CardSection.brainstorming, CardKind.note, CardKind.image, CardKind.wif)}
+          <YarnOptions projectId={project.id} />
         </Section>
         {project.type === ProjectType.weaving && <Calculations project={project} />}
         <Section title="Final Design">

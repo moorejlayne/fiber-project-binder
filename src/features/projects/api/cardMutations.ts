@@ -1,6 +1,5 @@
 import { type QueryClient, useMutation, useQueryClient } from '@tanstack/react-query'
 import { generateKeyBetween } from 'fractional-indexing'
-import { useMemo, useSyncExternalStore } from 'react'
 import { CardKind } from '../../../enums/cardKind'
 import type { CardSection } from '../../../enums/cardSection'
 import { useAutosave, useAutosaveStore } from '../../../services/autosave/useAutosave'
@@ -8,7 +7,8 @@ import { supabase } from '../../../services/supabase/client'
 import { type Card, cardColumns, cardsQuery } from './cardQueries'
 import { updateLoadedData } from './loadedData'
 import { projectSaveKey } from './projectSaving'
-import { compareSortKeys, getMovedSortKey } from './sortKeys'
+import { getMovedSortKey } from './sortKeys'
+import { useSortedItems } from './useSortedItems'
 
 /** Starts with the project's key, so deleting the project drops its cards' unsaved edits too. */
 export const cardSaveKey = (projectId: string, cardId: string) =>
@@ -79,25 +79,8 @@ export const useCardAutosave = (projectId: string, cardId: string) => {
 }
 
 /** The cards in their order, including moves that are not saved yet. */
-export const useSortedCards = (projectId: string, cards: Card[]) => {
-  const autosaveStore = useAutosaveStore()
-  // One text for all the sort keys, so that React can tell whether any of them changed.
-  const sortKeys = useSyncExternalStore(autosaveStore.subscribe, () =>
-    JSON.stringify(
-      cards.map(
-        ({ id, sort_key }) =>
-          (autosaveStore.getChanges(cardSaveKey(projectId, id)) as CardChanges).sort_key ??
-          sort_key,
-      ),
-    ),
-  )
-  return useMemo(() => {
-    const currentSortKeys = JSON.parse(sortKeys) as string[]
-    return cards
-      .map((card, index) => ({ ...card, sort_key: currentSortKeys[index] ?? card.sort_key }))
-      .sort(compareSortKeys)
-  }, [cards, sortKeys])
-}
+export const useSortedCards = (projectId: string, cards: Card[]) =>
+  useSortedItems(cards, (card) => cardSaveKey(projectId, card.id))
 
 /** Moves a card to another place among the sorted cards of its section, and saves that. */
 export const useMoveCard = (projectId: string) => {

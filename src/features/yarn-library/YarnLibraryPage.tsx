@@ -1,9 +1,13 @@
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
+import { Button } from '../../components/button/Button'
+import { CardGrid, CardTile } from '../../components/card/Card'
 import { PageHeader } from '../../components/layout/page-header/PageHeader'
 import { StatusMessage } from '../../components/layout/messages/StatusMessage'
 import { libraryQuery } from './api/libraryQueries'
+import { LibraryYarnCard } from './catalog/LibraryYarnCard'
 import { YarnSections } from './catalog/YarnSections'
+import { YarnDialog } from './editing/YarnDialog'
 import { ImportButton, type ImportResult } from './import/ImportButton'
 
 export const YarnLibraryPage = () => {
@@ -27,5 +31,25 @@ const LibraryContent = () => {
   if (isLoadingError) return <StatusMessage isError>Your yarns could not be loaded.</StatusMessage>
   if (!yarns) return <StatusMessage>Loading…</StatusMessage>
 
-  return <YarnSections yarns={yarns.filter(({ hidden_at }) => !hidden_at)} />
+  return (
+    <YarnSections
+      yarns={yarns}
+      renderYarn={(yarn, isLineShown) => <LibraryYarnCard yarn={yarn} isLineShown={isLineShown} />}
+      addCustomYarn={<AddCustomYarn />}
+    />
+  )
+}
+
+const AddCustomYarn = () => {
+  const [isAdding, setIsAdding] = useState(false)
+  return (
+    <CardGrid isCompact>
+      <CardTile>
+        <Button variant="tile" onClick={() => setIsAdding(true)}>
+          + Add custom yarn
+        </Button>
+      </CardTile>
+      {isAdding && <YarnDialog onClose={() => setIsAdding(false)} />}
+    </CardGrid>
+  )
 }

@@ -26,6 +26,12 @@
   background: var(--color-paper-raised);
 }
 
+/* Something that opens from a card goes over the cards after it. */
+.card:hover,
+.card:focus-within {
+  z-index: 1;
+}
+
 .lifted {
   box-shadow: 0 6px 18px rgb(from var(--color-ink) r g b / 25%);
 }
