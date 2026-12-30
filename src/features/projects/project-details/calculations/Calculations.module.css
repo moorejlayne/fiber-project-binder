@@ -2,7 +2,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
-  gap: 20px 24px;
+  gap: 20px 56px;
   margin-bottom: 24px;
 }
 
@@ -14,18 +14,8 @@
   gap: 4px;
 }
 
-/* Wide enough for the note on tablets, so that showing it moves nothing. */
 .loom {
   --field-label-width: 222px;
-
-  width: 420px;
-  max-width: 100%;
-}
-
-.fieldWithNote {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
 }
 
 .results {

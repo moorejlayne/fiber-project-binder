@@ -136,6 +136,23 @@ describe('Calculations', () => {
     widthField().should('have.value', '22.22').and('have.css', 'font-style', 'italic')
   })
 
+  for (const kind of [WeavingKind.multiShaft, WeavingKind.tablet])
+    it(`spaces the three columns equally, for ${kind}`, () => {
+      showProject({ ...towelDetails, kind })
+      const boxOf = (element: JQuery) => element.get(0).getBoundingClientRect()
+      field('Sett (epi)').then((firstColumnInput) => {
+        field('Loom waste (in)').then((secondColumnInput) => {
+          cy.contains('label', 'Loom waste (in)').then((secondColumnLabel) => {
+            cy.contains('th', 'Length').then((tableTitle) => {
+              const firstGap = boxOf(secondColumnLabel).left - boxOf(firstColumnInput).right
+              const secondGap = boxOf(tableTitle).left - boxOf(secondColumnInput).right
+              expect(firstGap).to.be.closeTo(secondGap, 1)
+            })
+          })
+        })
+      })
+    })
+
   it('keeps take-up and shrinkage beside the other inputs', () => {
     showProject(towelDetails)
     field('Length of project on loom (in)').then((loomField) => {
@@ -169,10 +186,10 @@ describe('Calculations', () => {
 
   it('explains total ends only for tablet weaving', () => {
     showProject({ ...towelDetails, kind: WeavingKind.tablet })
-    cy.contains('= tablets × holes').should('be.visible')
+    cy.contains('Total ends (tablets × holes)').should('be.visible')
     cy.contains('button', 'Details').click()
     cy.contains('label', 'Kind').find('select').select('Inkle')
-    cy.contains('= tablets × holes').should('not.exist')
+    cy.contains('Total ends (tablets × holes)').should('not.exist')
   })
 
   it('is only for weaving', () => {

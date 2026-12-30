@@ -61,10 +61,10 @@ export const Calculations = ({ project }: { project: Project }) => {
   const inputField = (
     input: CalculationInput,
     limits: { min: number; max: number; step?: string },
-    isLabelHidden = false,
+    { label = inputLabels[input], isLabelHidden = false } = {},
   ) => (
     <NumberField
-      label={inputLabels[input]}
+      label={label}
       isLabelHidden={isLabelHidden}
       {...limits}
       value={
@@ -100,12 +100,12 @@ export const Calculations = ({ project }: { project: Project }) => {
           {inputField('picks_per_project', wholeNumber)}
           {inputField('ppi', perInch)}
           {inputField('width_on_loom_in', loomSize)}
-          <div className={styles.fieldWithNote}>
-            {inputField('total_ends', wholeNumber)}
-            {details.kind === WeavingKind.tablet && (
-              <span className={styles.note}>= tablets × holes</span>
-            )}
-          </div>
+          {inputField('total_ends', wholeNumber, {
+            label:
+              details.kind === WeavingKind.tablet
+                ? 'Total ends (tablets × holes)'
+                : inputLabels.total_ends,
+          })}
           {inputField('sett_epi', perInch)}
         </div>
         <div className={styles.column}>
@@ -120,15 +120,15 @@ export const Calculations = ({ project }: { project: Project }) => {
             {
               title: 'Length',
               fields: [
-                inputField('length_take_up_pct', percentage, true),
-                inputField('length_shrinkage_pct', percentage, true),
+                inputField('length_take_up_pct', percentage, { isLabelHidden: true }),
+                inputField('length_shrinkage_pct', percentage, { isLabelHidden: true }),
               ],
             },
             {
               title: 'Width',
               fields: [
-                inputField('width_take_up_pct', percentage, true),
-                inputField('width_shrinkage_pct', percentage, true),
+                inputField('width_take_up_pct', percentage, { isLabelHidden: true }),
+                inputField('width_shrinkage_pct', percentage, { isLabelHidden: true }),
               ],
             },
           ]}
