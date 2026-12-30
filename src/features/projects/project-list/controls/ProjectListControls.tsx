@@ -3,6 +3,7 @@ import { ChipGroup } from '../../../../components/chips/ChipGroup'
 import { ProjectStatus } from '../../../../enums/projectStatus'
 import { ProjectType } from '../../../../enums/projectType'
 import type { WeavingKind } from '../../../../enums/weavingKind'
+import { toggleChoice } from '../../../../services/storage/useStoredChoices'
 import {
   fiberLabels,
   projectStatusLabels,
@@ -49,9 +50,6 @@ const offeredSortLabels = (filteredKinds: WeavingKind[]) =>
       .map((sort) => [sort, sortLabels[sort]]),
   ) as Partial<Record<ProjectSort, string>>
 
-const toggle = <Choice,>(choices: Choice[], choice: Choice) =>
-  choices.includes(choice) ? choices.filter((other) => other !== choice) : [...choices, choice]
-
 /** Filters the project list, and sorts each type of project in it. */
 export const ProjectListControls = ({
   choices: { sort, setSort, filters, setFilters },
@@ -67,19 +65,19 @@ export const ProjectListControls = ({
       choiceLabels={statusFilterLabels}
       dotColors={statusFilterColors}
       pressedChoices={filters.status}
-      onPress={(status) => setFilters({ status: toggle(filters.status, status) })}
+      onPress={(status) => setFilters({ status: toggleChoice(filters.status, status) })}
     />
     <ChipGroup
       label="Weaving type"
       choiceLabels={weavingKindLabels}
       pressedChoices={filters.weavingKind}
-      onPress={(kind) => setFilters({ weavingKind: toggle(filters.weavingKind, kind) })}
+      onPress={(kind) => setFilters({ weavingKind: toggleChoice(filters.weavingKind, kind) })}
     />
     <ChipGroup
       label="Fiber"
       choiceLabels={fiberLabels}
       pressedChoices={filters.fiber}
-      onPress={(fiber) => setFilters({ fiber: toggle(filters.fiber, fiber) })}
+      onPress={(fiber) => setFilters({ fiber: toggleChoice(filters.fiber, fiber) })}
     />
     {hasSeveralTypes && (
       <ChipGroup
@@ -87,7 +85,7 @@ export const ProjectListControls = ({
         choiceLabels={projectTypeLabels}
         dotColors={projectTypeColors}
         pressedChoices={filters.type}
-        onPress={(type) => setFilters({ type: toggle(filters.type, type) })}
+        onPress={(type) => setFilters({ type: toggleChoice(filters.type, type) })}
       />
     )}
     {/* Always there, so that the projects do not move when a filter is chosen. */}

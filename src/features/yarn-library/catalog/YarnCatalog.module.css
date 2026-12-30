@@ -1,0 +1,8 @@
+.controls {
+  --field-label-width: 100px;
+
+  display: grid;
+  gap: 10px;
+  max-width: 760px;
+  margin-bottom: 28px;
+}

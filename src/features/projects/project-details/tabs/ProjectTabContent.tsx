@@ -33,14 +33,14 @@ export const ProjectTabContent = ({ project, tab }: { project: Project; tab: Pro
         </Section>
         {project.type === ProjectType.weaving && <Calculations project={project} />}
         <Section title="Final Design">
-          <Section title="Notes" isSubsection>
+          <Section title="Notes" level={3}>
             {cardsIn(CardSection.finalNotes, CardKind.note)}
           </Section>
-          <Section title="Mockup" isSubsection>
+          <Section title="Mockup" level={3}>
             {cardsIn(CardSection.finalMockups, CardKind.image)}
           </Section>
           {project.type === ProjectType.weaving && (
-            <Section title="WIF" isSubsection>
+            <Section title="WIF" level={3}>
               {cardsIn(CardSection.finalWifs, CardKind.wif)}
             </Section>
           )}

@@ -32,7 +32,8 @@
 
 /* The buttons are beside the title, which leaves more height for the content. */
 .window h2 {
-  margin: 0 90px 0 0;
+  /* Two buttons fit there. */
+  margin: 0 260px 0 0;
 }
 
 .window .actions {

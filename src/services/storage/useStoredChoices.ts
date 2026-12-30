@@ -20,3 +20,7 @@ export const useStoredChoices = <Choice extends string>(
   }
   return [choices, storeChoices] as const
 }
+
+/** Adds a choice, or takes it away if it is already there. */
+export const toggleChoice = <Choice>(choices: Choice[], choice: Choice) =>
+  choices.includes(choice) ? choices.filter((other) => other !== choice) : [...choices, choice]

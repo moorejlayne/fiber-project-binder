@@ -70,8 +70,8 @@ describe('Calculations', () => {
     field('Total ends').should('be.visible')
     cy.contains('h2 button', 'Calculations').click()
     cy.contains('h2 button', 'Calculations').should('have.attr', 'aria-expanded', 'false')
-    field('Total ends').should('not.be.visible')
-    cy.contains('dt', 'Total warp length').should('not.be.visible')
+    cy.contains('label', 'Total ends').should('not.exist')
+    cy.contains('dt', 'Total warp length').should('not.exist')
   })
 
   it('shows the inputs and results', () => {

@@ -20,6 +20,7 @@ export const fiberLabels: Record<Fiber, string> = {
   [Fiber.tencelBamboo]: 'Tencel/Bamboo',
   [Fiber.wool]: 'Wool',
   [Fiber.silk]: 'Silk',
+  [Fiber.linen]: 'Linen',
   [Fiber.mixed]: 'Mixed',
   [Fiber.other]: 'Other',
 }

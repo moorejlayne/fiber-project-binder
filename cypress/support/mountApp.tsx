@@ -12,6 +12,8 @@ export const addImageCardRequests = 'http://127.0.0.1:54321/rest/v1/rpc/add_imag
 export const photoRequests = 'http://127.0.0.1:54321/rest/v1/photos*'
 export const addWifCardRequests = 'http://127.0.0.1:54321/rest/v1/rpc/add_wif_card*'
 export const wifRequests = 'http://127.0.0.1:54321/rest/v1/wifs*'
+export const libraryRequests = 'http://127.0.0.1:54321/rest/v1/library_yarns*'
+export const importRequests = 'http://127.0.0.1:54321/rest/v1/rpc/import_library_yarns*'
 /** Uploads, deletions and links of photo files. */
 export const storageRequests = 'http://127.0.0.1:54321/storage/v1/object/**'
 

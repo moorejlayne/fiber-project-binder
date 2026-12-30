@@ -32,7 +32,7 @@ export const Finishing = ({ project }: { project: Project }) => {
 
   return (
     <Section title="Finishing">
-      <Section title="Wet finishing process" isSubsection>
+      <Section title="Wet finishing process" level={3}>
         <div className={styles.process}>
           <Card element="div">
             <TextField
@@ -47,7 +47,7 @@ export const Finishing = ({ project }: { project: Project }) => {
           </Card>
         </div>
       </Section>
-      <Section title="Measurements" isSubsection>
+      <Section title="Measurements" level={3}>
         <FieldTable
           columnTitles={['Pre-finish', 'Post-finish']}
           rows={measurements.map(({ name, beforeColumn, afterColumn }) => ({
