@@ -68,4 +68,30 @@ describe('Fields', () => {
       expect(onChange).to.have.been.calledThrice.and.always.have.been.calledWith(null)
     })
   })
+
+  it('fits a drop-down to the chosen word, and keeps room for the longest', () => {
+    const choiceLabels = { short: 'Silk', long: 'A much longer choice' }
+    const mountChoice = (value: keyof typeof choiceLabels) =>
+      cy.mount(
+        <div style={{ display: 'inline-block' }} data-cy="room">
+          <SelectField
+            label="Fiber"
+            choiceLabels={choiceLabels}
+            value={value}
+            onChange={() => {}}
+          />
+        </div>,
+      )
+    const widthOf = (selector: string) =>
+      cy.get(selector).then((element) => element.get(0).getBoundingClientRect().width)
+
+    mountChoice('long')
+    widthOf('select').then((longWidth) => {
+      widthOf('[data-cy=room]').then((roomWidth) => {
+        mountChoice('short')
+        widthOf('select').should('be.lessThan', longWidth / 2)
+        widthOf('[data-cy=room]').should('equal', roomWidth)
+      })
+    })
+  })
 })

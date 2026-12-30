@@ -52,6 +52,29 @@ textarea.input:focus {
   resize: vertical;
 }
 
+/*
+ * The drop-down is as wide as the chosen word, so its arrow stays beside it. The invisible labels keep
+ * room for the longest choice, so that nothing after the field moves.
+ */
+.choice {
+  display: grid;
+  justify-items: start;
+}
+
+/* Browsers add 4px before the text of a drop-down. */
+.choice select {
+  padding-left: 2px;
+  field-sizing: content;
+}
+
+.choiceWidth {
+  height: 0;
+  padding-right: 36px;
+  overflow: hidden;
+  visibility: hidden;
+  white-space: nowrap;
+}
+
 .empty,
 .input:hover,
 .input:focus {
@@ -78,7 +101,8 @@ textarea.input:focus {
 
 /* Smaller text makes iPhones zoom in on a focused field. */
 @media (pointer: coarse) {
-  .input {
+  .input,
+  .choiceWidth {
     font-size: max(16px, 1em);
   }
 }

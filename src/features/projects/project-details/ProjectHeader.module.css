@@ -1,18 +1,36 @@
+/*
+ * The rows share their columns, so fields and their inputs line up, also with the summary and
+ * description. The first column fits its longest choice, whatever is chosen.
+ */
 .details {
   display: grid;
-  gap: 4px;
+  grid-template-columns: max-content 180px minmax(0, 1fr);
+  gap: 4px 14px;
   margin-bottom: 28px;
   --field-label-width: 80px;
 }
 
-/* Fixed columns, so that no choice or text moves another field. */
-.grid {
+.details > * {
+  grid-column: 1 / -1;
+}
+
+.row {
   display: grid;
-  grid-template-columns: 150px minmax(0, 1.7fr) 180px minmax(0, 0.6fr) minmax(0, 1.4fr);
+  grid-template-columns: subgrid;
   align-items: baseline;
-  gap: 6px 14px;
-  margin-top: 4px;
-  --field-label-width: auto;
+}
+
+/* As wide as the longest label in the column. */
+.row > :nth-child(2) {
+  --field-label-width: 65px;
+}
+
+.row > :nth-child(3) {
+  --field-label-width: 116px;
+}
+
+.restOfRow {
+  grid-column: 2 / -1;
 }
 
 .type {
@@ -21,13 +39,21 @@
   font-size: 12px;
 }
 
-@media (max-width: 900px) {
-  .grid {
-    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+@media (max-width: 760px) {
+  .details {
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  .type,
-  .wide {
-    grid-column: 1 / -1;
+  .details,
+  .row > :nth-child(n) {
+    --field-label-width: 116px;
+  }
+
+  .row {
+    row-gap: 4px;
+  }
+
+  .restOfRow {
+    grid-column: auto;
   }
 }

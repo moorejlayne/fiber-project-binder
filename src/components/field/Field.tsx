@@ -114,17 +114,24 @@ export const SelectField = <Value extends string | null>({
   emptyLabel?: string
 }) => (
   <Field {...fieldProperties}>
-    <select
-      className={inputClassName(value === null)}
-      value={value ?? ''}
-      onChange={(event) => onChange((event.target.value || null) as Value)}
-    >
-      {emptyLabel && <option value="">{emptyLabel}</option>}
-      {Object.entries<string>(choiceLabels).map(([choice, choiceLabel]) => (
-        <option key={choice} value={choice}>
+    <span className={styles.choice}>
+      <select
+        className={inputClassName(value === null)}
+        value={value ?? ''}
+        onChange={(event) => onChange((event.target.value || null) as Value)}
+      >
+        {emptyLabel && <option value="">{emptyLabel}</option>}
+        {Object.entries<string>(choiceLabels).map(([choice, choiceLabel]) => (
+          <option key={choice} value={choice}>
+            {choiceLabel}
+          </option>
+        ))}
+      </select>
+      {Object.values<string>(choiceLabels).map((choiceLabel) => (
+        <span key={choiceLabel} className={styles.choiceWidth} aria-hidden="true">
           {choiceLabel}
-        </option>
+        </span>
       ))}
-    </select>
+    </span>
   </Field>
 )

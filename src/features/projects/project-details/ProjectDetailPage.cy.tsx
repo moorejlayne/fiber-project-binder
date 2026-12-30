@@ -105,7 +105,7 @@ describe('Edit project', () => {
         const { left, top } = input.get(0).getBoundingClientRect()
         return { left, top }
       })
-    positionOf('Kind').then((kindPosition) => {
+    positionOf('Size').then((sizePosition) => {
       positionOf('Fiber Details').then((detailsPosition) => {
         field('Fiber').select('Tencel/Bamboo')
         field('Structure').type(
@@ -113,7 +113,7 @@ describe('Edit project', () => {
         )
         field('Kind').select('Tablet')
         positionOf('Fiber Details').should('deep.equal', detailsPosition)
-        positionOf('Kind').should('deep.equal', kindPosition)
+        positionOf('Size').should('deep.equal', sizePosition)
       })
     })
   })
