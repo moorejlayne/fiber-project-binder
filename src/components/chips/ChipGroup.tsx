@@ -11,8 +11,8 @@ export const ChipGroup = <Choice extends string>({
   onPress,
 }: {
   label: string
-  /** The text for each choice, in the order to show them. */
-  choiceLabels: Record<Choice, string>
+  /** The text for each choice, in the order to show them. A choice without one is not shown. */
+  choiceLabels: Partial<Record<Choice, string>>
   /** Shows a dot before each choice, in the color it has elsewhere. */
   dotColors?: Record<Choice, string>
   pressedChoices: Choice[]
