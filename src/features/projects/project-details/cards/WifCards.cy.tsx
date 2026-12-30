@@ -34,7 +34,6 @@ const scarf = {
   fiber_details: '',
   favorite: false,
   weaving_details: null,
-  wifs: [{ id: 'twill-wif' }],
 }
 
 const makeWifCard = (id: string, sortKey: string, cardSection: CardSection, counts = {}) => ({
@@ -260,18 +259,20 @@ describe('WIF cards', () => {
     cy.get('@save.all').should('have.length', 1)
   })
 
-  it('start with the first as the cover of a project without images', () => {
-    cy.intercept('GET', wifRequests, { body: { wif_text: twillWif } })
-    cy.intercept('PATCH', projectRequests, (request) => {
-      request.reply({ body: { ...scarf, ...request.body } })
-    }).as('save')
-    showProject([twill, plain])
-    coverButton(1).should('have.attr', 'aria-pressed', 'false')
-    // Choosing it keeps it the cover when images are added.
-    coverButton(0).should('have.attr', 'aria-pressed', 'true').click()
-    cy.wait('@save')
-      .its('request.body')
-      .should('deep.equal', { cover_photo_id: null, cover_wif_id: 'twill-wif' })
+  it('show which one the database made the cover when the first is added', () => {
+    let coverWifId: string | null = null
+    cy.intercept('POST', addWifCardRequests, (request) => {
+      coverWifId = request.body.wif_id
+      request.reply({ statusCode: 204 })
+    })
+    showProject([])
+    cy.intercept('GET', projectRequests, (request) => {
+      request.reply([{ ...scarf, cover_wif_id: coverWifId }])
+    })
+    section('WIF')
+      .find('input[type=file]')
+      .selectFile(wifFile(twillWif, 'twill.wif'), { force: true })
+    coverButton(0).should('have.attr', 'aria-pressed', 'true')
   })
 
   it('are deleted with their file', () => {

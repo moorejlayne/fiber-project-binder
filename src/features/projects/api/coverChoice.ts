@@ -6,19 +6,17 @@ import { useProjectAutosave } from './projectSaving'
 
 /**
  * Whether an image or a WIF is its project's cover, and ways to change that. The database makes the first
- * image added the cover if none is chosen, and picks another when the cover is deleted. A project without
- * a cover shows its first WIF.
+ * one added the cover, and picks another when the cover is deleted.
  */
 export const useCoverChoice = (projectId: string, kind: FileKind, fileId: string) => {
   const { data: project } = useQuery(projectQuery(projectId))
   const { changes, change } = useProjectAutosave(projectId)
   const { cover_photo_id, cover_wif_id } = { ...project, ...changes }
-  const chosenId = cover_photo_id ?? cover_wif_id
+  const isCover = (cover_photo_id ?? cover_wif_id) === fileId
   return {
-    isCover: fileId === (chosenId ?? project?.wifs[0]?.id),
+    isCover,
     chooseCover: () => {
-      // The first WIF can still be chosen, so that an image added later does not take its place.
-      if (chosenId !== fileId)
+      if (!isCover)
         change({
           cover_photo_id: kind === CardKind.image ? fileId : null,
           cover_wif_id: kind === CardKind.wif ? fileId : null,

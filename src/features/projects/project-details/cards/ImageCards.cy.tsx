@@ -26,7 +26,6 @@ const scarf = {
   fiber_details: '',
   favorite: false,
   weaving_details: null,
-  wifs: [],
 }
 
 const makeImage = (id: string, body: string, sortKey: string, cardSection: CardSection) => ({

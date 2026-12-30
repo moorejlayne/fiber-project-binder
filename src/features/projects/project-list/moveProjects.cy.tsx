@@ -12,7 +12,6 @@ const makeProject = (title: string, sortKey: string, details: object = {}) => ({
   fiber: null,
   favorite: false,
   sort_key: sortKey,
-  wifs: [],
   weaving_details: null,
   ...details,
 })

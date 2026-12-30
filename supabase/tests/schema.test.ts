@@ -314,16 +314,18 @@ const addImageCard = async (projectId: string, section = 'progressImages', name 
 const getCover = async (projectId: string) =>
   (await firstRow('select cover_photo_id from projects where id=$1', [projectId])).cover_photo_id
 
-/** A test is one transaction, so its photos would all be from the same moment. */
-const setTimesAdded = async (photoIds: string[]) => {
+/** A test is one transaction, so its files would all be from the same moment. */
+const setTimesAdded = async (fileIds: string[]) => {
   await database.query('reset role')
-  await database.query('alter table photos disable trigger touch')
-  for (const [index, photoId] of photoIds.entries())
-    await database.query(
-      `update photos set updated_at = now() + $1 * interval '1 minute' where id=$2`,
-      [index, photoId],
-    )
-  await database.query('alter table photos enable trigger touch')
+  for (const tableName of ['photos', 'wifs']) {
+    await database.query(`alter table ${tableName} disable trigger touch`)
+    for (const [index, fileId] of fileIds.entries())
+      await database.query(
+        `update ${tableName} set updated_at = now() + $1 * interval '1 minute' where id=$2`,
+        [index, fileId],
+      )
+    await database.query(`alter table ${tableName} enable trigger touch`)
+  }
   await as(OWNER)
 }
 
@@ -351,7 +353,7 @@ test('the first image added is the cover until another is chosen or it is delete
   assert.equal(await getCover(projectId), null)
 })
 
-test('a WIF chosen as the cover stays it until it is deleted, and then the first image is', async () => {
+test('WIF files and images follow the same rules as covers', async () => {
   const projectId = await createProject()
   const addWif = async () =>
     (
@@ -360,33 +362,35 @@ test('a WIF chosen as the cover stays it until it is deleted, and then the first
         [projectId],
       )
     ).id
-  const choose = (wifId: string) =>
-    database.query('update projects set cover_photo_id=null, cover_wif_id=$1 where id=$2', [
-      wifId,
-      projectId,
-    ])
-  const getCoverWif = async () =>
-    (await firstRow('select cover_wif_id from projects where id=$1', [projectId])).cover_wif_id
-  const chosenWifId = await addWif()
-  const otherWifId = await addWif()
-  await choose(chosenWifId)
-  const photoId = (await addImageCard(projectId, 'completedImages', 'first')).photo_id
-  assert.equal(await getCover(projectId), null)
+  const addPhoto = async (name: string) =>
+    (await addImageCard(projectId, 'completedImages', name)).photo_id
+  const getCovers = async () => {
+    const project = await firstRow('select * from projects where id=$1', [projectId])
+    return { photo: project.cover_photo_id, wif: project.cover_wif_id }
+  }
+  const firstWifId = await addWif()
+  const photoId = await addPhoto('first')
+  const secondWifId = await addWif()
+  const lastPhotoId = await addPhoto('last')
+  await setTimesAdded([firstWifId, photoId, secondWifId, lastPhotoId])
+  assert.deepEqual(await getCovers(), { photo: null, wif: firstWifId })
   await rejects(
     () => database.query('update projects set cover_photo_id=$1 where id=$2', [photoId, projectId]),
     /projects_one_cover/,
   )
 
-  await database.query('delete from wifs where id=$1', [otherWifId])
-  assert.equal(await getCoverWif(), chosenWifId)
-  await database.query('delete from wifs where id=$1', [chosenWifId])
-  assert.deepEqual([await getCoverWif(), await getCover(projectId)], [null, photoId])
-
-  // Deleting an image leaves a chosen WIF alone, and deleting the project takes everything.
-  const lastWifId = await addWif()
-  await choose(lastWifId)
+  // Each deleted cover gives way to the next one added, of either kind.
+  await database.query('delete from wifs where id=$1', [firstWifId])
+  assert.deepEqual(await getCovers(), { photo: photoId, wif: null })
   await database.query('delete from photos where id=$1', [photoId])
-  assert.equal(await getCoverWif(), lastWifId)
+  assert.deepEqual(await getCovers(), { photo: null, wif: secondWifId })
+  // Deleting another file leaves the cover alone.
+  await database.query('delete from photos where id=$1', [lastPhotoId])
+  assert.deepEqual(await getCovers(), { photo: null, wif: secondWifId })
+  await database.query('delete from wifs where id=$1', [secondWifId])
+  assert.deepEqual(await getCovers(), { photo: null, wif: null })
+
+  await addWif()
   await database.query('delete from projects where id=$1', [projectId])
   assert.equal((await firstRow('select count(*)::int from wifs')).count, 0)
 })

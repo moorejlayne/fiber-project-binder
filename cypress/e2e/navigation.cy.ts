@@ -7,7 +7,6 @@ const scarf = {
   type: ProjectType.weaving,
   status: ProjectStatus.planning,
   title: 'Twill scarf',
-  wifs: [],
 }
 
 describe('Navigation', () => {
