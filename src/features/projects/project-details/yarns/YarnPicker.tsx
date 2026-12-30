@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { useId, useState } from 'react'
+import { type ReactNode, useId, useState } from 'react'
 import { Button } from '../../../../components/button/Button'
 import { Dialog } from '../../../../components/dialog/Dialog'
 import { StatusMessage } from '../../../../components/layout/messages/StatusMessage'
@@ -22,12 +22,20 @@ const tabLabels: Record<PickerTab, string> = {
 
 /** Picks a yarn for a project, from the library or as a color of its own. */
 export const YarnPicker = ({
+  title,
+  startsWithCustomColor = false,
+  children,
   pickedLibraryIds,
   isAdding,
   hasFailed,
   onPick,
   onClose,
 }: {
+  title: string
+  /** Opens on the custom color, instead of on the library. */
+  startsWithCustomColor?: boolean
+  /** Goes above the tabs. */
+  children?: ReactNode
   /** Library yarns that are already in the list, and cannot be picked again. */
   pickedLibraryIds: string[]
   isAdding: boolean
@@ -38,18 +46,21 @@ export const YarnPicker = ({
 }) => {
   const tabGroupId = useId()
   const formId = useId()
-  const [tab, setTab] = useState<PickerTab>(PickerTab.library)
+  const [tab, setTab] = useState<PickerTab>(
+    startsWithCustomColor ? PickerTab.custom : PickerTab.library,
+  )
   const [customFields, setCustomFields] = useState(blankYarnFields)
   const [newId] = useState(() => crypto.randomUUID())
   const { data: libraryYarns, isLoadingError } = useQuery(libraryQuery)
 
   return (
     <Dialog
-      title="Add a yarn"
+      title={title}
       layout="window"
       onClose={onClose}
       actions={<Button onClick={onClose}>Cancel</Button>}
     >
+      {children}
       <TabList
         groupId={tabGroupId}
         label="Where the yarn comes from"

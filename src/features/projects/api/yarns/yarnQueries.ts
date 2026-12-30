@@ -4,7 +4,7 @@ import { supabase } from '../../../../services/supabase/client'
 const describingColumns = 'brand, line, color_name, color_number, hex, fiber, size' as const
 
 const yarnColumns =
-  `id, library_yarn_id, ${describingColumns}, in_stash, library_yarn:library_yarns(${describingColumns}), option:yarn_options(sort_key), final_design:final_design_yarns(sort_key, yardage_role, ends, picks)` as const
+  `id, library_yarn_id, ${describingColumns}, in_stash, library_yarn:library_yarns(${describingColumns}), option:yarn_options(sort_key), final_design:final_design_yarns(sort_key, yardage_role, ends, picks), swatches:palette_swatches(palette_id, sort_key)` as const
 
 const loadYarns = async (projectId: string, signal: AbortSignal) => {
   const { data } = await supabase

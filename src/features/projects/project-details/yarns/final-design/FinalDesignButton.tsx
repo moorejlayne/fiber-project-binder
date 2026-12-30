@@ -15,7 +15,7 @@ export const FinalDesignButton = ({
   variant: 'chip' | 'tertiary'
   children: string
 }) => {
-  const { add, remove } = useFinalDesignChoice(projectId, yarn.id)
+  const { add, remove } = useFinalDesignChoice(projectId, yarn)
   const { changes } = useFinalDesignAutosave(projectId, yarn.id)
   const entry = yarn.final_design && { ...yarn.final_design, ...changes }
   const hasNumbers = entry !== null && (entry.ends !== null || entry.picks !== null)

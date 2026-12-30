@@ -6,7 +6,7 @@
   position: absolute;
   z-index: 2;
   top: 100%;
-  right: 0;
+  left: 0;
   display: none;
   width: max-content;
   max-width: 220px;
@@ -17,8 +17,14 @@
   box-shadow: 0 6px 18px rgb(from var(--color-ink) r g b / 25%);
   font-size: 13px;
 }
+.endsAtTrigger {
+  right: 0;
+  left: auto;
+}
 
 .popover:hover .panel,
-.popover:focus-within .panel {
+.popover:focus-within .panel,
+/* A question that the panel asked is inside of it, and would close with it. */
+.popover:has(dialog[open]) .panel {
   display: block;
 }

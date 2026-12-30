@@ -5,7 +5,7 @@ import { CardTile } from '../../../../components/card/Card'
 import { SortableCardGrid } from '../../../../components/card/SortableCards'
 import { StatusMessage } from '../../../../components/layout/messages/StatusMessage'
 import { useSortedItems } from '../../api/useSortedItems'
-import { listSaveKey, useAddYarn, useMoveYarn } from '../../api/yarns/yarnMutations'
+import { listSaveKey, listYarns, useAddYarn, useMoveYarn } from '../../api/yarns/yarnMutations'
 import { type ProjectYarn, projectYarnsQuery, type YarnList } from '../../api/yarns/yarnQueries'
 import type { YarnCardProperties } from './YarnCard'
 import { YarnPicker } from './YarnPicker'
@@ -32,10 +32,7 @@ const LoadedYarnCards = ({
   const [isPicking, setIsPicking] = useState(false)
   const addYarn = useAddYarn(projectId, list)
   const moveYarn = useMoveYarn(projectId, list)
-  const listedYarns = useMemo(
-    () => yarns.flatMap((yarn) => (yarn[list] ? [{ ...yarn, sort_key: yarn[list].sort_key }] : [])),
-    [yarns, list],
-  )
+  const listedYarns = useMemo(() => listYarns(yarns, list), [yarns, list])
   const sortedYarns = useSortedItems(listedYarns, ({ id }) => listSaveKey(projectId, id, list))
 
   return (
@@ -54,6 +51,7 @@ const LoadedYarnCards = ({
       </SortableCardGrid>
       {isPicking && (
         <YarnPicker
+          title="Add a yarn"
           pickedLibraryIds={listedYarns.flatMap(({ library_yarn_id }) => library_yarn_id ?? [])}
           isAdding={addYarn.isPending}
           hasFailed={addYarn.isError}
