@@ -87,7 +87,7 @@ export const ProjectHeader = ({
         />
         <TextField
           label="Description"
-          isMultiline
+          multiline="grows"
           placeholder="Project description"
           value={project.description}
           onChange={(description) => change({ description })}

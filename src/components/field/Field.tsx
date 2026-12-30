@@ -22,19 +22,23 @@ const Field = ({
 const inputClassName = (isEmpty: boolean, extraClassName = '') =>
   [styles.input, extraClassName, isEmpty ? styles.empty : ''].filter(Boolean).join(' ')
 
-/** Text on one line, or on several with isMultiline, where the box grows with the text. */
+/**
+ * Text on one line, or on several with multiline:
+ * - grows: the box gets taller with the text
+ * - scrolls: the box keeps its height, and shows the start of the text again when left
+ */
 export const TextField = ({
   label,
   isLabelHidden,
   value,
   onChange,
-  isMultiline = false,
+  multiline,
   isFocusedAtFirst = false,
   placeholder,
 }: FieldProperties & {
   value: string
   onChange: (value: string) => void
-  isMultiline?: boolean
+  multiline?: 'grows' | 'scrolls'
   /** For a field that someone just asked for, such as in a card they added. */
   isFocusedAtFirst?: boolean
   placeholder?: string
@@ -48,17 +52,18 @@ export const TextField = ({
   }
   return (
     <Field label={label} isLabelHidden={isLabelHidden}>
-      {isMultiline ? (
+      {multiline === undefined && <input type="text" {...shared} />}
+      {multiline === 'grows' && (
+        <textarea rows={2} {...shared} className={`${shared.className} ${styles.growing}`} />
+      )}
+      {multiline === 'scrolls' && (
         <textarea
-          rows={2}
+          rows={4}
           {...shared}
           onBlur={(event) => {
-            // Shows the start of long text again.
             event.target.scrollTop = 0
           }}
         />
-      ) : (
-        <input type="text" {...shared} />
       )}
     </Field>
   )

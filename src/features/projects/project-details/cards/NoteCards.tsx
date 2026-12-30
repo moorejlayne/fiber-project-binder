@@ -90,7 +90,7 @@ const NoteCard = ({
         <TextField
           label="Note"
           isLabelHidden
-          isMultiline
+          multiline="scrolls"
           placeholder="Write a note…"
           isFocusedAtFirst={isJustAdded}
           value={changes.body ?? card.body}

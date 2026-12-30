@@ -139,12 +139,14 @@ describe('Note cards', () => {
       .and('have.value', 'Twist the fringe.')
   })
 
-  it('has no outline while focused, and shows the start of a long note afterwards', () => {
+  it('keeps its height and scrolls, without an outline, and shows the start when left', () => {
     mountApp('/projects/scarf-id')
-    notesIn('Sketches').then((note) => {
-      note.css({ height: 60, minHeight: 0 })
-    })
-    notesIn('Sketches').type('{enter}line{enter}line{enter}line{enter}line{enter}last')
+    notesIn('Sketches')
+      .invoke('outerHeight')
+      .then((height) => {
+        notesIn('Sketches').type('{enter}line'.repeat(8))
+        notesIn('Sketches').invoke('outerHeight').should('equal', height)
+      })
     notesIn('Sketches').should('have.focus').and('have.css', 'outline-style', 'none')
     notesIn('Sketches').scrollTo('bottom')
     notesIn('Sketches').invoke('scrollTop').should('be.greaterThan', 0)

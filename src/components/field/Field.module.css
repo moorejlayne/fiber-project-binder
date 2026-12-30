@@ -47,10 +47,13 @@
 
 textarea.input {
   resize: none;
+}
+
+.growing {
   field-sizing: content;
 }
 
-textarea.input:focus {
+textarea.growing:focus {
   resize: vertical;
 }
 

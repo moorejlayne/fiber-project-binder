@@ -235,6 +235,19 @@ describe('Edit project', () => {
       })
   })
 
+  it('makes the description taller as its text grows', () => {
+    cy.viewport(1100, 900)
+    mountApp('/projects/scarf-id')
+    field('Description')
+      .invoke('outerHeight')
+      .then((height) => {
+        field('Description').type('One{enter}two{enter}three')
+        field('Description')
+          .invoke('outerHeight')
+          .should('be.greaterThan', Number(height) + 30)
+      })
+  })
+
   it('shows no weaving fields for another type of project', () => {
     cy.intercept('GET', projectRequests, { body: [{ ...scarf, type: ProjectType.spinning }] })
     mountApp('/projects/scarf-id')
