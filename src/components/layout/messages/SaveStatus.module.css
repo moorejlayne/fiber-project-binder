@@ -1,0 +1,11 @@
+.status {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  color: var(--color-ink-muted);
+  font-size: 13px;
+}
+
+.failed {
+  color: var(--color-warning);
+}

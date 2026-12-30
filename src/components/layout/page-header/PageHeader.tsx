@@ -4,10 +4,13 @@ import styles from './PageHeader.module.css'
 
 export const PageHeader = ({
   title,
+  heading = title,
   showBackLink = false,
   children,
 }: {
+  /** Shown in the browser tab, and as the heading unless there is another. */
   title: string
+  heading?: ReactNode
   showBackLink?: boolean
   /** Buttons for the right-hand side. */
   children?: ReactNode
@@ -20,7 +23,7 @@ export const PageHeader = ({
       </Link>
     )}
     <div className={styles.row}>
-      <h1>{title}</h1>
+      <h1>{heading}</h1>
       {children}
     </div>
   </>

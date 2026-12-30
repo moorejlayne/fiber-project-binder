@@ -1,0 +1,110 @@
+.field {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  min-width: 0;
+}
+
+.label {
+  flex: none;
+  /* A page can set this so that the inputs of stacked fields line up. */
+  min-width: var(--field-label-width, auto);
+  color: var(--color-ink-muted);
+  font-family: var(--font-metadata);
+  font-size: 12px;
+}
+
+.hiddenLabel {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Quiet: no border, and a background only when empty, pointed at or focused. */
+.input {
+  min-width: 0;
+  /* Browsers give each kind of input its own height. The same one keeps rows from shifting. */
+  min-height: calc(1.5em + 8px);
+  padding: 4px 6px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+/* Lines the text up with the page. */
+.hiddenLabel + .input {
+  margin: 0 -6px;
+}
+
+.text {
+  flex: 1;
+}
+
+textarea.input {
+  resize: none;
+  field-sizing: content;
+}
+
+textarea.input:focus {
+  resize: vertical;
+}
+
+/*
+ * The drop-down is as wide as the chosen word, so its arrow stays beside it. The invisible labels keep
+ * room for the longest choice, so that nothing after the field moves.
+ */
+.choice {
+  display: grid;
+  justify-items: start;
+}
+
+/* Browsers add 4px before the text of a drop-down. */
+.choice select {
+  padding-left: 2px;
+  field-sizing: content;
+}
+
+.choiceWidth {
+  height: 0;
+  padding-right: 36px;
+  overflow: hidden;
+  visibility: hidden;
+  white-space: nowrap;
+}
+
+.empty,
+.input:hover,
+.input:focus {
+  background: var(--color-paper-raised);
+}
+
+.input:invalid {
+  color: var(--color-warning);
+  outline: 2px solid var(--color-warning);
+}
+
+.number {
+  width: 5em;
+}
+
+/* Hides the arrows until they are of use. The first rule is for Firefox. */
+.number:not(:focus) {
+  appearance: textfield;
+}
+
+.number:not(:focus)::-webkit-inner-spin-button {
+  appearance: none;
+}
+
+/* Smaller text makes iPhones zoom in on a focused field. */
+@media (pointer: coarse) {
+  .input,
+  .choiceWidth {
+    font-size: max(16px, 1em);
+  }
+}

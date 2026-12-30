@@ -1,0 +1,11 @@
+.outline,
+.filled {
+  display: block;
+  fill: none;
+  stroke: var(--color-ink-muted);
+}
+
+.filled {
+  fill: var(--color-favorite);
+  stroke: var(--color-favorite);
+}

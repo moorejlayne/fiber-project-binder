@@ -1,8 +1,10 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { generateKeyBetween } from 'fractional-indexing'
 import { ProjectType } from '../../../enums/projectType'
+import { useAutosaveStore } from '../../../services/autosave/useAutosave'
 import { supabase } from '../../../services/supabase/client'
-import { projectColumns, projectListQuery, projectQuery } from './projectQueries'
+import { detailColumns, projectListQuery, projectQuery } from './projectQueries'
+import { projectSaveKey } from './projectSaving'
 
 /** Today where the person is, as the database stores dates. toISOString would give the date in UTC. */
 const todayAsIsoDate = () => {
@@ -31,7 +33,7 @@ export const useCreateProject = () => {
           project_date: todayAsIsoDate(),
           sort_key: generateKeyBetween(null, firstSortKey),
         })
-        .select(projectColumns)
+        .select(detailColumns)
         .single()
         .throwOnError()
       return data
@@ -48,12 +50,14 @@ export const useCreateProject = () => {
  * project's page has already closed.
  */
 export const useDeleteProject = (projectId: string, onDeleted: () => void) => {
+  const autosaveStore = useAutosaveStore()
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: async () => {
       await supabase.from('projects').delete().eq('id', projectId).throwOnError()
     },
     onSuccess: () => {
+      autosaveStore.forget(projectSaveKey(projectId))
       onDeleted()
       // Taken out of the list straight away, so it is not shown while the list reloads.
       queryClient.setQueryData(projectListQuery.queryKey, (projects) =>

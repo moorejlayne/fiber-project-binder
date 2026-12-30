@@ -1,6 +1,12 @@
-import { mountApp, projectRequests } from '../../../../cypress/support/mountApp'
+import {
+  mountApp,
+  projectRequests,
+  weavingDetailRequests,
+} from '../../../../cypress/support/mountApp'
+import { Fiber } from '../../../enums/fiber'
 import { ProjectStatus } from '../../../enums/projectStatus'
 import { ProjectType } from '../../../enums/projectType'
+import { WeavingKind } from '../../../enums/weavingKind'
 
 const scarf = {
   id: 'scarf-id',
@@ -8,7 +14,160 @@ const scarf = {
   status: ProjectStatus.planning,
   title: 'Twill scarf',
   sort_key: 'a0',
+  summary: '',
+  description: '',
+  project_date: '2027-01-05',
+  fiber: null,
+  fiber_size: '',
+  fiber_details: '',
+  favorite: false,
+  weaving_details: null,
 }
+
+const field = (label: string) => cy.contains('label', label).find('input, textarea, select')
+
+describe('Edit project', () => {
+  beforeEach(() => {
+    cy.intercept('GET', projectRequests, { body: [scarf] })
+    const savedScarf = { ...scarf, weaving_details: undefined }
+    cy.intercept('PATCH', projectRequests, (request) => {
+      Object.assign(savedScarf, request.body)
+      request.reply({ body: savedScarf })
+    }).as('save')
+    let weavingDetails = { kind: WeavingKind.multiShaft }
+    cy.intercept('POST', weavingDetailRequests, (request) => {
+      weavingDetails = { ...weavingDetails, ...request.body }
+      request.reply({ statusCode: 201, body: weavingDetails })
+    }).as('saveWeaving')
+  })
+
+  it('saves only the fields that changed', () => {
+    mountApp('/projects/scarf-id')
+    field('Title').type(' in wool').blur()
+    cy.wait('@save').its('request.body').should('deep.equal', { title: 'Twill scarf in wool' })
+    cy.contains('[role=status]', /^Saved$/).should('be.visible')
+    cy.title().should('contain', 'Twill scarf in wool')
+
+    field('Summary').type('Warm')
+    field('Description').type('For winter')
+    field('Date').type('2027-02-01')
+    field('Fiber').select('Wool')
+    field('Size').type('8/2')
+    field('Fiber Details').type('Undyed')
+    cy.get('button[aria-label=Favorite]').click()
+    cy.get('button[aria-label=Favorite]').should('have.attr', 'aria-pressed', 'true')
+    cy.contains('[role=status]', /^Saved$/).should('be.visible')
+    cy.get<{ request: { body: object } }[]>('@save.all').then((saves) => {
+      expect(Object.assign({}, ...saves.map((save) => save.request.body))).to.deep.equal({
+        title: 'Twill scarf in wool',
+        summary: 'Warm',
+        description: 'For winter',
+        project_date: '2027-02-01',
+        fiber: Fiber.wool,
+        fiber_size: '8/2',
+        fiber_details: 'Undyed',
+        favorite: true,
+      })
+    })
+  })
+
+  it('creates the weaving details on the first edit, with the fields for the kind of weaving', () => {
+    mountApp('/projects/scarf-id')
+    field('Shafts').type('8').blur()
+    cy.wait('@saveWeaving')
+      .its('request.body')
+      .should('deep.equal', { shafts: 8, project_id: 'scarf-id' })
+    field('Kind').select('Tablet')
+    cy.contains('label', 'Shafts').should('not.exist')
+    field('Tablets').type('24')
+    field('Holes per tablet').type('4')
+    field('Structure').type('Threaded in')
+    field('Kind').select('Tapestry')
+    cy.contains('label', 'Tablets').should('not.exist')
+    cy.contains('[role=status]', /^Saved$/).should('be.visible')
+    cy.get<{ request: { body: object } }[]>('@saveWeaving.all').then((saves) => {
+      expect(Object.assign({}, ...saves.map((save) => save.request.body))).to.deep.equal({
+        project_id: 'scarf-id',
+        shafts: 8,
+        kind: WeavingKind.tapestry,
+        tablet_count: 24,
+        holes_per_tablet: 4,
+        structure: 'Threaded in',
+      })
+    })
+  })
+
+  it('keeps every field in its place, whatever is chosen', () => {
+    cy.viewport(1100, 700)
+    mountApp('/projects/scarf-id')
+    const positionOf = (label: string) =>
+      field(label).then((input) => {
+        const { left, top } = input.get(0).getBoundingClientRect()
+        return { left, top }
+      })
+    positionOf('Size').then((sizePosition) => {
+      positionOf('Fiber Details').then((detailsPosition) => {
+        field('Fiber').select('Tencel/Bamboo')
+        field('Structure').type(
+          'A long name for a weaving structure that does not fit in its field',
+        )
+        field('Kind').select('Tablet')
+        positionOf('Fiber Details').should('deep.equal', detailsPosition)
+        positionOf('Size').should('deep.equal', sizePosition)
+      })
+    })
+  })
+
+  for (const width of [1100, 375])
+    it(`keeps rows the same height for every kind of weaving, ${width} pixels wide`, () => {
+      cy.viewport(width, 900)
+      mountApp('/projects/scarf-id')
+      const rowOfKind = () => field('Kind').closest('label').parent()
+      const heightsOf = (elements: JQuery) =>
+        elements.get().map((element) => element.getBoundingClientRect().height)
+      const kindLabels = ['Multi-shaft', 'Inkle', 'Tablet', 'Tapestry']
+      const fieldHeights = new Set<number>()
+      for (const kindLabel of kindLabels) {
+        field('Kind').select(kindLabel)
+        rowOfKind()
+          .children()
+          .then((children) => {
+            heightsOf(children).forEach((height) => fieldHeights.add(height))
+          })
+        if (width > 760)
+          rowOfKind().then((row) => {
+            heightsOf(row).forEach((height) => fieldHeights.add(height))
+          })
+      }
+      cy.then(() => {
+        expect([...fieldHeights]).to.have.length(1)
+      })
+    })
+
+  it('keeps an edit that could not be saved after leaving the page, and retries it', () => {
+    cy.intercept('PATCH', projectRequests, {
+      statusCode: 400,
+      body: { message: 'Made-up failure' },
+    })
+    mountApp('/projects/scarf-id')
+    field('Summary').type('Warm').blur()
+    cy.contains('[role=alert]', 'Not saved').should('be.visible')
+    cy.contains('a', 'Back to projects').click()
+    cy.contains('a', 'Twill scarf').click()
+    field('Summary').should('have.value', 'Warm')
+    cy.intercept('PATCH', projectRequests, { body: { ...scarf, summary: 'Warm' } })
+    cy.contains('button', 'Retry').click()
+    cy.contains('[role=status]', /^Saved$/).should('be.visible')
+    field('Summary').should('have.value', 'Warm')
+  })
+
+  it('shows no weaving fields for another type of project', () => {
+    cy.intercept('GET', projectRequests, { body: [{ ...scarf, type: ProjectType.spinning }] })
+    mountApp('/projects/scarf-id')
+    field('Fiber').should('be.visible')
+    cy.contains('label', 'Kind').should('not.exist')
+  })
+})
 
 describe('Delete project', () => {
   beforeEach(() => {

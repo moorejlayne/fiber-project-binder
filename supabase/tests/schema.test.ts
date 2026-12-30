@@ -187,6 +187,13 @@ test('weaving is multi-shaft unless told otherwise, and changing the kind keeps 
   ])
   assert.deepEqual(await details(), { kind: 'inkle', shafts: 8 })
 })
+test('a project has a fiber size and details, blank unless entered', async () => {
+  const projectId = await createProject()
+  assert.deepEqual(
+    await firstRow('select fiber_size, fiber_details from projects where id = $1', [projectId]),
+    { fiber_size: '', fiber_details: '' },
+  )
+})
 test('fixed choices accept only the exact camelCase code', async () => {
   const projectId = await createProject()
   const update = (column: string, value: string) =>

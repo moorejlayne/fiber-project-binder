@@ -1,0 +1,59 @@
+/*
+ * The rows share their columns, so fields and their inputs line up, also with the summary and
+ * description. The first column fits its longest choice, whatever is chosen.
+ */
+.details {
+  display: grid;
+  grid-template-columns: max-content 180px minmax(0, 1fr);
+  gap: 4px 14px;
+  margin-bottom: 28px;
+  --field-label-width: 80px;
+}
+
+.details > * {
+  grid-column: 1 / -1;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: subgrid;
+  align-items: baseline;
+}
+
+/* As wide as the longest label in the column. */
+.row > :nth-child(2) {
+  --field-label-width: 65px;
+}
+
+.row > :nth-child(3) {
+  --field-label-width: 116px;
+}
+
+.restOfRow {
+  grid-column: 2 / -1;
+}
+
+.type {
+  color: var(--color-ink-muted);
+  font-family: var(--font-metadata);
+  font-size: 12px;
+}
+
+@media (max-width: 760px) {
+  .details {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .details,
+  .row > :nth-child(n) {
+    --field-label-width: 116px;
+  }
+
+  .row {
+    row-gap: 4px;
+  }
+
+  .restOfRow {
+    grid-column: auto;
+  }
+}
