@@ -180,7 +180,9 @@ describe('Note cards', () => {
       mountApp('/projects/scarf-id')
     }
 
-    const grip = (index: number) => cy.get('button[aria-label="Move note"]').eq(index)
+    /** Waits for the description, which the library adds once the grip can be used. */
+    const grip = (index: number) =>
+      cy.get('button[aria-label="Move note"][aria-describedby]').eq(index)
 
     const { SPACE, LEFT, ESC } = Cypress.Keyboard.Keys
 
