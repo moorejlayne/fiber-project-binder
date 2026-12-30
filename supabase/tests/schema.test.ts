@@ -105,9 +105,10 @@ test('deleting a project removes everything under it', async () => {
     [paletteId, projectYarnId],
   )
   const photoId = (
-    await firstRow(`insert into photos(project_id,storage_path) values($1,'x') returning id`, [
-      projectId,
-    ])
+    await firstRow(
+      `insert into photos(project_id,storage_path,thumbnail_path) values($1,'x','y') returning id`,
+      [projectId],
+    )
   ).id
   await database.query('update projects set cover_photo_id=$1 where id=$2', [photoId, projectId])
   await database.query('delete from projects where id=$1', [projectId])
@@ -149,9 +150,9 @@ test('cards only hold the kinds their section allows', async () => {
       kind,
     ])
   await add('sketches', 'note')
-  await add('sketches', 'image')
   await add('progressNotes', 'note')
-  await rejects(() => add('progressNotes', 'image'), /check/)
+  await rejects(() => add('progressNotes', 'wif'), /check/)
+  await rejects(() => add('sketches', 'image'), /check/) // an image card needs a photo
   await rejects(() => add('finalWifs', 'wif'), /check/) // a WIF card needs a file
   const wifId = (
     await firstRow(
@@ -260,6 +261,96 @@ test('sort keys order the way JavaScript orders them', async () => {
     ),
     [...sortKeys].sort(),
   )
+})
+
+// ---- Photos ----
+const addImageCard = async (projectId: string, section = 'progressImages', name = 'photo') => {
+  const storagePath = `${OWNER}/${name}.jpg`
+  await database.query(
+    `select add_image_card(gen_random_uuid(), gen_random_uuid(), $1, $2, 'a0', $3, $4, 2000, 1500)`,
+    [projectId, section, storagePath, `${OWNER}/${name}-thumbnail.jpg`],
+  )
+  return firstRow(
+    `select cards.*, width from cards join photos on photo_id = photos.id where storage_path = $1`,
+    [storagePath],
+  )
+}
+const filesToRemove = async () =>
+  (
+    await database.query('select path from unused_files where remove_after <= now() order by path')
+  ).rows.map((file) => file.path)
+
+test('files are listed for removal when their card or project is deleted', async () => {
+  const projectId = await createProject()
+  const card = await addImageCard(projectId)
+  assert.deepEqual(
+    [card.kind, card.section, card.body, card.width],
+    ['image', 'progressImages', '', 2000],
+  )
+  await addImageCard(projectId, 'sketches', 'sketch')
+  assert.deepEqual(await filesToRemove(), [])
+
+  await database.query('delete from photos where id = $1', [card.photo_id])
+  assert.equal((await firstRow('select count(*)::int as count from cards')).count, 1)
+  const photoFiles = [`${OWNER}/photo-thumbnail.jpg`, `${OWNER}/photo.jpg`]
+  assert.deepEqual(await filesToRemove(), photoFiles)
+
+  await database.query('delete from projects where id = $1', [projectId])
+  assert.deepEqual(await filesToRemove(), [
+    ...photoFiles,
+    `${OWNER}/sketch-thumbnail.jpg`,
+    `${OWNER}/sketch.jpg`,
+  ])
+  await as(OTHER_ACCOUNT)
+  assert.deepEqual(await filesToRemove(), [])
+})
+test('files listed before their upload are kept for a day, and for good once a card uses them', async () => {
+  const projectId = await createProject()
+  await database.query('insert into unused_files(path) values($1), ($2)', [
+    `${OWNER}/photo.jpg`,
+    `${OWNER}/stopped.jpg`,
+  ])
+  assert.deepEqual(await filesToRemove(), [])
+  await addImageCard(projectId)
+  assert.deepEqual(
+    (
+      await database.query(
+        `select path, remove_after > now() + interval '23 hours' as waits from unused_files`,
+      )
+    ).rows,
+    [{ path: `${OWNER}/stopped.jpg`, waits: true }],
+  )
+})
+test('a photo is not kept when its card cannot be added', async () => {
+  const projectId = await createProject()
+  await rejects(() => addImageCard(projectId, 'progressNotes'), /check/)
+  assert.equal((await firstRow('select count(*)::int as count from photos')).count, 0)
+})
+test('deleting an account still lists its files', async () => {
+  await addImageCard(await createProject())
+  await database.query('reset role')
+  await database.query('delete from auth.users where id = $1', [OWNER])
+  assert.equal((await filesToRemove()).length, 2)
+})
+test('stored photos are private, and each account reaches only its own folder', async () => {
+  await database.query('reset role')
+  assert.equal(
+    (await firstRow(`select public from storage.buckets where id = 'photos'`)).public,
+    false,
+  )
+  await as(OWNER)
+  const store = (path: string) =>
+    database.query(`insert into storage.objects(bucket_id, name) values('photos', $1)`, [path])
+  const countFiles = async () =>
+    (await firstRow('select count(*)::int as count from storage.objects')).count
+  await store(`${OWNER}/photo.jpg`)
+  assert.equal(await countFiles(), 1)
+  await rejects(() => store(`${OTHER_ACCOUNT}/photo.jpg`), /row-level security/)
+  await rejects(() => store('photo.jpg'), /row-level security/)
+  await as(OTHER_ACCOUNT)
+  assert.equal(await countFiles(), 0)
+  await asRole('anon')
+  assert.equal(await countFiles(), 0)
 })
 
 // ---- Library functions ----

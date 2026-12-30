@@ -11,3 +11,12 @@ export const session = {
   expires_in: 3600,
   user: account,
 }
+
+/** For a component test of something that asks which account is signed in. */
+export const keepSignedIn = () =>
+  cy.then(() =>
+    localStorage.setItem(
+      'sb-127-auth-token',
+      JSON.stringify({ ...session, expires_at: Math.floor(Date.now() / 1000) + 3600 }),
+    ),
+  )

@@ -90,10 +90,13 @@ export const SortableCard = ({
       actions={
         <>
           {actions}
-          {canMove && (
+          {canMove ? (
             <Button ref={handleRef} variant="handle" icon={<GripIcon />}>
               {moveLabel}
             </Button>
+          ) : (
+            // Without a grip, the library would mark the whole card, and the fields in it, as disabled.
+            <span ref={handleRef} hidden />
           )}
         </>
       }

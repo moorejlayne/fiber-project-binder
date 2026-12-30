@@ -7,12 +7,21 @@ export const projectRequests = 'http://127.0.0.1:54321/rest/v1/projects*'
 export const weavingDetailRequests = 'http://127.0.0.1:54321/rest/v1/weaving_details*'
 export const cardRequests = 'http://127.0.0.1:54321/rest/v1/cards*'
 
+export const unusedFileRequests = 'http://127.0.0.1:54321/rest/v1/unused_files*'
+export const addImageCardRequests = 'http://127.0.0.1:54321/rest/v1/rpc/add_image_card*'
+export const photoRequests = 'http://127.0.0.1:54321/rest/v1/photos*'
+/** Uploads, deletions and links of photo files. */
+export const storageRequests = 'http://127.0.0.1:54321/storage/v1/object/**'
+
 /** Shows the signed-in app at an address. */
-export const mountApp = (address: string) =>
-  cy.mount(
+export const mountApp = (address: string) => {
+  // Asked for as the app opens.
+  cy.intercept({ method: 'GET', url: unusedFileRequests, times: 1 }, { body: [] })
+  return cy.mount(
     <DataProvider>
       <MemoryRouter initialEntries={[address]}>
         <AppRoutes />
       </MemoryRouter>
     </DataProvider>,
   )
+}

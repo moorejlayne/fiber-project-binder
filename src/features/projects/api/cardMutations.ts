@@ -11,7 +11,7 @@ import { projectSaveKey } from './projectSaving'
 import { compareSortKeys, getMovedSortKey } from './sortKeys'
 
 /** Starts with the project's key, so deleting the project drops its cards' unsaved edits too. */
-const cardSaveKey = (projectId: string, cardId: string) =>
+export const cardSaveKey = (projectId: string, cardId: string) =>
   `${projectSaveKey(projectId)}cards/${cardId}`
 
 /**

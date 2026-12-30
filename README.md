@@ -71,7 +71,11 @@ Once a migration has run on the hosted project, never edit it. Add another one i
 
 ### Update the hosted project
 
-Merging does not change the hosted database. Do this once per computer, using the project reference
+Merging does not change the hosted database, and it publishes the app within minutes. Run new migrations
+**before** merging, or the published app will ask for columns that do not exist yet. A migration must
+therefore also work with the app as it was.
+
+Do this once per computer, using the project reference
 from the address of its Supabase dashboard:
 
 ```sh
@@ -79,7 +83,7 @@ npx supabase login
 npx supabase link <project reference>
 ```
 
-Then, after merging:
+Then, on the pull request's branch:
 
 ```sh
 npm run hosted:preview    # list the migrations that would run, changing nothing
@@ -92,6 +96,20 @@ If `config.jsonc` changed, compare and apply the settings too:
 npx supabase config diff
 npx supabase config push
 ```
+
+## Photos
+
+The browser shrinks each photo before uploading it: a JPEG of at most 2000 px on its longest side, and one
+of 800 px for cards. This also removes hidden details such as the location. Both go in a private storage
+bucket and are shown through temporary links.
+
+Firefox and Chrome cannot open HEIC, the iPhone's format, so [libheif](https://github.com/strukturag/libheif)
+converts it, through the unmodified [libheif-js](https://github.com/catdad-experiments/libheif-js) package.
+It is under the LGPL-3.0 license and downloads as its own file, only when it is first needed.
+
+SQL cannot delete stored files. When a photo's row is deleted, the database lists its files in
+`unused_files`, and the app then deletes them. Files are also listed before they are uploaded, so an upload
+that stops halfway is cleaned up a day later. Never delete rows from `storage.objects` by hand.
 
 ## Calculation formulas
 

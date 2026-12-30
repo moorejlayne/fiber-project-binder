@@ -3,6 +3,7 @@ import { generateKeyBetween } from 'fractional-indexing'
 import { ProjectType } from '../../../enums/projectType'
 import { useAutosaveStore } from '../../../services/autosave/useAutosave'
 import { supabase } from '../../../services/supabase/client'
+import { removeUnusedFilesQuietly } from './photos/unusedFiles'
 import { detailColumns, projectListQuery, projectQuery } from './projectQueries'
 import { projectSaveKey } from './projectSaving'
 
@@ -46,7 +47,8 @@ export const useCreateProject = () => {
 }
 
 /**
- * Deletes a project. The database removes everything that belongs to it. onDeleted runs even if the
+ * Deletes a project. The database removes everything that belongs to it, and lists its photo files, which
+ * are then removed too. onDeleted runs even if the
  * project's page has already closed.
  */
 export const useDeleteProject = (projectId: string, onDeleted: () => void) => {
@@ -57,6 +59,7 @@ export const useDeleteProject = (projectId: string, onDeleted: () => void) => {
       await supabase.from('projects').delete().eq('id', projectId).throwOnError()
     },
     onSuccess: () => {
+      removeUnusedFilesQuietly()
       autosaveStore.forget(projectSaveKey(projectId))
       onDeleted()
       // Taken out of the list straight away, so it is not shown while the list reloads.
