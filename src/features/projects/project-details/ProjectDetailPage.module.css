@@ -18,7 +18,7 @@
   }
 
   /* In a short window, a long description scrolls, to leave room for the tab's content. */
-  .pinned textarea {
+  .pinned textarea:not(h1 *) {
     max-height: clamp(1lh + 8px, 100dvh - 560px, 4lh + 8px);
   }
 }

@@ -1,4 +1,5 @@
 import { type ReactNode, useState } from 'react'
+import { AppLoading } from '../../../components/layout/app-layout/AppLoading'
 import { ForgotPasswordForm } from '../forms/ForgotPasswordForm'
 import { NewPasswordForm } from '../forms/NewPasswordForm'
 import { SignInForm } from '../forms/SignInForm'
@@ -16,7 +17,7 @@ export const RequireSession = ({
   children: ReactNode
 }) => {
   const { session, isResettingPassword } = useSession(client)
-  if (session === undefined) return <p role="status">Loading…</p>
+  if (session === undefined) return <AppLoading />
   if (!session) return <SignedOutForms client={client} />
   return isResettingPassword ? <NewPasswordForm client={client} /> : children
 }

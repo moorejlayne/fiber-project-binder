@@ -33,12 +33,27 @@ describe('Custom yarns', () => {
     card('Moss').should('contain', 'Used in 1 project')
   })
 
+  it('marks the name and the fiber when they are missing, but not before', () => {
+    showLibrary()
+    cy.intercept('POST', libraryRequests, cy.spy().as('add'))
+    cy.contains('button', 'Add custom yarn').click()
+    cy.contains('dialog', '* Required')
+    cy.get('dialog :user-invalid').should('not.exist')
+    pressInDialog('Add yarn')
+    cy.get('dialog :user-invalid').should('have.length', 2)
+    field('Fiber').select('Wool')
+    // Spaces are not a name.
+    field('Name').type('  ')
+    pressInDialog('Add yarn')
+    cy.get('dialog :user-invalid').should('have.length', 1)
+    cy.get('@add').should('not.have.been.called')
+  })
+
   it('adds one once it has a name and a fiber', () => {
     showLibrary()
     cy.intercept('POST', libraryRequests, { statusCode: 201, delay: 100 }).as('add')
     cy.contains('button', 'Add custom yarn').click()
     cy.focused().type('Sage from stash')
-    cy.contains('dialog button', 'Add yarn').should('be.disabled')
     field('Fiber').select('Wool')
     field('Size').type('DK')
     field('Brand').type('Mill')

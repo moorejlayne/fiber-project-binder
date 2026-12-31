@@ -26,7 +26,6 @@ export const YarnDialog = ({ yarn, onClose }: { yarn?: LibraryYarn; onClose: () 
 
   const isCustom = yarn?.origin === YarnOrigin.custom
   const projectCount = yarn ? countProjects(yarn) : 0
-  const isComplete = fields.color_name.trim() !== '' && fields.fiber !== null
   const title = !yarn ? 'Add a custom yarn' : isCustom ? 'Edit custom yarn' : 'Edit catalog yarn'
   const saveLabel = !yarn ? 'Add yarn' : isSavedAsNew ? 'Save as new custom yarn' : 'Save'
 
@@ -45,7 +44,6 @@ export const YarnDialog = ({ yarn, onClose }: { yarn?: LibraryYarn; onClose: () 
             variant="primary"
             type="submit"
             form={formId}
-            disabled={!isComplete}
             isBusy={saveYarn.isPending}
             busyLabel="Saving…"
           >
@@ -58,7 +56,6 @@ export const YarnDialog = ({ yarn, onClose }: { yarn?: LibraryYarn; onClose: () 
         id={formId}
         fields={fields}
         onChange={change}
-        areNameAndFiberRequired
         onSubmit={() =>
           saveYarn.mutate(
             { fields, newId, edited: yarn, isSavedAsNew, updatesProjects },

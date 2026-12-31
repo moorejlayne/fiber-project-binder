@@ -21,6 +21,20 @@
   touch-action: none;
 }
 
+/*
+ * A finger that starts on the text scrolls the page, until the text is tapped to edit it. Otherwise the text
+ * would take over the scrolling whenever a finger lands on it. In a dialog, there is no page to scroll.
+ */
+@media (pointer: coarse) {
+  .frame:not(dialog *) .box:not(:focus) {
+    overflow: hidden;
+  }
+
+  .frame:not(dialog *) .box:not(:focus) + .thumb {
+    pointer-events: none;
+  }
+}
+
 .thumb[hidden] {
   display: none;
 }

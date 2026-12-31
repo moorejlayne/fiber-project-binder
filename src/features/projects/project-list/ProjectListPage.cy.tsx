@@ -42,7 +42,9 @@ describe('New project', () => {
         expect(project.id).to.match(/^[0-9a-f-]{36}$/)
         expect(project.sort_key < scarf.sort_key).to.equal(true)
       })
-    cy.get('h1 input').should('have.value', '').and('have.attr', 'placeholder', 'Untitled project')
+    cy.get('h1 textarea')
+      .should('have.value', '')
+      .and('have.attr', 'placeholder', 'Untitled project')
     // Open, to fill in. A project that already existed starts with them hidden.
     cy.contains('button', 'Details').should('have.attr', 'aria-expanded', 'true')
   })
@@ -53,7 +55,7 @@ describe('New project', () => {
     mountApp('/')
     cy.contains('button', 'New project').click()
     cy.wait('@create').its('request.body.sort_key').should('be.a', 'string').and('not.be.empty')
-    cy.get('h1 input').should('have.value', 'Twill scarf')
+    cy.get('h1 textarea').should('have.value', 'Twill scarf')
   })
 
   it('says when creating fails, and can be tried again', () => {
@@ -185,13 +187,13 @@ describe('Project cards', () => {
     card('Rug').find('img').should('not.exist')
     // The picture opens the project too.
     card('Twill scarf').click('top')
-    cy.get('h1 input').should('have.value', 'Twill scarf')
+    cy.get('h1 textarea').should('have.value', 'Twill scarf')
   })
 
   it('open the project when clicked anywhere but on a control', () => {
     showProjects({ ...scarf })
     card('Twill scarf').click('bottom')
-    cy.get('h1 input').should('have.value', 'Twill scarf')
+    cy.get('h1 textarea').should('have.value', 'Twill scarf')
   })
 
   it('change the status and favorite without opening the project', () => {
@@ -234,7 +236,7 @@ describe('Project cards', () => {
     cy.contains('a', 'Twill scarf').click()
     cy.contains('button', 'Details').click()
     cy.contains('label', 'Shafts').find('input').type('{selectall}16')
-    cy.contains('label', 'Summary').find('input').type('{selectall}Very warm')
+    cy.contains('label', 'Summary').find('textarea').type('{selectall}Very warm')
     cy.contains('a', 'Back to projects').click()
     card('Twill scarf').should('contain', '16 shafts').and('contain', 'Very warm')
     cy.wait('@saveWeaving')

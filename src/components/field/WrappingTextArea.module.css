@@ -1,0 +1,34 @@
+.frame {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+.frame::after,
+.frame > .box {
+  grid-area: 1 / 1;
+  min-width: 0;
+  min-height: 0;
+  max-height: none;
+  padding: 4px 6px;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+/* The space keeps the height of a line that ends in one. */
+.frame::after {
+  visibility: hidden;
+  content: attr(data-text) ' ';
+}
+
+.frame > .box {
+  resize: none;
+}
+
+/* The same size as the text of a field there. */
+@media (pointer: coarse) {
+  .frame::after {
+    font-size: max(16px, 1em);
+  }
+}

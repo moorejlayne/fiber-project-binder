@@ -23,6 +23,11 @@
   color: var(--color-ink);
 }
 
+/* Keeps what is raised in the panel, such as a card under the pointer, below what a page pins over it. */
+.panel {
+  isolation: isolate;
+}
+
 @media (max-width: 760px) {
   .list {
     gap: 14px;

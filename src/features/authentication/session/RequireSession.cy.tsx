@@ -69,7 +69,12 @@ describe('RequireSession', () => {
   it('shows neither the page nor the form until the session is known', () => {
     const { client, report } = createFakeClient({ isRestoring: true })
     mountGate(client)
-    cy.contains('Loading…').should('be.visible')
+    cy.contains('[role=status]', 'Loading…').should((loading) => {
+      // Where the app's name appears next: in the padding of the bar, and centered in its height.
+      const { left, height } = loading.get(0).getBoundingClientRect()
+      expect(left).to.equal(24)
+      expect(height).to.equal(73)
+    })
     cy.contains('Private page').should('not.exist')
     cy.get('form')
       .should('not.exist')

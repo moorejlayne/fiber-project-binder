@@ -12,9 +12,10 @@ export const Dialog = ({
   title: string
   /**
    * A picture has its title below it, as a caption, and sets the width of the box. A window fills most of
-   * the screen, and its content is a column in which one part can take the height that is left.
+   * the screen, and its content is a column in which one part can take the height that is left. A narrow
+   * one is as wide as is easy to read.
    */
-  layout?: 'question' | 'picture' | 'window'
+  layout?: 'question' | 'picture' | 'window' | 'narrowWindow'
   /** Called when Escape is pressed or the background is clicked. */
   onClose: () => void
   /** The buttons along the bottom, or at the top right of a window. */
@@ -32,10 +33,14 @@ export const Dialog = ({
     return () => dialog?.close()
   }, [])
 
+  const isWindow = layout === 'window' || layout === 'narrowWindow'
+  const heading = <h2 id={titleId}>{title}</h2>
+  const buttons = <div className={styles.actions}>{actions}</div>
+
   return (
     <dialog
       ref={dialogReference}
-      className={`${styles.dialog} ${styles[layout]}`}
+      className={`${styles.dialog} ${isWindow ? styles.window : ''} ${styles[layout]}`}
       aria-labelledby={titleId}
       // The browser sends this when Escape is pressed. It would close the box without telling React.
       onCancel={(event) => {
@@ -52,9 +57,21 @@ export const Dialog = ({
       }}
     >
       <div className={styles.content}>
-        <h2 id={titleId}>{title}</h2>
-        {children}
-        <div className={styles.actions}>{actions}</div>
+        {isWindow ? (
+          <>
+            <div className={styles.header}>
+              {heading}
+              {buttons}
+            </div>
+            {children}
+          </>
+        ) : (
+          <>
+            {heading}
+            {children}
+            {buttons}
+          </>
+        )}
       </div>
     </dialog>
   )

@@ -4,6 +4,8 @@ import {
   projectRequests,
   weavingDetailRequests,
 } from '../../../../cypress/support/mountApp'
+import { CardKind } from '../../../enums/cardKind'
+import { CardSection } from '../../../enums/cardSection'
 import { Fiber } from '../../../enums/fiber'
 import { ProjectStatus } from '../../../enums/projectStatus'
 import { ProjectType } from '../../../enums/projectType'
@@ -233,6 +235,37 @@ describe('Edit project', () => {
         topOf('[role=tabpanel]').should('be.lessThan', 0)
       })
 
+    it('keeps a card that is in use below what is pinned', () => {
+      cy.intercept('GET', cardRequests, {
+        body: [
+          {
+            id: 'note-id',
+            section: CardSection.brainstorming,
+            kind: CardKind.note,
+            body: 'Try a darker border.',
+            sort_key: 'a0',
+            photo: null,
+            wif: null,
+          },
+        ],
+      })
+      openLongPage(1100, 800)
+      cy.contains('li', 'Try a darker border.').find('button').first().focus()
+      cy.get('[role=tablist]').then((tabList) => {
+        const { bottom } = tabList.get(0).getBoundingClientRect()
+        cy.contains('li', 'Try a darker border.').then((card) => {
+          const { left, top } = card.get(0).getBoundingClientRect()
+          cy.scrollTo(0, window.scrollY + top - bottom + 30)
+          cy.document().should((page) => {
+            expect(card.get(0).getBoundingClientRect().top).to.be.lessThan(bottom)
+            expect(card.get(0).contains(page.elementFromPoint(left + 30, bottom - 10))).to.equal(
+              false,
+            )
+          })
+        })
+      })
+    })
+
     for (const [width, height] of [
       [375, 700],
       [850, 400],
@@ -253,6 +286,27 @@ describe('Edit project', () => {
         cy.contains('a', 'Back to projects').click({ scrollBehavior: false })
         cy.contains('h1', 'My projects').should('be.visible')
       })
+  })
+
+  it('wraps a long title instead of cutting it off, and keeps it free of line breaks', () => {
+    cy.viewport(375, 700)
+    mountApp('/projects/scarf-id')
+    const title = () => field('Title')
+    title()
+      .invoke('outerHeight')
+      .then((oneLineHeight) => {
+        title().type('{moveToEnd}{enter} in a very long pattern of undulating twill')
+        title().should('have.value', 'Twill scarf in a very long pattern of undulating twill')
+        title().should((box) => {
+          expect(box.outerHeight()).to.be.greaterThan(Number(oneLineHeight) * 1.7)
+          expect(box.get(0).scrollHeight).to.be.at.most(box.get(0).clientHeight + 1)
+        })
+      })
+    title().type('{selectall}')
+    title().then(() => {
+      document.execCommand('insertText', false, 'Two\nlines')
+    })
+    title().should('have.value', 'Two lines')
   })
 
   it('makes the description taller as its text grows, up to four lines', () => {
@@ -290,7 +344,7 @@ describe('Delete project', () => {
   beforeEach(() => {
     cy.intercept('GET', projectRequests, { body: [scarf] })
     mountApp('/projects/scarf-id')
-    cy.contains('button', 'Delete project').click()
+    cy.contains('section', 'Delete this project').contains('button', 'Delete project').click()
     cy.contains('dialog', 'Delete “Twill scarf”?').should('contain', 'cannot be undone')
   })
 

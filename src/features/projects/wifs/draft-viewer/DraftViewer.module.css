@@ -45,6 +45,8 @@
   background: var(--color-paper);
   /* An arrow points at one cell. A hand would cover several. */
   cursor: default;
+  /* Two fingers zoom the draft instead of the page. */
+  touch-action: pan-x pan-y;
 }
 
 .dragging {

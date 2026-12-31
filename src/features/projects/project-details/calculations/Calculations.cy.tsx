@@ -86,6 +86,20 @@ describe('Calculations', () => {
     result('Final width').should('have.text', '17.1 in')
   })
 
+  it('wraps what is missing on a phone, rather than widening the page', () => {
+    cy.viewport(375, 700)
+    showProject({
+      ...towelDetails,
+      length_on_loom_in: null,
+      picks_per_project: null,
+      project_count: null,
+    })
+    result('Total warp length').should('contain', 'Needs Length of project on loom (in) and Total')
+    cy.document().should(({ documentElement }) => {
+      expect(documentElement.scrollWidth).to.equal(documentElement.clientWidth)
+    })
+  })
+
   it('updates the results while typing, and saves the number', () => {
     showProject(towelDetails)
     cy.contains('h2', 'Final Design').then((heading) => {

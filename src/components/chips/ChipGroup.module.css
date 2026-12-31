@@ -12,6 +12,13 @@
   font-size: 12px;
 }
 
+/* The choices start below the label. */
+@media (max-width: 760px) {
+  .label {
+    flex-basis: 100%;
+  }
+}
+
 .dot {
   width: 8px;
   height: 8px;

@@ -41,6 +41,46 @@ beforeEach(() => {
   sessionStorage.clear()
 })
 
+describe('On a phone', () => {
+  it('hides the filters until asked, and says how many are on', () => {
+    cy.viewport(402, 800)
+    showProjects([makeProject('Runner'), makeProject('Rug', { fiber: Fiber.wool })])
+    chip('Fiber', 'Wool').should('not.be.visible')
+    chip('Sort by', 'Date').should('be.visible')
+    cy.contains('button', 'Filters').click()
+    cy.contains('button', 'Filters').should('have.attr', 'aria-expanded', 'true')
+    chip('Fiber', 'Wool').click()
+    chip('Status', 'Planning').click()
+    cy.contains('button', 'Filters (2)').click()
+    chip('Fiber', 'Wool').should('not.be.visible')
+    shouldList('Rug')
+    cy.contains('button', 'Clear filters').click()
+    shouldList('Runner', 'Rug')
+    cy.contains('button', 'Clear filters').should('be.visible').and('be.disabled')
+    cy.viewport(1100, 900)
+    cy.contains('button', 'Filters').should('not.be.visible')
+    chip('Fiber', 'Wool').should('be.visible')
+  })
+
+  it('starts the choices below their label', () => {
+    cy.viewport(402, 800)
+    showProjects([makeProject('Runner')])
+    cy.contains('button', 'Filters').click()
+    for (const [group, label] of [
+      ['Status', 'Favorites'],
+      ['Sort by', 'Manual'],
+    ] as const)
+      cy.contains('[role=group] > span', group).then((groupLabel) => {
+        const { left, bottom } = groupLabel.get(0).getBoundingClientRect()
+        chip(group, label).then((button) => {
+          const box = button.get(0).getBoundingClientRect()
+          expect(box.left).to.equal(left)
+          expect(box.top).to.be.at.least(bottom)
+        })
+      })
+  })
+})
+
 describe('Sort projects', () => {
   const projects = [
     makeProject('Runner', { status: ProjectStatus.completed, project_date: '2026-08-12' }),

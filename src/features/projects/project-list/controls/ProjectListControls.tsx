@@ -1,3 +1,4 @@
+import { useId, useState } from 'react'
 import { Button } from '../../../../components/button/Button'
 import { ChipGroup } from '../../../../components/chips/ChipGroup'
 import { ProjectStatus } from '../../../../enums/projectStatus'
@@ -50,7 +51,7 @@ const offeredSortLabels = (filteredKinds: WeavingKind[]) =>
       .map((sort) => [sort, sortLabels[sort]]),
   ) as Partial<Record<ProjectSort, string>>
 
-/** Filters the project list, and sorts each type of project in it. */
+/** Filters the project list, and sorts each type of project in it. On phones, the filters start hidden. */
 export const ProjectListControls = ({
   choices: { sort, setSort, filters, setFilters },
   hasSeveralTypes,
@@ -58,51 +59,70 @@ export const ProjectListControls = ({
   choices: ProjectListChoices
   /** Without several types, there is nothing to filter by type. */
   hasSeveralTypes: boolean
-}) => (
-  <div className={styles.controls}>
-    <ChipGroup
-      label="Status"
-      choiceLabels={statusFilterLabels}
-      dotColors={statusFilterColors}
-      pressedChoices={filters.status}
-      onPress={(status) => setFilters({ status: toggleChoice(filters.status, status) })}
-    />
-    <ChipGroup
-      label="Weaving type"
-      choiceLabels={weavingKindLabels}
-      pressedChoices={filters.weavingKind}
-      onPress={(kind) => setFilters({ weavingKind: toggleChoice(filters.weavingKind, kind) })}
-    />
-    <ChipGroup
-      label="Fiber"
-      choiceLabels={fiberLabels}
-      pressedChoices={filters.fiber}
-      onPress={(fiber) => setFilters({ fiber: toggleChoice(filters.fiber, fiber) })}
-    />
-    {hasSeveralTypes && (
-      <ChipGroup
-        label="Project type"
-        choiceLabels={projectTypeLabels}
-        dotColors={projectTypeColors}
-        pressedChoices={filters.type}
-        onPress={(type) => setFilters({ type: toggleChoice(filters.type, type) })}
-      />
-    )}
-    {/* Always there, so that the projects do not move when a filter is chosen. */}
-    <Button
-      variant="tertiary"
-      disabled={Object.values(filters).every((choices) => choices.length === 0)}
-      onClick={() => setFilters({ status: [], weavingKind: [], fiber: [], type: [] })}
-    >
-      Clear filters
-    </Button>
-    <div className={styles.sort}>
-      <ChipGroup
-        label="Sort by"
-        choiceLabels={offeredSortLabels(filters.weavingKind)}
-        pressedChoices={[sort]}
-        onPress={setSort}
-      />
+}) => {
+  const [isOpen, setIsOpen] = useState(false)
+  const filtersId = useId()
+  const filterCount = Object.values(filters).flat().length
+
+  return (
+    <div className={styles.controls}>
+      <div className={styles.toggle}>
+        <Button aria-expanded={isOpen} aria-controls={filtersId} onClick={() => setIsOpen(!isOpen)}>
+          Filters{filterCount > 0 && ` (${filterCount})`}{' '}
+          <span aria-hidden="true">{isOpen ? '▴' : '▾'}</span>
+        </Button>
+      </div>
+      <div
+        id={filtersId}
+        className={isOpen ? styles.filters : `${styles.filters} ${styles.closed}`}
+      >
+        <ChipGroup
+          label="Status"
+          choiceLabels={statusFilterLabels}
+          dotColors={statusFilterColors}
+          pressedChoices={filters.status}
+          onPress={(status) => setFilters({ status: toggleChoice(filters.status, status) })}
+        />
+        <ChipGroup
+          label="Weaving type"
+          choiceLabels={weavingKindLabels}
+          pressedChoices={filters.weavingKind}
+          onPress={(kind) => setFilters({ weavingKind: toggleChoice(filters.weavingKind, kind) })}
+        />
+        <ChipGroup
+          label="Fiber"
+          choiceLabels={fiberLabels}
+          pressedChoices={filters.fiber}
+          onPress={(fiber) => setFilters({ fiber: toggleChoice(filters.fiber, fiber) })}
+        />
+        {hasSeveralTypes && (
+          <ChipGroup
+            label="Project type"
+            choiceLabels={projectTypeLabels}
+            dotColors={projectTypeColors}
+            pressedChoices={filters.type}
+            onPress={(type) => setFilters({ type: toggleChoice(filters.type, type) })}
+          />
+        )}
+      </div>
+      <div className={styles.clear}>
+        {/* Always there, so that the projects do not move when a filter is chosen. */}
+        <Button
+          variant="tertiary"
+          disabled={filterCount === 0}
+          onClick={() => setFilters({ status: [], weavingKind: [], fiber: [], type: [] })}
+        >
+          Clear filters
+        </Button>
+      </div>
+      <div className={styles.sort}>
+        <ChipGroup
+          label="Sort by"
+          choiceLabels={offeredSortLabels(filters.weavingKind)}
+          pressedChoices={[sort]}
+          onPress={setSort}
+        />
+      </div>
     </div>
-  </div>
-)
+  )
+}

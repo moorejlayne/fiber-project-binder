@@ -18,6 +18,7 @@ export const ScrollableTextArea = ({
   returnsToTop = false,
   className,
   value,
+  autoFocus = false,
   ...textAreaProperties
 }: Omit<ComponentProps<'textarea'>, 'ref'> & {
   /** Shows the start of the text again when someone leaves the field. */
@@ -41,6 +42,11 @@ export const ScrollableTextArea = ({
   }, [])
 
   useLayoutEffect(placeThumb, [placeThumb, value])
+
+  // React would do this before a dialog that the box is in has opened, which is too early.
+  useEffect(() => {
+    if (autoFocus) boxReference.current?.focus()
+  }, [autoFocus])
 
   // The width decides how many lines the text needs.
   useEffect(() => {

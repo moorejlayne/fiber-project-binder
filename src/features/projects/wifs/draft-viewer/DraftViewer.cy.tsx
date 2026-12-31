@@ -141,6 +141,21 @@ describe('DraftViewer', () => {
     cy.contains('Pick 2').should('not.exist')
   })
 
+  it('names and highlights a cell that was tapped, until another tap', () => {
+    show(oneTreadleWif)
+    zoomIs('100%')
+    const finger = { pointerType: 'touch' }
+    // Scrolling with a finger points at nothing.
+    draftArea().trigger('pointermove', middleOf(clothLeft, 3), middleOf(clothTop, 1), finger)
+    cy.contains('Pick 2').should('not.exist')
+    draftArea().trigger('click', middleOf(clothLeft, 3), middleOf(clothTop, 1))
+    cy.contains('End 1 · Pick 2 · Shaft 1 · Treadle 2').should('be.visible')
+    draftArea().trigger('pointerout', finger)
+    cy.contains('Pick 2').should('be.visible')
+    draftArea().trigger('click', 2, 2)
+    cy.contains('Pick 2').should('not.exist')
+  })
+
   it('names several treadles', () => {
     show(twillWif)
     zoomIs('100%')
@@ -209,6 +224,50 @@ describe('DraftViewer', () => {
     // Without Ctrl it scrolls, which is left to the browser.
     draftArea().trigger('wheel', 300, 300, { deltaY: -20 })
     zoomIs('120%')
+  })
+
+  it('zooms with two fingers, and moves with them', () => {
+    show(largeWif)
+    zoomIs('100%')
+    /** Two fingers, one above the other. */
+    const touch = (type: string, top: number, bottom: number, cancelable = true) =>
+      draftArea().then(($area) => {
+        const area = $area[0]!
+        const corner = area.getBoundingClientRect()
+        const touches = [top, bottom].map(
+          (distance, identifier) =>
+            new Touch({
+              identifier,
+              target: area,
+              clientX: corner.left + 300,
+              clientY: corner.top + distance,
+            }),
+        )
+        const event = new TouchEvent(type, {
+          touches: type === 'touchend' ? touches.slice(1) : touches,
+          bubbles: true,
+          cancelable,
+        })
+        area.dispatchEvent(event)
+        expect(event.defaultPrevented).to.equal(cancelable && type !== 'touchend')
+      })
+    touch('touchstart', 250, 350)
+    touch('touchmove', 200, 400)
+    zoomIs('200%')
+    let scrollTop = 0
+    draftArea().then(($area) => {
+      scrollTop = $area[0]!.scrollTop
+    })
+    touch('touchmove', 150, 350)
+    draftArea().should(($area) => expect($area[0]!.scrollTop).to.be.closeTo(scrollTop + 50, 1))
+    // The browser was already scrolling, and moves the draft by itself.
+    touch('touchmove', 100, 300, false)
+    draftArea().should(($area) => expect($area[0]!.scrollTop).to.be.closeTo(scrollTop + 50, 1))
+    touch('touchend', 100, 300)
+    draftArea().then(($area) => {
+      $area[0]!.dispatchEvent(new TouchEvent('touchmove', { bubbles: true, cancelable: true }))
+    })
+    zoomIs('200%')
   })
 
   it('lists what is wrong with a file, and still draws the rest', () => {

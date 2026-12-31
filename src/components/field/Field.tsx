@@ -2,20 +2,27 @@ import { type ComponentProps, type ReactNode, useState } from 'react'
 import styles from './Field.module.css'
 import { fitToLines } from './fitToLines'
 import { ScrollableTextArea } from './ScrollableTextArea'
+import { WrappingTextArea } from './WrappingTextArea'
 
 type FieldProperties = {
   label: string
   /** For a field whose meaning is clear without its label. Screen readers still read it. */
   isLabelHidden?: boolean
+  /** Adds a mark to the label. A form cannot be submitted while the field is blank. */
+  isRequired?: boolean
 }
 
 const Field = ({
   label,
   isLabelHidden = false,
+  isRequired = false,
+  isFilling = false,
   children,
-}: FieldProperties & { children: ReactNode }) => (
-  <label className={styles.field}>
-    <span className={isLabelHidden ? styles.hiddenLabel : styles.label}>{label}</span>
+}: FieldProperties & { isFilling?: boolean; children: ReactNode }) => (
+  <label className={isFilling ? `${styles.field} ${styles.filling}` : styles.field}>
+    <span className={isLabelHidden ? styles.hiddenLabel : styles.label}>
+      {isRequired ? `${label} *` : label}
+    </span>
     {children}
   </label>
 )
@@ -26,12 +33,15 @@ const inputClassName = (isEmpty: boolean, extraClassName = '') =>
 
 /**
  * Text on one line, or on several with multiline:
+ * - wraps: one line of text, which wraps rather than being cut off
  * - grows: the box gets taller with the text, up to four lines, and takes no more text after that
+ * - fills: the box takes the height that is left in a window
  * - scrolls: the box is always scrollingLineCount lines tall, and shows the start of the text again when left
  */
 export const TextField = ({
   label,
   isLabelHidden,
+  isRequired,
   value,
   onChange,
   multiline,
@@ -41,7 +51,7 @@ export const TextField = ({
 }: FieldProperties & {
   value: string
   onChange: (value: string) => void
-  multiline?: 'grows' | 'scrolls'
+  multiline?: 'wraps' | 'grows' | 'scrolls' | 'fills'
   scrollingLineCount?: number
   /** For a field that someone just asked for, such as in a card they added. */
   isFocusedAtFirst?: boolean
@@ -52,11 +62,25 @@ export const TextField = ({
     value,
     placeholder,
     autoFocus: isFocusedAtFirst,
+    required: isRequired,
     onChange: (event: { target: { value: string } }) => onChange(event.target.value),
   }
   return (
-    <Field label={label} isLabelHidden={isLabelHidden}>
-      {multiline === undefined && <input type="text" {...shared} />}
+    <Field
+      label={label}
+      isLabelHidden={isLabelHidden}
+      isRequired={isRequired}
+      isFilling={multiline === 'fills'}
+    >
+      {multiline === undefined && (
+        <input
+          type="text"
+          {...shared}
+          // Browsers take spaces for an answer. They add the title to their message.
+          {...(isRequired && { pattern: '.*\\S.*', title: 'More than spaces' })}
+        />
+      )}
+      {multiline === 'wraps' && <WrappingTextArea {...shared} onChange={onChange} />}
       {multiline === 'grows' && (
         <ScrollableTextArea
           rows={4}
@@ -68,6 +92,7 @@ export const TextField = ({
           }}
         />
       )}
+      {multiline === 'fills' && <ScrollableTextArea {...shared} />}
       {multiline === 'scrolls' && (
         <ScrollableTextArea rows={scrollingLineCount} {...shared} returnsToTop />
       )}
@@ -151,6 +176,7 @@ export const SelectField = <Value extends string | null>({
     <span className={styles.choice}>
       <select
         className={inputClassName(value === null)}
+        required={fieldProperties.isRequired}
         value={value ?? ''}
         onChange={(event) => onChange((event.target.value || null) as Value)}
       >

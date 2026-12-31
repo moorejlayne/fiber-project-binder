@@ -113,6 +113,17 @@
   cursor: pointer;
 }
 
+.text {
+  display: block;
+  width: 100%;
+  padding: 4px 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  text-align: start;
+  cursor: pointer;
+}
+
 .picture {
   padding: 0;
   border: 0;
@@ -140,4 +151,39 @@
 .choice:disabled {
   opacity: 0.6;
   cursor: default;
+}
+
+/* Large enough for a finger: about 44 pixels, with the space around a chip counted. */
+@media (pointer: coarse) {
+  .primary,
+  .secondary,
+  .warning {
+    padding-block: 11px;
+  }
+
+  .icon {
+    place-items: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 6px;
+  }
+
+  .chip {
+    position: relative;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 36px;
+    border-radius: 18px;
+  }
+
+  .chip::after {
+    position: absolute;
+    inset: -4px;
+    content: '';
+  }
+
+  .heading,
+  .tertiary {
+    min-height: 44px;
+  }
 }
