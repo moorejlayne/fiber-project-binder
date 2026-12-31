@@ -54,6 +54,10 @@
   --field-label-width: auto;
 }
 
+.delete {
+  margin-top: 10px;
+}
+
 .type {
   color: var(--color-ink-muted);
   font-family: var(--font-metadata);

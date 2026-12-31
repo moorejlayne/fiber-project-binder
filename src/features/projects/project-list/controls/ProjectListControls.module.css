@@ -1,7 +1,25 @@
-.controls {
+.controls,
+.filters {
   display: grid;
   gap: 10px;
+}
+
+.controls {
   margin-bottom: 28px;
+}
+
+.toggle {
+  display: none;
+}
+
+@media (max-width: 760px), (max-height: 500px) {
+  .toggle {
+    display: block;
+  }
+
+  .closed {
+    display: none;
+  }
 }
 
 .sort {

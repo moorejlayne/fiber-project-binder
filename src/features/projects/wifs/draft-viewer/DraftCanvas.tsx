@@ -54,7 +54,7 @@ const describePlace = ({ end, pick, shafts, treadles }: ChartPlace) =>
     .filter(Boolean)
     .join(' · ')
 
-/** Draws a draft that can be scrolled, dragged and zoomed, and highlights what the pointer is over. */
+/** Draws a draft that can be scrolled, dragged and zoomed, and highlights what the pointer is over or was tapped. */
 export const DraftCanvas = ({
   chart,
   children,
@@ -236,6 +236,8 @@ export const DraftCanvas = ({
           setIsDragging(true)
         }}
         onPointerMove={(event) => {
+          // A finger scrolls. It has to tap to point at something.
+          if (event.pointerType === 'touch') return
           if (isDragging) {
             event.currentTarget.scrollLeft = dragStart.current.left - event.clientX
             event.currentTarget.scrollTop = dragStart.current.top - event.clientY
@@ -245,7 +247,10 @@ export const DraftCanvas = ({
           if (JSON.stringify(newPlace) !== JSON.stringify(place)) setPlace(newPlace)
         }}
         onLostPointerCapture={() => setIsDragging(false)}
-        onPointerLeave={() => setPlace(null)}
+        onPointerLeave={(event) => {
+          if (event.pointerType !== 'touch') setPlace(null)
+        }}
+        onClick={(event) => setPlace(findPlaceAt(event))}
       >
         <div style={{ width: layout.width, height: layout.height }}>
           <canvas

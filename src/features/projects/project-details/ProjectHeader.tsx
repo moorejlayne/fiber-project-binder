@@ -72,18 +72,6 @@ export const ProjectHeader = ({
         >
           Details <span aria-hidden="true">{showsDetails ? '▴' : '▾'}</span>
         </Button>
-        <Button
-          variant="warning"
-          busyLabel="Deleting…"
-          confirmation={{
-            title: `Delete “${title}”?`,
-            message: 'Everything in this project is deleted too. This cannot be undone.',
-            failureMessage: 'The project could not be deleted. Try again.',
-            onConfirm: onDelete,
-          }}
-        >
-          Delete project
-        </Button>
       </PageHeader>
       <div id={detailsId} className={styles.details} hidden={!showsDetails}>
         <TextField
@@ -124,6 +112,20 @@ export const ProjectHeader = ({
             value={project.fiber_details}
             onChange={(details) => change({ fiber_details: details })}
           />
+        </div>
+        <div className={styles.delete}>
+          <Button
+            variant="warning"
+            busyLabel="Deleting…"
+            confirmation={{
+              title: `Delete “${title}”?`,
+              message: 'Everything in this project is deleted too. This cannot be undone.',
+              failureMessage: 'The project could not be deleted. Try again.',
+              onConfirm: onDelete,
+            }}
+          >
+            Delete project
+          </Button>
         </div>
       </div>
     </>

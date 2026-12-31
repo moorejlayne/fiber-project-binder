@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { Button } from '../../../../components/button/Button'
-import { canDropFiles } from '../../../../components/files/canDropFiles'
 import { FileButton } from '../../../../components/files/FileButton'
 import { FileDropArea } from '../../../../components/files/FileDropArea'
 import { CardTile } from '../../../../components/card/Card'
@@ -10,6 +9,7 @@ import { CardKind } from '../../../../enums/cardKind'
 import type { CardSection } from '../../../../enums/cardSection'
 import { useAddNote, useMoveCard, useSortedCards } from '../../api/cardMutations'
 import type { Card as CardData } from '../../api/cardQueries'
+import { useIsPhone } from '../../../../services/device/useIsPhone'
 import { type FileKind, useAddFiles } from '../../api/fileMutations'
 import { ImageCard } from './ImageCard'
 import { NoteCard } from './NoteCard'
@@ -46,6 +46,7 @@ export const CardList = ({
   /** All of the project's cards. */
   cards: CardData[]
 }) => {
+  const isPhone = useIsPhone()
   const [addedCardId, setAddedCardId] = useState<string>()
   const [hasEmptyDrop, setHasEmptyDrop] = useState(false)
   const addNote = useAddNote(projectId, section, setAddedCardId)
@@ -79,7 +80,7 @@ export const CardList = ({
       busyLabel={addFiles.progress}
       onChoose={add}
     >
-      {`+ ${canDropFiles() ? 'Add or drop' : 'Add'} ${textsOfFileKinds.map(({ plural }) => plural).join(' or ')}`}
+      {`+ ${isPhone ? 'Add' : 'Add or drop'} ${textsOfFileKinds.map(({ plural }) => plural).join(' or ')}`}
     </FileButton>
   )
 

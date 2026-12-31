@@ -42,7 +42,14 @@ const section = (title: string, outerTitle?: string) =>
     .contains('h2, h3', title)
     .closest('section')
 
-const notesIn = (title: string, outerTitle?: string) => section(title, outerTitle).find('textarea')
+const notesIn = (title: string, outerTitle?: string) =>
+  section(title, outerTitle).find('button[aria-label^="Open note"]')
+
+const openNote = (index: number) => {
+  notesIn('Brainstorming').eq(index).click()
+  return cy.get('dialog textarea')
+}
+const closeNote = () => cy.contains('dialog button', 'Close').click()
 
 describe('Note cards', () => {
   beforeEach(() => {
@@ -63,18 +70,20 @@ describe('Note cards', () => {
     })
     section('Brainstorming').contains('h3', 'Notes').should('not.exist')
     notesIn('Brainstorming').should('have.length', 3)
-    notesIn('Brainstorming').eq(0).should('have.value', 'Try a darker border.')
-    notesIn('Brainstorming').eq(2).should('have.value', 'Diamonds in the middle.')
-    notesIn('Notes', 'Final Design').should('have.length', 1).and('have.value', 'Eight shafts.')
+    notesIn('Brainstorming').eq(0).should('have.text', 'Try a darker border.')
+    notesIn('Brainstorming').eq(2).should('have.text', 'Diamonds in the middle.')
+    notesIn('Notes', 'Final Design').should('have.length', 1).and('have.text', 'Eight shafts.')
     cy.contains('[role=tab]', 'Progress Log').click()
-    notesIn('Notes').should('have.length', 1).and('have.value', 'Fixed the tension.')
+    notesIn('Notes').should('have.length', 1).and('have.text', 'Fixed the tension.')
     cy.contains('[role=tab]', 'Completed').click()
-    notesIn('Notes').should('have.length', 1).and('have.value', 'The hem is wavy.')
+    notesIn('Notes').should('have.length', 1).and('have.text', 'The hem is wavy.')
   })
 
   it('saves a note as it is edited, and keeps an edit that failed on another tab', () => {
     mountApp('/projects/scarf-id')
-    notesIn('Brainstorming').eq(2).type(' And a border.').blur()
+    openNote(2).should('have.value', 'Diamonds in the middle.').and('have.focus')
+    cy.get('dialog textarea').type('{moveToEnd} And a border.')
+    closeNote()
     cy.wait('@save').then(({ request }) => {
       expect(request.query.id).to.equal('eq.sketch')
       expect(request.body).to.deep.equal({ body: 'Diamonds in the middle. And a border.' })
@@ -82,11 +91,12 @@ describe('Note cards', () => {
     cy.contains('[role=status]', /^Saved$/).should('be.visible')
 
     cy.intercept('PATCH', cardRequests, { statusCode: 400, body: { message: 'Made-up failure' } })
-    notesIn('Brainstorming').eq(2).type('{selectall}Stars').blur()
+    openNote(2).type('{selectall}Stars')
+    cy.get('dialog').trigger('cancel')
     cy.contains('[role=alert]', 'Not saved').should('be.visible')
     cy.contains('[role=tab]', 'Completed').click()
     cy.contains('[role=tab]', 'Planning').click()
-    notesIn('Brainstorming').eq(2).should('have.value', 'Stars')
+    notesIn('Brainstorming').eq(2).should('have.text', 'Stars')
   })
 
   it('adds a blank note after the last one, ready to type in', () => {
@@ -107,7 +117,9 @@ describe('Note cards', () => {
         expect(card.sort_key > 'a2').to.equal(true)
       })
     notesIn('Brainstorming').should('have.length', 4)
-    notesIn('Brainstorming').eq(3).should('have.value', '').and('have.focus')
+    cy.get('dialog textarea').should('have.value', '').and('have.focus')
+    closeNote()
+    notesIn('Brainstorming').eq(3).should('have.text', 'Write a note…')
     notesIn('Notes', 'Final Design').should('have.length', 1)
   })
 
@@ -121,7 +133,8 @@ describe('Note cards', () => {
       request.reply({ statusCode: 201, body: { ...request.body, body: '' } })
     })
     section('Brainstorming').contains('button', 'Add note').click()
-    notesIn('Brainstorming').should('have.length', 1)
+    closeNote()
+    notesIn('Brainstorming').should('have.length', 1).and('have.text', 'Write a note…')
     section('Brainstorming').find('[role=alert]').should('not.exist')
   })
 
@@ -138,26 +151,32 @@ describe('Note cards', () => {
     notesIn('Brainstorming')
       .should('have.length', 2)
       .first()
-      .should('have.value', 'Twist the fringe.')
+      .should('have.text', 'Twist the fringe.')
   })
 
-  it('keeps its height and scrolls, without an outline, and shows the start when left', () => {
+  it('keeps its height, and shows all of a long note in a box that scrolls', () => {
     mountApp('/projects/scarf-id')
     notesIn('Brainstorming')
       .eq(2)
       .invoke('outerHeight')
       .then((height) => {
-        notesIn('Brainstorming').eq(2).type('{enter}line'.repeat(8))
+        openNote(2).type(`{moveToEnd}${'{enter}line'.repeat(40)}`, { delay: 0 })
+        closeNote()
         notesIn('Brainstorming').eq(2).invoke('outerHeight').should('equal', height)
       })
-    notesIn('Brainstorming').eq(2).should('have.focus').and('have.css', 'outline-style', 'none')
-    notesIn('Brainstorming').eq(2).scrollTo('bottom')
-    notesIn('Brainstorming').eq(2).invoke('scrollTop').should('be.greaterThan', 0)
-    notesIn('Brainstorming').eq(2).blur()
-    notesIn('Brainstorming').eq(2).invoke('scrollTop').should('equal', 0)
-    // As when a trackpad's scrolling glides on.
-    notesIn('Brainstorming').eq(2).scrollTo('bottom')
-    notesIn('Brainstorming').eq(2).invoke('scrollTop').should('equal', 0)
+    openNote(2).should((box) => {
+      expect(box.get(0).scrollHeight).to.be.greaterThan(box.get(0).clientHeight)
+      expect(box.get(0).scrollTop).to.equal(0)
+    })
+  })
+
+  it('opens without the keyboard on a phone', () => {
+    cy.stub(window, 'matchMedia')
+      .callThrough()
+      .withArgs('(pointer: coarse)')
+      .returns({ matches: true })
+    mountApp('/projects/scarf-id')
+    openNote(2).should('be.visible').and('not.have.focus')
   })
 
   it('says when the notes cannot be loaded', () => {
@@ -191,7 +210,7 @@ describe('Note cards', () => {
 
     const shouldBeInOrder = (...bodies: string[]) =>
       notesIn('Brainstorming').should(($boxes) => {
-        const shownBodies = $boxes.toArray().map((box) => (box as HTMLTextAreaElement).value)
+        const shownBodies = $boxes.toArray().map((box) => box.textContent)
         expect(shownBodies).to.deep.equal(bodies)
       })
 
@@ -200,7 +219,8 @@ describe('Note cards', () => {
 
     it('saves the new place after dragging, and keeps unsaved text', () => {
       showNotes(brainstormingNotes('One', 'Two', 'Three'))
-      notesIn('Brainstorming').eq(0).type('!')
+      openNote(0).type('{moveToEnd}!')
+      closeNote()
       grip(0).trigger('pointerdown', {
         button: 0,
         isPrimary: true,

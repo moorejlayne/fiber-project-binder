@@ -15,9 +15,10 @@ const Field = ({
   label,
   isLabelHidden = false,
   isRequired = false,
+  isFilling = false,
   children,
-}: FieldProperties & { children: ReactNode }) => (
-  <label className={styles.field}>
+}: FieldProperties & { isFilling?: boolean; children: ReactNode }) => (
+  <label className={isFilling ? `${styles.field} ${styles.filling}` : styles.field}>
     <span className={isLabelHidden ? styles.hiddenLabel : styles.label}>
       {isRequired ? `${label} *` : label}
     </span>
@@ -32,6 +33,7 @@ const inputClassName = (isEmpty: boolean, extraClassName = '') =>
 /**
  * Text on one line, or on several with multiline:
  * - grows: the box gets taller with the text, up to four lines, and takes no more text after that
+ * - fills: the box takes the height that is left in a window
  * - scrolls: the box is always scrollingLineCount lines tall, and shows the start of the text again when left
  */
 export const TextField = ({
@@ -47,7 +49,7 @@ export const TextField = ({
 }: FieldProperties & {
   value: string
   onChange: (value: string) => void
-  multiline?: 'grows' | 'scrolls'
+  multiline?: 'grows' | 'scrolls' | 'fills'
   scrollingLineCount?: number
   /** For a field that someone just asked for, such as in a card they added. */
   isFocusedAtFirst?: boolean
@@ -62,7 +64,12 @@ export const TextField = ({
     onChange: (event: { target: { value: string } }) => onChange(event.target.value),
   }
   return (
-    <Field label={label} isLabelHidden={isLabelHidden} isRequired={isRequired}>
+    <Field
+      label={label}
+      isLabelHidden={isLabelHidden}
+      isRequired={isRequired}
+      isFilling={multiline === 'fills'}
+    >
       {multiline === undefined && (
         <input
           type="text"
@@ -82,6 +89,7 @@ export const TextField = ({
           }}
         />
       )}
+      {multiline === 'fills' && <ScrollableTextArea {...shared} />}
       {multiline === 'scrolls' && (
         <ScrollableTextArea rows={scrollingLineCount} {...shared} returnsToTop />
       )}

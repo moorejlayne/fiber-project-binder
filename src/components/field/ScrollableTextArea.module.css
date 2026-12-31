@@ -23,14 +23,14 @@
 
 /*
  * A finger that starts on the text scrolls the page, until the text is tapped to edit it. Otherwise the text
- * would take over the scrolling whenever a finger lands on it.
+ * would take over the scrolling whenever a finger lands on it. In a dialog, there is no page to scroll.
  */
 @media (pointer: coarse) {
-  .frame .box:not(:focus) {
+  .frame:not(dialog *) .box:not(:focus) {
     overflow: hidden;
   }
 
-  .box:not(:focus) + .thumb {
+  .frame:not(dialog *) .box:not(:focus) + .thumb {
     pointer-events: none;
   }
 }

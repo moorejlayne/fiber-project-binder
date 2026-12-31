@@ -466,8 +466,8 @@ describe('Image cards', () => {
       makeImage('done', 'Finished scarf', 'a0', CardSection.completedImages),
     ]
     showProject(planningCards, { ...scarf, status: ProjectStatus.planning })
-    section('Brainstorming').find('li textarea').eq(0).should('have.value', 'On the loom')
-    section('Brainstorming').find('li textarea').eq(1).should('have.value', 'Diamonds')
+    section('Brainstorming').find('li').eq(0).should('contain', 'On the loom')
+    section('Brainstorming').find('li').eq(1).find('textarea').should('have.value', 'Diamonds')
     section('Brainstorming').contains('button', 'Add note').should('be.visible')
     section('Brainstorming').contains('button', 'Add or drop images or WIFs').should('be.visible')
     section('Mockup').find('img').should('have.attr', 'alt', 'Whole scarf')

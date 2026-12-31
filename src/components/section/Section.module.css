@@ -49,3 +49,10 @@
 .level4 > div:not([hidden]) {
   margin-bottom: 14px;
 }
+
+/* The title is a button there that is tall enough by itself. */
+@media (pointer: coarse) {
+  .level4 > h4 {
+    padding: 0;
+  }
+}

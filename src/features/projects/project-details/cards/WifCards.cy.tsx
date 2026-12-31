@@ -72,13 +72,16 @@ const wifFile = (text: string, fileName: string) => ({
 })
 
 describe('WIF cards', () => {
-  it('does not offer to drop files on a phone', () => {
-    cy.stub(window, 'matchMedia')
-      .callThrough()
-      .withArgs('(pointer: coarse)')
-      .returns({ matches: true })
+  it('does not offer to drop files on a phone, also a simulated one with a mouse', () => {
     showProject([])
-    section('Brainstorming').contains('button', /^\+ Add images or WIFs$/)
+    const addButton = (label: RegExp) => section('Brainstorming').contains('button', label)
+    addButton(/^\+ Add or drop images or WIFs$/).should('be.visible')
+    cy.viewport(402, 874)
+    addButton(/^\+ Add images or WIFs$/).should('be.visible')
+    cy.viewport(874, 402)
+    addButton(/^\+ Add images or WIFs$/).should('be.visible')
+    cy.viewport(1100, 900)
+    addButton(/^\+ Add or drop images or WIFs$/).should('be.visible')
   })
 
   it('show the cloth, the tie-up unless it is a liftplan, and the counts', () => {

@@ -63,6 +63,11 @@
   }
 }
 
+.narrowWindow {
+  max-width: 640px;
+  max-height: 640px;
+}
+
 .picture {
   max-width: none;
   max-height: none;

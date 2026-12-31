@@ -141,6 +141,21 @@ describe('DraftViewer', () => {
     cy.contains('Pick 2').should('not.exist')
   })
 
+  it('names and highlights a cell that was tapped, until another tap', () => {
+    show(oneTreadleWif)
+    zoomIs('100%')
+    const finger = { pointerType: 'touch' }
+    // Scrolling with a finger points at nothing.
+    draftArea().trigger('pointermove', middleOf(clothLeft, 3), middleOf(clothTop, 1), finger)
+    cy.contains('Pick 2').should('not.exist')
+    draftArea().trigger('click', middleOf(clothLeft, 3), middleOf(clothTop, 1))
+    cy.contains('End 1 · Pick 2 · Shaft 1 · Treadle 2').should('be.visible')
+    draftArea().trigger('pointerout', finger)
+    cy.contains('Pick 2').should('be.visible')
+    draftArea().trigger('click', 2, 2)
+    cy.contains('Pick 2').should('not.exist')
+  })
+
   it('names several treadles', () => {
     show(twillWif)
     zoomIs('100%')

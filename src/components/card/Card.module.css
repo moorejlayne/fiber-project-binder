@@ -69,3 +69,18 @@
   display: grid;
   gap: 8px;
 }
+
+/* The buttons are larger there, and reach into the padding of the card. */
+@media (pointer: coarse) {
+  .actions {
+    margin: -7px;
+    margin-left: 0;
+  }
+}
+
+/* The cards are below each other, so a tile for adding one need not be as tall as they are. */
+@media (max-width: 760px) {
+  .grid:not(.compact) > .tile {
+    min-height: 0;
+  }
+}

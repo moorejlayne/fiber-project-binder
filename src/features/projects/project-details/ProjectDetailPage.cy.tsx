@@ -250,7 +250,7 @@ describe('Edit project', () => {
         ],
       })
       openLongPage(1100, 800)
-      cy.contains('li', 'Try a darker border.').find('textarea').focus()
+      cy.contains('li', 'Try a darker border.').find('button').first().focus()
       cy.get('[role=tablist]').then((tabList) => {
         const { bottom } = tabList.get(0).getBoundingClientRect()
         cy.contains('li', 'Try a darker border.').then((card) => {
@@ -323,6 +323,8 @@ describe('Delete project', () => {
   beforeEach(() => {
     cy.intercept('GET', projectRequests, { body: [scarf] })
     mountApp('/projects/scarf-id')
+    cy.contains('button', 'Delete project').should('not.be.visible')
+    detailsButton().click()
     cy.contains('button', 'Delete project').click()
     cy.contains('dialog', 'Delete “Twill scarf”?').should('contain', 'cannot be undone')
   })

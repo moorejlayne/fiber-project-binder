@@ -47,6 +47,16 @@
   flex: 1;
 }
 
+.filling {
+  flex: 1;
+  align-items: stretch;
+  min-height: 0;
+}
+
+.filling textarea:focus-visible {
+  outline: none;
+}
+
 /* Centered by the box to press, which has no text to line up with. */
 .color {
   display: flex;
