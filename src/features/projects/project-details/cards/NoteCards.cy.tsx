@@ -118,9 +118,37 @@ describe('Note cards', () => {
       })
     notesIn('Brainstorming').should('have.length', 4)
     cy.get('dialog textarea').should('have.value', '').and('have.focus')
-    closeNote()
     notesIn('Brainstorming').eq(3).should('have.text', 'Write a note…')
     notesIn('Notes', 'Final Design').should('have.length', 1)
+  })
+
+  it('does not keep a new note that is closed while blank, but keeps an older one', () => {
+    let addedCard: object
+    cy.intercept('POST', cardRequests, (request) => {
+      addedCard = { ...request.body, body: '' }
+      request.reply({ statusCode: 201, body: addedCard })
+    })
+    cy.intercept('PATCH', cardRequests, (request) => {
+      addedCard = { ...addedCard, ...request.body }
+      request.reply({ body: addedCard })
+    })
+    cy.intercept('DELETE', cardRequests, { statusCode: 204 }).as('delete')
+    mountApp('/projects/scarf-id')
+    const addNote = () => section('Brainstorming').contains('button', 'Add note').click()
+    addNote()
+    cy.get('dialog textarea').type('  ')
+    closeNote()
+    cy.wait('@delete')
+    notesIn('Brainstorming').should('have.length', 3)
+
+    addNote()
+    cy.get('dialog textarea').type('Fringe')
+    closeNote()
+    notesIn('Brainstorming').eq(3).should('have.text', 'Fringe')
+    openNote(3).clear()
+    closeNote()
+    notesIn('Brainstorming').eq(3).should('have.text', 'Write a note…')
+    cy.get('@delete.all').should('have.length', 1)
   })
 
   it('adds the first note of a section, and says when adding fails', () => {
@@ -133,7 +161,7 @@ describe('Note cards', () => {
       request.reply({ statusCode: 201, body: { ...request.body, body: '' } })
     })
     section('Brainstorming').contains('button', 'Add note').click()
-    closeNote()
+    cy.get('dialog textarea').should('be.visible')
     notesIn('Brainstorming').should('have.length', 1).and('have.text', 'Write a note…')
     section('Brainstorming').find('[role=alert]').should('not.exist')
   })

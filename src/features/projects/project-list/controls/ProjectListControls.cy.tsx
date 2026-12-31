@@ -54,8 +54,11 @@ describe('On a phone', () => {
     cy.contains('button', 'Filters (2)').click()
     chip('Fiber', 'Wool').should('not.be.visible')
     shouldList('Rug')
+    cy.contains('button', 'Clear filters').click()
+    shouldList('Runner', 'Rug')
+    cy.contains('button', 'Clear filters').should('be.visible').and('be.disabled')
     cy.viewport(1100, 900)
-    cy.contains('button', 'Filters (2)').should('not.be.visible')
+    cy.contains('button', 'Filters').should('not.be.visible')
     chip('Fiber', 'Wool').should('be.visible')
   })
 

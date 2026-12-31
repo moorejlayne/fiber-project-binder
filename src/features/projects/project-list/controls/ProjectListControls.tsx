@@ -104,6 +104,8 @@ export const ProjectListControls = ({
             onPress={(type) => setFilters({ type: toggleChoice(filters.type, type) })}
           />
         )}
+      </div>
+      <div className={styles.clear}>
         {/* Always there, so that the projects do not move when a filter is chosen. */}
         <Button
           variant="tertiary"

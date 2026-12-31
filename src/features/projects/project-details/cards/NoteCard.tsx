@@ -29,7 +29,15 @@ export const NoteCard = ({
   // A note that was just added opens, to type in.
   const [isOpen, setIsOpen] = useState(isJustAdded)
   const text = changes.body ?? card.body
+  const [isNew, setIsNew] = useState(isJustAdded)
   const deleteCard = useDeleteCard(projectId, card.id)
+
+  const close = () => {
+    setIsOpen(false)
+    setIsNew(false)
+    // Someone who adds a note and writes nothing did not want one.
+    if (isNew && text.trim() === '') deleteCard.mutate()
+  }
 
   return (
     <SortableCard
@@ -66,8 +74,8 @@ export const NoteCard = ({
         <Dialog
           layout="narrowWindow"
           title="Note"
-          onClose={() => setIsOpen(false)}
-          actions={<Button onClick={() => setIsOpen(false)}>Close</Button>}
+          onClose={close}
+          actions={<Button onClick={close}>Close</Button>}
         >
           <TextField
             label="Note"
@@ -75,7 +83,7 @@ export const NoteCard = ({
             multiline="fills"
             placeholder={placeholder}
             // On a phone, the keyboard would cover half of a note that someone only wants to read.
-            isFocusedAtFirst={isJustAdded || !isTouchScreen()}
+            isFocusedAtFirst={isNew || !isTouchScreen()}
             value={text}
             onChange={(body) => change({ body })}
           />

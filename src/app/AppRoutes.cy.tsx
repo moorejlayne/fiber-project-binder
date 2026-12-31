@@ -55,7 +55,7 @@ describe('AppRoutes', () => {
     cy.intercept(projectRequests, { body: [scarf], delay: 300 }).as('project')
     mountApp('/projects/scarf-id')
     cy.contains('[role=status]', 'Loading…').should('be.visible')
-    cy.get('h1 input').should('have.value', 'Twill scarf')
+    cy.get('h1 textarea').should('have.value', 'Twill scarf')
     cy.title().should('equal', 'Twill scarf · Fiber Project Binder')
     cy.wait('@project').its('request.query.id').should('equal', 'eq.scarf-id')
   })

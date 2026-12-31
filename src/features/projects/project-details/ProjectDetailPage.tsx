@@ -9,6 +9,8 @@ import { useDeleteProject } from '../api/projectMutations'
 import { type Project, projectQuery } from '../api/projectQueries'
 import { useProjectAutosave } from '../api/projectSaving'
 import { isNewProjectState } from '../newProjectState'
+import { titleOrPlaceholder } from '../projectLabels'
+import { DeleteProject } from './DeleteProject'
 import styles from './ProjectDetailPage.module.css'
 import { ProjectHeader } from './ProjectHeader'
 import { ProjectTabContent } from './tabs/ProjectTabContent'
@@ -57,7 +59,6 @@ const ProjectDetails = ({ project: loadedProject }: { project: Project }) => {
             change(edited)
             if (edited.status) setSelectedTab(edited.status)
           }}
-          onDelete={() => deleteProject.mutateAsync()}
         />
         <div className={styles.tabs}>
           <TabList
@@ -72,6 +73,10 @@ const ProjectDetails = ({ project: loadedProject }: { project: Project }) => {
       <TabPanel groupId={tabGroupId} selectedTab={selectedTab}>
         <ProjectTabContent project={project} tab={selectedTab} />
       </TabPanel>
+      <DeleteProject
+        title={titleOrPlaceholder(project.title)}
+        onDelete={() => deleteProject.mutateAsync()}
+      />
     </>
   )
 }

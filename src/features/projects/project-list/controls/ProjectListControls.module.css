@@ -13,8 +13,24 @@
 }
 
 @media (max-width: 760px), (max-height: 500px) {
+  .controls {
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    column-gap: 16px;
+  }
+
   .toggle {
     display: block;
+  }
+
+  /* Beside the button for the filters, so that it is there while they are hidden. */
+  .clear {
+    grid-area: 1 / 2;
+  }
+
+  .filters,
+  .sort {
+    grid-column: 1 / -1;
   }
 
   .closed {

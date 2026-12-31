@@ -20,13 +20,11 @@ import styles from './ProjectHeader.module.css'
 export const ProjectHeader = ({
   project,
   onChange: change,
-  onDelete,
   startsWithDetails,
 }: {
   /** With its unsaved edits. */
   project: Project
   onChange: (edited: ProjectChanges) => void
-  onDelete: () => Promise<unknown>
   /** Whether the details below the title are shown before anyone presses Details. */
   startsWithDetails: boolean
 }) => {
@@ -43,6 +41,7 @@ export const ProjectHeader = ({
           <TextField
             label="Title"
             isLabelHidden
+            multiline="wraps"
             placeholder={titleOrPlaceholder('')}
             value={project.title}
             onChange={(newTitle) => change({ title: newTitle })}
@@ -76,6 +75,7 @@ export const ProjectHeader = ({
       <div id={detailsId} className={styles.details} hidden={!showsDetails}>
         <TextField
           label="Summary"
+          multiline="wraps"
           placeholder="Summary"
           value={project.summary}
           onChange={(summary) => change({ summary })}
@@ -112,20 +112,6 @@ export const ProjectHeader = ({
             value={project.fiber_details}
             onChange={(details) => change({ fiber_details: details })}
           />
-        </div>
-        <div className={styles.delete}>
-          <Button
-            variant="warning"
-            busyLabel="Deleting…"
-            confirmation={{
-              title: `Delete “${title}”?`,
-              message: 'Everything in this project is deleted too. This cannot be undone.',
-              failureMessage: 'The project could not be deleted. Try again.',
-              onConfirm: onDelete,
-            }}
-          >
-            Delete project
-          </Button>
         </div>
       </div>
     </>

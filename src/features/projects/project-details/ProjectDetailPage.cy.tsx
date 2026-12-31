@@ -288,6 +288,27 @@ describe('Edit project', () => {
       })
   })
 
+  it('wraps a long title instead of cutting it off, and keeps it free of line breaks', () => {
+    cy.viewport(375, 700)
+    mountApp('/projects/scarf-id')
+    const title = () => field('Title')
+    title()
+      .invoke('outerHeight')
+      .then((oneLineHeight) => {
+        title().type('{moveToEnd}{enter} in a very long pattern of undulating twill')
+        title().should('have.value', 'Twill scarf in a very long pattern of undulating twill')
+        title().should((box) => {
+          expect(box.outerHeight()).to.be.greaterThan(Number(oneLineHeight) * 1.7)
+          expect(box.get(0).scrollHeight).to.be.at.most(box.get(0).clientHeight + 1)
+        })
+      })
+    title().type('{selectall}')
+    title().then(() => {
+      document.execCommand('insertText', false, 'Two\nlines')
+    })
+    title().should('have.value', 'Two lines')
+  })
+
   it('makes the description taller as its text grows, up to four lines', () => {
     cy.viewport(1100, 900)
     openWithDetails()
@@ -323,9 +344,7 @@ describe('Delete project', () => {
   beforeEach(() => {
     cy.intercept('GET', projectRequests, { body: [scarf] })
     mountApp('/projects/scarf-id')
-    cy.contains('button', 'Delete project').should('not.be.visible')
-    detailsButton().click()
-    cy.contains('button', 'Delete project').click()
+    cy.contains('section', 'Delete this project').contains('button', 'Delete project').click()
     cy.contains('dialog', 'Delete “Twill scarf”?').should('contain', 'cannot be undone')
   })
 

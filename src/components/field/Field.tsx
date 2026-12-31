@@ -2,6 +2,7 @@ import { type ComponentProps, type ReactNode, useState } from 'react'
 import styles from './Field.module.css'
 import { fitToLines } from './fitToLines'
 import { ScrollableTextArea } from './ScrollableTextArea'
+import { WrappingTextArea } from './WrappingTextArea'
 
 type FieldProperties = {
   label: string
@@ -32,6 +33,7 @@ const inputClassName = (isEmpty: boolean, extraClassName = '') =>
 
 /**
  * Text on one line, or on several with multiline:
+ * - wraps: one line of text, which wraps rather than being cut off
  * - grows: the box gets taller with the text, up to four lines, and takes no more text after that
  * - fills: the box takes the height that is left in a window
  * - scrolls: the box is always scrollingLineCount lines tall, and shows the start of the text again when left
@@ -49,7 +51,7 @@ export const TextField = ({
 }: FieldProperties & {
   value: string
   onChange: (value: string) => void
-  multiline?: 'grows' | 'scrolls' | 'fills'
+  multiline?: 'wraps' | 'grows' | 'scrolls' | 'fills'
   scrollingLineCount?: number
   /** For a field that someone just asked for, such as in a card they added. */
   isFocusedAtFirst?: boolean
@@ -78,6 +80,7 @@ export const TextField = ({
           {...(isRequired && { pattern: '.*\\S.*', title: 'More than spaces' })}
         />
       )}
+      {multiline === 'wraps' && <WrappingTextArea {...shared} onChange={onChange} />}
       {multiline === 'grows' && (
         <ScrollableTextArea
           rows={4}
