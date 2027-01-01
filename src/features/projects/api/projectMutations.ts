@@ -58,7 +58,7 @@ export const useCreateProject = () => {
  * are then removed too. onDeleted runs even if the
  * project's page has already closed.
  */
-export const useDeleteProject = (projectId: string, onDeleted: () => void) => {
+export const useDeleteProject = (projectId: string, onDeleted?: () => void) => {
   const autosaveStore = useAutosaveStore()
   const queryClient = useQueryClient()
   return useMutation({
@@ -68,7 +68,7 @@ export const useDeleteProject = (projectId: string, onDeleted: () => void) => {
     onSuccess: () => {
       removeUnusedFilesQuietly()
       autosaveStore.forget(projectSaveKey(projectId))
-      onDeleted()
+      onDeleted?.()
       // Taken out of the list straight away, so it is not shown while the list reloads.
       queryClient.setQueryData(projectListQuery.queryKey, (projects) =>
         projects?.filter((project) => project.id !== projectId),

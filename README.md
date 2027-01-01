@@ -166,7 +166,7 @@ pictures. Threadings and treadlings are split into strips, as many as give the l
 
 ## Backup and restore
 
-**Backup**, in the footer, saves one `.zip` file with everything in the account:
+**Backup & Restore**, in the footer, saves one `.zip` file with everything in the account:
 
 | In the file   | Contents                                                         | Needed to restore |
 | ------------- | ---------------------------------------------------------------- | ----------------- |
@@ -176,7 +176,7 @@ pictures. Threadings and treadlings are split into strips, as many as give the l
 | `PDFs/`       | Each project, with the pages as arranged and then the rest of it | No                |
 
 Restoring replaces everything in the account. Missing photos are uploaded first, and then the database function
-`restore_backup` replaces all rows at once, or none if anything fails. The demo login cannot use either.
+`restore_backup` replaces all rows at once, or none if anything fails. The demo login can make a backup, but not restore one.
 
 Backups are meant to outlive changes to the tables, so a migration has to keep old ones working:
 

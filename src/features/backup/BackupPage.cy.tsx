@@ -181,11 +181,14 @@ describe('Making a backup', () => {
     cy.contains('not saved yet, so a backup has to wait')
   })
 
-  it('is not there for the demo', () => {
-    mountApp('/backup', { isDemo: true })
-    cy.contains('The demo has no backups.')
-    makeButton().should('not.exist')
-    cy.contains('a', 'Backup').should('not.exist')
+  it('is there for the demo, but restoring is not', () => {
+    cy.intercept('GET', projectRequests, { body: [] })
+    mountApp('/', { isDemo: true })
+    cy.contains('a', 'Backup & Restore').click()
+    cy.contains('h1', 'Backup & Restore')
+    makeButton().should('be.enabled')
+    cy.contains('Restoring is off in the demo')
+    cy.contains('button', 'Choose a backup').should('not.exist')
   })
 })
 

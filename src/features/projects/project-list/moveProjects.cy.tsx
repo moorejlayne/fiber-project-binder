@@ -98,6 +98,7 @@ describe('Move projects', () => {
       makeProject('Two', 'a2', { favorite: true }),
       makeProject('Three', 'a3', { favorite: true }),
     )
+    cy.contains('button', 'Filters').click()
     chip('Status', 'Favorites').click()
     pickUp('Three')
     cy.press(LEFT)
