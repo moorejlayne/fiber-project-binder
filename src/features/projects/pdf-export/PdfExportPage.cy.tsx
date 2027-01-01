@@ -185,6 +185,15 @@ describe('The default layout', () => {
     placed('Preview of final-draft.wif').should('not.exist')
     for (const part of ['Threading', 'Treadling', 'Tie-up', 'Drawdown'])
       placed(`${part} of final-draft.wif`).should('exist')
+    // The Final Design has the order of the project page: WIF, Notes, Yarns.
+    page(1).should('not.contain', 'Final Design')
+    cy.get('section button[aria-label]').should((buttons) => {
+      const labels = buttons.toArray().map((button) => button.getAttribute('aria-label'))
+      const places = ['Threading of final-draft.wif', 'Blank note', 'Indigo'].map((label) =>
+        labels.indexOf(label),
+      )
+      expect(places).to.deep.equal(places.toSorted((first, second) => first - second))
+    })
     placed('Calculations').should('not.exist')
     placed('Try a twill').should('not.exist')
     cy.contains('button', 'Use default layout').should('not.exist')

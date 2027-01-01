@@ -30,8 +30,10 @@ export const ProjectTabContent = ({ project, tab }: { project: Project; tab: Pro
     <CardList key={section} projectId={project.id} section={section} kinds={kinds} cards={cards} />
   )
 
-  const notesIn = (section: CardSection) => (
-    <Section title="Notes">{cardsIn(section, CardKind.note, CardKind.image)}</Section>
+  const notesIn = (section: CardSection, level?: ComponentProps<typeof Section>['level']) => (
+    <Section title="Notes" level={level}>
+      {cardsIn(section, CardKind.note, CardKind.image)}
+    </Section>
   )
 
   const isWeaving = project.type === ProjectType.weaving
@@ -57,16 +59,11 @@ export const ProjectTabContent = ({ project, tab }: { project: Project; tab: Pro
         </Section>
         <Calculations project={project} />
         <Section title="Final Design">
-          <Section title="Notes" level={3}>
-            {cardsIn(CardSection.finalNotes, CardKind.note)}
-          </Section>
-          <FinalDesignYarns project={project} />
-          <Section title="Mockup" level={3}>
-            {cardsIn(CardSection.finalMockups, CardKind.image)}
-          </Section>
           <Section title="WIF" level={3}>
             {cardsIn(CardSection.finalWifs, CardKind.wif)}
           </Section>
+          {notesIn(CardSection.finalNotes, 3)}
+          <FinalDesignYarns project={project} />
         </Section>
       </>
     ),

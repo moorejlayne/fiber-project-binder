@@ -455,7 +455,7 @@ describe('Image cards', () => {
     const planningCards = [
       makeImage('sketch', 'Diamonds', 'a1', CardSection.brainstorming),
       { ...loom, id: 'note', section: CardSection.brainstorming, kind: CardKind.note, photo: null },
-      makeImage('mockup', 'Whole scarf', 'a0', CardSection.finalMockups),
+      makeImage('sample', 'Whole scarf', 'a0', CardSection.finalNotes),
       makeImage('done', 'Finished scarf', 'a0', CardSection.completed),
     ]
     showProject(planningCards, { ...scarf, status: ProjectStatus.planning })
@@ -463,10 +463,18 @@ describe('Image cards', () => {
     section('Brainstorming').find('li').eq(1).find('textarea').should('have.value', 'Diamonds')
     section('Brainstorming').contains('button', 'Add note').should('be.visible')
     section('Brainstorming').contains('button', 'Add or drop images or WIFs').should('be.visible')
-    section('Mockup').find('img').should('have.attr', 'alt', 'Whole scarf')
-    section('Mockup').contains('button', 'Add note').should('not.exist')
+    cy.contains('h2', 'Final Design')
+      .closest('section')
+      .find('h3')
+      .should((titles) => {
+        const texts = titles.toArray().map((title) => title.textContent)
+        expect(texts).to.deep.equal(['WIF', 'Notes', 'Yarns'])
+      })
+    section('Notes').find('img').should('have.attr', 'alt', 'Whole scarf')
+    section('Notes').contains('button', 'Add note').should('be.visible')
+    section('Notes').contains('button', 'Add or drop images').should('be.visible')
     // The library that moves cards must not mark an only card, and so its caption, as disabled.
-    section('Mockup').find('li').first().should('not.have.attr', 'aria-disabled')
+    section('Notes').find('li').first().should('not.have.attr', 'aria-disabled')
     cy.contains('[role=tab]', 'Completed').click()
     section('Notes').find('img').should('have.attr', 'alt', 'Finished scarf')
   })

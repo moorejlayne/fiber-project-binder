@@ -953,13 +953,7 @@ export type Database = {
     Enums: {
       card_kind: 'note' | 'image' | 'wif'
       card_section:
-        | 'brainstorming'
-        | 'finalNotes'
-        | 'finalMockups'
-        | 'finalWifs'
-        | 'planning'
-        | 'progress'
-        | 'completed'
+        'brainstorming' | 'finalNotes' | 'finalWifs' | 'planning' | 'progress' | 'completed'
       dye_form: 'dry' | 'mixed'
       dye_type: 'natural' | 'acid' | 'reactive' | 'other'
       fiber: 'cotton' | 'tencelBamboo' | 'wool' | 'silk' | 'linen' | 'mixed' | 'other'
@@ -1087,7 +1081,6 @@ export const Constants = {
       card_section: [
         'brainstorming',
         'finalNotes',
-        'finalMockups',
         'finalWifs',
         'planning',
         'progress',

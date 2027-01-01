@@ -3,7 +3,6 @@ import type { DatabaseEnum } from './databaseEnum'
 export const CardSection = {
   brainstorming: 'brainstorming',
   finalNotes: 'finalNotes',
-  finalMockups: 'finalMockups',
   finalWifs: 'finalWifs',
   planning: 'planning',
   progress: 'progress',

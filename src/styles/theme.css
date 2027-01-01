@@ -4,12 +4,11 @@
  */
 :root {
   --indigo: #35496b;
+  --lincoln-green: #4f7342;
   --logwood: #6b5b7a;
   --madder: #a8443c;
   --marigold: #e0a526;
   --osage: #c4772e;
-  --walnut: #8a6d4b;
-  --weld: #8c7a2e;
 
   --color-paper: #f6f4ef;
   --color-paper-raised: #ffffff;
@@ -19,12 +18,12 @@
 
   --color-status-planning: var(--indigo);
   --color-status-in-progress: var(--madder);
-  --color-status-completed: var(--weld);
+  --color-status-completed: var(--lincoln-green);
   --color-warning: var(--madder); /* errors, and buttons that permanently remove something */
   --color-highlight: var(--osage); /* what the pointer is over in a draft */
   --color-favorite: var(--marigold);
 
-  --color-type-weaving: var(--walnut);
+  --color-type-weaving: var(--indigo);
   --color-type-spinning: var(--logwood);
   --color-type-dyeing: var(--osage);
 

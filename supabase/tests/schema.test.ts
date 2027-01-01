@@ -153,11 +153,11 @@ test('cards only hold the kinds their section allows', async () => {
   await add('brainstorming', 'note')
   await add('progress', 'note')
   await rejects(() => add('progress', 'wif'), /check/)
-  for (const section of ['planning', 'progress', 'completed']) {
+  for (const section of ['finalNotes', 'planning', 'progress', 'completed']) {
     await add(section, 'note')
     await addImageCard(projectId, section, section)
   }
-  await rejects(() => addImageCard(projectId, 'finalNotes'), /check/)
+  await rejects(() => addImageCard(projectId, 'finalWifs'), /check/)
   await rejects(() => add('brainstorming', 'image'), /check/) // an image card needs a photo
   await rejects(() => add('finalWifs', 'wif'), /check/) // a WIF card needs a file
   const wifId = (
@@ -449,7 +449,7 @@ test('files listed before their upload are kept for a day, and for good once a c
 })
 test('a photo is not kept when its card cannot be added', async () => {
   const projectId = await createProject()
-  await rejects(() => addImageCard(projectId, 'finalNotes'), /check/)
+  await rejects(() => addImageCard(projectId, 'finalWifs'), /check/)
   assert.equal((await firstRow('select count(*)::int as count from photos')).count, 0)
 })
 test('deleting an account still lists its files', async () => {

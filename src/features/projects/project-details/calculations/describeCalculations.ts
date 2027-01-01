@@ -27,7 +27,7 @@ export const describeMissing = (missingInputs: CalculationInput[]) =>
     ? `Needs ${missingInputs.length} more numbers`
     : `Needs ${missingInputs.map((input) => inputLabels[input]).join(' and ')}`
 
-/** The yards of one yarn, as its share of all the warp or weft, or what is missing to work that out. */
+/** The whole yards of one yarn, as its share of all the warp or weft, or what is missing to work that out. */
 export const describeYarnYards = (
   allYards: Calculation,
   yarnThreads: number | null,
@@ -36,5 +36,5 @@ export const describeYarnYards = (
   if (yarnThreads === null) return ''
   if (allYards.value === null || allThreads === null)
     return `${describeMissing(allYards.missingInputs)} in Calculations`
-  return formatYards(getYarnYards(allYards.value, yarnThreads, allThreads))
+  return formatYards(Math.round(getYarnYards(allYards.value, yarnThreads, allThreads)))
 }
