@@ -1,0 +1,11 @@
+/* Room for a use, a number and its yards on one line. */
+.yarns {
+  --card-least-width: 260px;
+}
+
+/* The text in fields is larger there. */
+@media (pointer: coarse) {
+  .yarns {
+    --card-least-width: 300px;
+  }
+}

@@ -1,19 +1,43 @@
+/* What the yarn is used for, then the ends and the picks below each other. */
 .yardage {
-  margin: 12px 0 8px;
+  --field-label-width: 34px;
+
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  /* Room for both, so that nothing moves when the use changes. */
+  min-height: calc(2 * (1.5em + 8px));
+  margin: 8px 0;
   font-size: 13px;
 }
 
-/* Room for the ends and the picks, so that nothing moves when the use changes. */
 .threads {
-  display: grid;
-  align-content: start;
-  gap: 6px;
-  min-height: 104px;
-  margin-top: 4px;
+  display: flex;
+  align-items: baseline;
+  gap: 2px;
+  color: var(--color-ink-muted);
+  white-space: nowrap;
 }
 
-/* The same height without yards, or without a number yet. */
-.yards {
-  min-height: 1.5em;
-  color: var(--color-ink-muted);
+/* Lets the yards keep their room, and the field take the rest. */
+.threads > :first-child {
+  flex: 0 1 auto;
+  gap: 0;
+}
+
+/* Room for five digits, without the arrows, which would cover them. */
+.threads input {
+  width: 3.8em;
+  padding-inline: 4px 0;
+  appearance: textfield;
+}
+
+.threads input::-webkit-inner-spin-button {
+  appearance: none;
+}
+
+@media (pointer: coarse) {
+  .yardage {
+    min-height: calc(2 * (1.5 * 16px + 8px));
+  }
 }

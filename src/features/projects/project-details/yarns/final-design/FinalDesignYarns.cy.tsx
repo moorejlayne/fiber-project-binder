@@ -107,11 +107,18 @@ describe('Final Design yarns', () => {
 
   it('work out the yards from the ends and picks', () => {
     showYarns([makeProjectYarn(indigo, 'a0', { final_design: entry })])
-    card('Yarns').should('not.contain', 'Picks per project')
+    card('Yarns').should('not.contain', 'Picks')
     field('Ends').type('72').blur()
     card('Yarns').should('contain', '200 yd')
     field('Used for').select('Both')
-    field('Picks per project').type('180').blur()
+    // The use and the ends share a line.
+    field('Used for').then((useFields) => {
+      field('Ends').should((endsFields) => {
+        const { top, bottom } = useFields.get(0).getBoundingClientRect()
+        expect(endsFields.get(0).getBoundingClientRect().top).to.be.within(top - 4, bottom)
+      })
+    })
+    field('Picks').type('180').blur()
     card('Yarns').should('contain', '50 yd')
     field('Used for').select('Weft')
     card('Yarns').should('not.contain', '200 yd')
@@ -131,7 +138,9 @@ describe('Final Design yarns', () => {
       ...scarf,
       weaving_details: { ...scarf.weaving_details, loom_waste_in: null },
     })
-    card('Yarns').should('contain', 'Needs Loom waste (in) in Calculations')
+    card('Yarns').contains('Needs Loom waste (in) in Calculations').should('not.be.visible')
+    card('Yarns').contains('button', '? yd').focus()
+    card('Yarns').contains('Needs Loom waste (in) in Calculations').should('be.visible')
   })
 
   it('ask before removing one loses its numbers', () => {

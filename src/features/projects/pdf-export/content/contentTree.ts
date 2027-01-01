@@ -202,7 +202,6 @@ export const getContentItems = ({
       'Final Design',
       cardItems(CardSection.finalNotes),
       yarnItems(finalYarns, true),
-      cardItems(CardSection.finalMockups),
       cardItems(CardSection.finalWifs),
     ),
     ...group('progress', 'Progress Log', cardItems(CardSection.progress)),
