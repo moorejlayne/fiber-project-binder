@@ -2,6 +2,7 @@ import { useDraggable, useDroppable } from '@dnd-kit/react'
 import type { CSSProperties } from 'react'
 import { Button } from '../../../../components/button/Button'
 import { TrashIcon } from '../../../../components/icon/TrashIcon'
+import { titleOrPlaceholder } from '../../projectLabels'
 import type { ContentBlock } from '../content/contentTree'
 import type { PrintedProject } from '../file/describeBlock'
 import { type PageFormat, pageSizes } from '../layout/pageFormats'
@@ -103,11 +104,14 @@ export const PageSheet = ({
           )
         })}
         {landingPlacement && <div className={styles.landing} style={getArea(landingPlacement)} />}
+        <div className={styles.footer}>
+          <span>{titleOrPlaceholder(printed.project.title)}</span>
+          <span>
+            Page {pageNumber} of {layout.pageCount}
+          </span>
+        </div>
       </div>
-      <div className={styles.footer}>
-        <span>
-          Page {pageNumber} of {layout.pageCount}
-        </span>
+      <div className={styles.controls}>
         {onDelete && (
           <Button variant="warning" icon={<TrashIcon />} {...deletion}>
             {`Delete page ${pageNumber}`}

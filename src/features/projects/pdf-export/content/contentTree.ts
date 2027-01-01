@@ -11,7 +11,7 @@ export type ContentBlock = {
   /** Names the block in a saved layout, so it must never change. */
   id: string
   label: string
-  /** The heading it prints under, if it is part of a group. */
+  /** The heading it prints under. */
   section?: string
   /** Starts a new page when it is added, if no other such block is placed yet. */
   startsPage?: boolean
@@ -133,7 +133,14 @@ export const getContentItems = ({
   }
 
   return [
-    { block: { id: 'metadata', kind: BlockKind.metadata, label: 'Project details' } },
+    {
+      block: {
+        id: 'metadata',
+        kind: BlockKind.metadata,
+        label: 'Project details',
+        section: 'Project Details',
+      },
+    },
     ...group(
       'brainstorming',
       'Brainstorming',
@@ -150,7 +157,16 @@ export const getContentItems = ({
       yarnItems(yarnOptions, false),
     ),
     ...(isWeaving
-      ? [{ block: { id: 'calculations', kind: BlockKind.calculations, label: 'Calculations' } }]
+      ? [
+          {
+            block: {
+              id: 'calculations',
+              kind: BlockKind.calculations,
+              label: 'Calculations',
+              section: 'Calculations',
+            },
+          },
+        ]
       : []),
     ...group(
       'finalDesign',

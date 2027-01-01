@@ -72,105 +72,105 @@ export const LayoutEditor = ({
   }
 
   return (
-    <>
-      <div className={styles.controls}>
-        <ChipGroup
-          label="Paper"
-          choiceLabels={pageFormatLabels}
-          pressedChoices={[format]}
-          onPress={(newFormat) => {
-            setFormat(newFormat)
-            setSelectedId(undefined)
-          }}
-        />
-        <div className={styles.actions}>
-          {isBlank && (
-            <Button onClick={() => setLayout(getDefaultLayout(items, format))}>
-              Use default layout
-            </Button>
-          )}
+    <DragDropProvider
+      plugins={removeAccessibility}
+      onDragStart={({ operation }) => {
+        heldPoint.current = getHeldPoint(operation, layout)
+      }}
+      onDragMove={showLanding}
+      onDragOver={showLanding}
+      onDragEnd={({ operation, canceled }) => {
+        setLandingPlacement(undefined)
+        if (canceled) return
+        const dropped = getDroppedLayout(layout, format, operation, heldPoint.current)
+        if (dropped !== layout) setLayout(dropped)
+      }}
+    >
+      <div className={styles.editor}>
+        <div className={styles.content}>
+          <div className={styles.paper}>
+            <ChipGroup
+              label="Paper"
+              choiceLabels={pageFormatLabels}
+              pressedChoices={[format]}
+              onPress={(newFormat) => {
+                setFormat(newFormat)
+                setSelectedId(undefined)
+              }}
+            />
+          </div>
+          <Section title="Content" isCollapsible isOpenAtFirst>
+            <p className={styles.hint}>
+              {isPhone
+                ? 'Check what to print. To move something on a page, hold it, then drag.'
+                : 'Check what to print, or drag it onto a page.'}
+            </p>
+            <ContentList items={items} layout={layout} onToggle={toggleBlocks} />
+          </Section>
+        </div>
+        <div className={styles.pages}>
+          {Array.from({ length: layout.pageCount }, (_page, page) => (
+            <PageSheet
+              key={page}
+              format={format}
+              layout={layout}
+              page={page}
+              blocks={blocks}
+              printed={printed}
+              cutIds={cutIds}
+              landingPlacement={landingPlacement?.page === page ? landingPlacement : undefined}
+              selectedId={selectedBlock?.id}
+              onSelect={(blockId) => setSelectedId(blockId === selectedId ? undefined : blockId)}
+              onDelete={
+                layout.pageCount > 1 || !isPageEmpty(layout, page)
+                  ? () => setLayout(deletePage(layout, page))
+                  : undefined
+              }
+            />
+          ))}
           <Button
-            variant="warning"
-            disabled={isBlank}
-            confirmation={{
-              title: `Clear the ${pageFormatLabels[format]} layout?`,
-              message:
-                'All its pages become one blank page. The project itself, and the layout for other paper, do not change.',
-              confirmLabel: 'Clear layout',
-              failureMessage: 'The layout could not be cleared. Try again.',
-              onConfirm: async () => setLayout(blankLayout),
-            }}
+            variant="tile"
+            onClick={() => setLayout({ ...layout, pageCount: layout.pageCount + 1 })}
           >
-            Clear layout
-          </Button>
-          <Button
-            variant="primary"
-            disabled={isBlank}
-            isBusy={save.isPending}
-            busyLabel="Making the PDF…"
-            onClick={() => save.mutate()}
-          >
-            Save PDF
+            + Add page
           </Button>
         </div>
-      </div>
-      {save.isError && (
-        <StatusMessage isError>
-          The PDF could not be made. Check your connection, then try again.
-        </StatusMessage>
-      )}
-      <DragDropProvider
-        plugins={removeAccessibility}
-        onDragStart={({ operation }) => {
-          heldPoint.current = getHeldPoint(operation, layout)
-        }}
-        onDragMove={showLanding}
-        onDragOver={showLanding}
-        onDragEnd={({ operation, canceled }) => {
-          setLandingPlacement(undefined)
-          if (canceled) return
-          const dropped = getDroppedLayout(layout, format, operation, heldPoint.current)
-          if (dropped !== layout) setLayout(dropped)
-        }}
-      >
-        <div className={styles.editor}>
-          <div className={styles.content}>
-            <Section title="Content" isCollapsible isOpenAtFirst>
-              <p className={styles.hint}>
-                {isPhone
-                  ? 'Check what to print. To move something on a page, hold it, then drag.'
-                  : 'Check what to print, or drag it onto a page.'}
-              </p>
-              <ContentList items={items} layout={layout} onToggle={toggleBlocks} />
-            </Section>
-          </div>
-          <div className={styles.pages}>
-            {Array.from({ length: layout.pageCount }, (_page, page) => (
-              <PageSheet
-                key={page}
-                format={format}
-                layout={layout}
-                page={page}
-                blocks={blocks}
-                printed={printed}
-                cutIds={cutIds}
-                landingPlacement={landingPlacement?.page === page ? landingPlacement : undefined}
-                selectedId={selectedBlock?.id}
-                onSelect={(blockId) => setSelectedId(blockId === selectedId ? undefined : blockId)}
-                onDelete={
-                  layout.pageCount > 1 || !isPageEmpty(layout, page)
-                    ? () => setLayout(deletePage(layout, page))
-                    : undefined
-                }
-              />
-            ))}
+        <div className={styles.side}>
+          <div className={styles.actions}>
+            {isBlank && (
+              <Button onClick={() => setLayout(getDefaultLayout(items, format))}>
+                Use default layout
+              </Button>
+            )}
             <Button
-              variant="tile"
-              onClick={() => setLayout({ ...layout, pageCount: layout.pageCount + 1 })}
+              variant="warning"
+              disabled={isBlank}
+              confirmation={{
+                title: `Clear the ${pageFormatLabels[format]} layout?`,
+                message:
+                  'All its pages become one blank page. The project itself, and the layout for other paper, do not change.',
+                confirmLabel: 'Clear layout',
+                failureMessage: 'The layout could not be cleared. Try again.',
+                onConfirm: async () => setLayout(blankLayout),
+              }}
             >
-              + Add page
+              Clear layout
+            </Button>
+            <Button
+              variant="primary"
+              disabled={isBlank}
+              isBusy={save.isPending}
+              busyLabel="Making the PDF…"
+              onClick={() => save.mutate()}
+            >
+              Export PDF
             </Button>
           </div>
+          {save.isError && (
+            <StatusMessage isError>
+              The PDF could not be made. Check your connection, then try again.
+            </StatusMessage>
+          )}
           <div className={selectedBlock ? `${styles.panel} ${styles.open}` : styles.panel}>
             {selectedBlock ? (
               <BlockPanel
@@ -186,7 +186,7 @@ export const LayoutEditor = ({
             )}
           </div>
         </div>
-      </DragDropProvider>
-    </>
+      </div>
+    </DragDropProvider>
   )
 }

@@ -68,7 +68,9 @@ export const BlockPanel = ({
             Rotate
           </Button>
         )}
-        <Button onClick={() => onChange(removeBlock(layout, block.id))}>Take off page</Button>
+        <Button variant="warning" onClick={() => onChange(removeBlock(layout, block.id))}>
+          Take off page
+        </Button>
         <Button variant="tertiary" onClick={onClose}>
           Done
         </Button>

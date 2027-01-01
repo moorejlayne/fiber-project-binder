@@ -86,7 +86,6 @@ const describeCalculations = ({ details }: PrintedProject): TextLine[] => {
   const result = (label: string, { value, missingInputs }: Calculation, format = formatYards) =>
     number(label, value === null ? describeMissing(missingInputs) : format(value))
   return [
-    title('Calculations'),
     result(
       'Total warp length',
       results.warpLengthInches,

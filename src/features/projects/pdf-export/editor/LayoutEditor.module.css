@@ -1,12 +1,3 @@
-.controls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 20px;
-}
-
 .actions {
   display: flex;
   flex-wrap: wrap;
@@ -15,7 +6,7 @@
 
 .editor {
   display: grid;
-  grid-template-columns: 260px minmax(0, 1fr) 200px;
+  grid-template-columns: 260px minmax(0, 1fr) 230px;
   align-items: start;
   gap: 24px;
 }
@@ -33,17 +24,27 @@
   gap: 24px 20px;
 }
 
-/* On a wide window, the list and the buttons stay beside the pages. */
+/* On a wide window, both columns stay beside the pages, with their first line always in view. */
 @media (min-width: 1000.02px) and (min-height: 500.02px) {
   .content,
-  .panel {
+  .side {
     position: sticky;
     top: calc(var(--app-bar-height) + 8px);
-    max-height: calc(100dvh - var(--app-bar-height) - 16px);
+    /* Leaves room for the page's footer, which would push the columns up at the end of the page. */
+    max-height: calc(100dvh - var(--app-bar-height) - 150px);
     /* Room for the outline of what has the focus. */
     margin: -4px;
-    padding: 4px;
+    padding: 0 4px 4px;
     overflow-y: auto;
+  }
+
+  .paper,
+  .actions {
+    position: sticky;
+    z-index: 1;
+    top: 0;
+    padding: 4px 0 16px;
+    background: var(--color-paper);
   }
 }
 
@@ -51,6 +52,18 @@
 @media (max-width: 1000px), (max-height: 500px) {
   .editor {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .side {
+    display: contents;
+  }
+
+  .actions {
+    order: -1;
+  }
+
+  .paper {
+    margin-bottom: 20px;
   }
 
   .panel.open {

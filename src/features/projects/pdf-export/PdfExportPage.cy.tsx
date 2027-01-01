@@ -164,7 +164,8 @@ describe('The default layout', () => {
     openPage({ pdf_export_layouts: {} })
     for (const label of ['Project details', 'Blank note', 'Indigo', 'Finishing'])
       placed(label).should('exist')
-    for (const part of ['Preview', 'Threading', 'Treadling', 'Tie-up', 'Drawdown'])
+    placed('Preview of final-draft.wif').should('not.exist')
+    for (const part of ['Threading', 'Treadling', 'Tie-up', 'Drawdown'])
       placed(`${part} of final-draft.wif`).should('exist')
     placed('Calculations').should('not.exist')
     placed('Try a twill').should('not.exist')
@@ -220,12 +221,27 @@ describe('What the pages show', () => {
 
   it('has a heading for each section while some of it is on the page', () => {
     openPage(layoutOf({ metadata: at(0, 0, 0, 3, 1), 'card:idea': at(0, 0, 1) }))
+    page(1).contains('h3', 'Project Details').should('be.visible')
     page(1).contains('h3', 'Brainstorming').should('be.visible')
     page(1).contains('h3', 'Completed').should('not.exist')
     cy.contains('label', 'Finishing').click()
     page(1).contains('h3', 'Completed').should('be.visible')
     cy.contains('label', 'Try a twill').click()
     page(1).contains('h3', 'Brainstorming').should('not.exist')
+  })
+})
+
+describe('The columns beside the pages', () => {
+  it('keep the paper and the buttons in view at the end of the page', () => {
+    openPage({ pdf_export_layouts: {} })
+    placed('Drawdown of final-draft.wif').should('exist')
+    cy.scrollTo('bottom')
+    for (const name of ['A5', 'Clear layout', 'Export PDF'])
+      cy.contains('button', name).should((button) => {
+        const { top, bottom } = button.get(0).getBoundingClientRect()
+        expect(top).to.be.greaterThan(0)
+        expect(bottom).to.be.lessThan(130)
+      })
   })
 })
 
@@ -386,7 +402,7 @@ describe('Saving the PDF', () => {
     'wifDrawdown:final-draft': at(2, 0, 0, 3, 4),
     calculations: at(3, 0, 0, 2, 3),
   }
-  const saveButton = () => cy.contains('button', 'Save PDF')
+  const saveButton = () => cy.contains('button', 'Export PDF')
   const answerPhotos = () =>
     cy
       .then(
