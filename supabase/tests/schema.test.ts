@@ -151,8 +151,13 @@ test('cards only hold the kinds their section allows', async () => {
       kind,
     ])
   await add('brainstorming', 'note')
-  await add('progressNotes', 'note')
-  await rejects(() => add('progressNotes', 'wif'), /check/)
+  await add('progress', 'note')
+  await rejects(() => add('progress', 'wif'), /check/)
+  for (const section of ['planning', 'progress', 'completed']) {
+    await add(section, 'note')
+    await addImageCard(projectId, section, section)
+  }
+  await rejects(() => addImageCard(projectId, 'finalNotes'), /check/)
   await rejects(() => add('brainstorming', 'image'), /check/) // an image card needs a photo
   await rejects(() => add('finalWifs', 'wif'), /check/) // a WIF card needs a file
   const wifId = (
@@ -290,7 +295,7 @@ test('a WIF file is added with its card, and deleted with it', async () => {
   })
 
   // A section that holds no WIF files refuses the card, and the file does not land either.
-  await rejects(() => addWifCard('progressImages', '00000000-0000-0000-0000-0000000000f2'), /check/)
+  await rejects(() => addWifCard('progress', '00000000-0000-0000-0000-0000000000f2'), /check/)
   assert.equal((await firstRow('select count(*)::int from wifs')).count, 1)
 
   await asRole('anon')
@@ -301,7 +306,7 @@ test('a WIF file is added with its card, and deleted with it', async () => {
 })
 
 // ---- Photos ----
-const addImageCard = async (projectId: string, section = 'progressImages', name = 'photo') => {
+const addImageCard = async (projectId: string, section = 'progress', name = 'photo') => {
   const storagePath = `${OWNER}/${name}.jpg`
   await database.query(
     `select add_image_card(gen_random_uuid(), gen_random_uuid(), $1, $2, 'a0', $3, $4, 2000, 1500)`,
@@ -333,7 +338,7 @@ const setTimesAdded = async (fileIds: string[]) => {
 test('the first image added is the cover until another is chosen or it is deleted', async () => {
   const projectId = await createProject()
   assert.equal(await getCover(projectId), null)
-  const first = await addImageCard(projectId, 'completedImages', 'first')
+  const first = await addImageCard(projectId, 'completed', 'first')
   // Earlier in the tabs.
   const second = await addImageCard(projectId, 'brainstorming', 'second')
   const third = await addImageCard(projectId, 'brainstorming', 'third')
@@ -364,7 +369,7 @@ test('WIF files and images follow the same rules as covers', async () => {
       )
     ).id
   const addPhoto = async (name: string) =>
-    (await addImageCard(projectId, 'completedImages', name)).photo_id
+    (await addImageCard(projectId, 'completed', name)).photo_id
   const getCovers = async () => {
     const project = await firstRow('select * from projects where id=$1', [projectId])
     return { photo: project.cover_photo_id, wif: project.cover_wif_id }
@@ -406,7 +411,7 @@ test('files are listed for removal when their card or project is deleted', async
   const card = await addImageCard(projectId)
   assert.deepEqual(
     [card.kind, card.section, card.body, card.width],
-    ['image', 'progressImages', '', 2000],
+    ['image', 'progress', '', 2000],
   )
   await addImageCard(projectId, 'brainstorming', 'sketch')
   assert.deepEqual(await filesToRemove(), [])
@@ -444,7 +449,7 @@ test('files listed before their upload are kept for a day, and for good once a c
 })
 test('a photo is not kept when its card cannot be added', async () => {
   const projectId = await createProject()
-  await rejects(() => addImageCard(projectId, 'progressNotes'), /check/)
+  await rejects(() => addImageCard(projectId, 'finalNotes'), /check/)
   assert.equal((await firstRow('select count(*)::int as count from photos')).count, 0)
 })
 test('deleting an account still lists its files', async () => {
@@ -816,4 +821,33 @@ test('a new table is unreachable until a migration grants access', async () => {
         .allowed,
       false,
     )
+})
+
+test('spinning details and fibers refuse negative numbers, and go with their project', async () => {
+  const projectId = await createProject()
+  await rejects(
+    () =>
+      database.query('insert into spinning_details(project_id,yardage_yd) values($1,-1)', [
+        projectId,
+      ]),
+    /check/,
+  )
+  const addFiber = (ounces: number) =>
+    database.query(
+      `insert into spinning_fibers(project_id,name,weight_oz,sort_key) values($1,'Silk',$2,'a0')`,
+      [projectId, ounces],
+    )
+  await rejects(() => addFiber(-0.5), /check/)
+  await addFiber(1.25)
+  await database.query('insert into spinning_details(project_id) values($1)', [projectId])
+  const details = await firstRow('select * from spinning_details')
+  assert.deepEqual([details.spinning_type, details.ply, details.yardage_yd], ['', '', null])
+
+  await as(OTHER_ACCOUNT)
+  for (const tableName of ['spinning_details', 'spinning_fibers'])
+    assert.equal((await firstRow(`select count(*)::int as count from ${tableName}`)).count, 0)
+  await as(OWNER)
+  await database.query('delete from projects where id=$1', [projectId])
+  for (const tableName of ['spinning_details', 'spinning_fibers'])
+    assert.equal((await firstRow(`select count(*)::int as count from ${tableName}`)).count, 0)
 })

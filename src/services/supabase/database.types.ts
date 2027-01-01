@@ -412,6 +412,93 @@ export type Database = {
           },
         ]
       }
+      spinning_details: {
+        Row: {
+          color: string
+          owner_id: string
+          ply: string
+          project_id: string
+          singles_thickness: string
+          spinning_type: string
+          updated_at: string
+          wet_finishing: string
+          yardage_yd: number | null
+          yarn_thickness: string
+        }
+        ComputedFields: never
+        Insert: {
+          color?: string
+          owner_id?: string
+          ply?: string
+          project_id: string
+          singles_thickness?: string
+          spinning_type?: string
+          updated_at?: string
+          wet_finishing?: string
+          yardage_yd?: number | null
+          yarn_thickness?: string
+        }
+        Update: {
+          color?: string
+          owner_id?: string
+          ply?: string
+          project_id?: string
+          singles_thickness?: string
+          spinning_type?: string
+          updated_at?: string
+          wet_finishing?: string
+          yardage_yd?: number | null
+          yarn_thickness?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'spinning_details_project_id_fkey'
+            columns: ['project_id']
+            isOneToOne: true
+            referencedRelation: 'projects'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      spinning_fibers: {
+        Row: {
+          id: string
+          name: string
+          owner_id: string
+          project_id: string
+          sort_key: string
+          updated_at: string
+          weight_oz: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          name?: string
+          owner_id?: string
+          project_id: string
+          sort_key: string
+          updated_at?: string
+          weight_oz?: number | null
+        }
+        Update: {
+          id?: string
+          name?: string
+          owner_id?: string
+          project_id?: string
+          sort_key?: string
+          updated_at?: string
+          weight_oz?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'spinning_fibers_project_id_fkey'
+            columns: ['project_id']
+            isOneToOne: false
+            referencedRelation: 'projects'
+            referencedColumns: ['id']
+          },
+        ]
+      }
       unused_files: {
         Row: {
           owner_id: string
@@ -715,10 +802,9 @@ export type Database = {
         | 'finalNotes'
         | 'finalMockups'
         | 'finalWifs'
-        | 'progressNotes'
-        | 'progressImages'
-        | 'completedNotes'
-        | 'completedImages'
+        | 'planning'
+        | 'progress'
+        | 'completed'
       fiber: 'cotton' | 'tencelBamboo' | 'wool' | 'silk' | 'linen' | 'mixed' | 'other'
       project_status: 'planning' | 'inProgress' | 'completed'
       project_type: 'weaving' | 'spinning' | 'dyeing'
@@ -844,10 +930,9 @@ export const Constants = {
         'finalNotes',
         'finalMockups',
         'finalWifs',
-        'progressNotes',
-        'progressImages',
-        'completedNotes',
-        'completedImages',
+        'planning',
+        'progress',
+        'completed',
       ],
       fiber: ['cotton', 'tencelBamboo', 'wool', 'silk', 'linen', 'mixed', 'other'],
       project_status: ['planning', 'inProgress', 'completed'],

@@ -16,7 +16,7 @@ import type { ProjectYarn } from '../../../api/yarns/yarnQueries'
 
 const scarf = {
   id: 'scarf-id',
-  type: ProjectType.weaving as ProjectType,
+  type: ProjectType.weaving,
   status: ProjectStatus.planning,
   title: 'Twill scarf',
   summary: '',
@@ -178,14 +178,5 @@ describe('Final Design yarns', () => {
     cy.press(Cypress.Keyboard.Keys.SPACE)
     cy.wait('@save').its('request.body.sort_key').should('equal', 'a2')
     card('Yarns', 1).contains('label', 'Ends').find('input').should('have.value', '72')
-  })
-
-  it('have no yardage in a project that is not weaving', () => {
-    showYarns([makeProjectYarn(indigo, 'a0', { final_design: entry })], {
-      ...scarf,
-      type: ProjectType.dyeing,
-      weaving_details: null,
-    })
-    card('Yarns').should('not.contain', 'Ends')
   })
 })

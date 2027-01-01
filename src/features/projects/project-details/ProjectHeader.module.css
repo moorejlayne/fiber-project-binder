@@ -34,7 +34,7 @@
 }
 
 .row > :nth-child(3) {
-  --field-label-width: 116px;
+  --field-label-width: 124px;
 }
 
 /* The structure starts where the inputs below it do. */
@@ -67,7 +67,7 @@
 
   .details,
   .row > :nth-child(n) {
-    --field-label-width: 116px;
+    --field-label-width: 124px;
   }
 
   .row {
@@ -80,6 +80,6 @@
   }
 
   .structure {
-    --field-label-width: 116px;
+    --field-label-width: 124px;
   }
 }

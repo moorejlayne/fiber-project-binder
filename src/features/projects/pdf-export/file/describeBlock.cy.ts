@@ -7,16 +7,33 @@ import { WeavingKind } from '../../../../enums/weavingKind'
 import { YardageRole } from '../../../../enums/yardageRole'
 import type { Project } from '../../api/projectQueries'
 import { defaultWeavingDetails, type WeavingDetails } from '../../api/projectSaving'
+import {
+  defaultSpinningDetails,
+  type SpinningDetails,
+  type SpinningFiber,
+} from '../../api/spinning/spinningSaving'
 import type { ContentBlock } from '../content/contentTree'
 import { describeBlock } from './describeBlock'
 
 const describeIt = (
   block: object,
-  { project = {}, details = {} }: { project?: object; details?: Partial<WeavingDetails> } = {},
+  {
+    project = {},
+    details = {},
+    spinningDetails = {},
+    fibers = [],
+  }: {
+    project?: object
+    details?: Partial<WeavingDetails>
+    spinningDetails?: Partial<SpinningDetails>
+    fibers?: SpinningFiber[]
+  } = {},
 ) =>
   describeBlock({ id: 'block', label: 'Label', ...block } as ContentBlock, {
     project: { ...scarf, ...project } as unknown as Project,
     details: { ...defaultWeavingDetails, ...details },
+    spinningDetails: { ...defaultSpinningDetails, ...spinningDetails },
+    fibers,
   }).map(({ text, value }) => (value === undefined ? text : `${text}: ${value}`))
 
 describe('Text of a block', () => {
@@ -39,6 +56,37 @@ describe('Text of a block', () => {
     expect(
       describeIt({ kind: 'metadata' }, { project: { type: ProjectType.dyeing, title: '' } }),
     ).to.deep.equal(['Untitled project', 'Planning · Dyeing'])
+  })
+
+  it('has the yarn of a spinning project, its fibers and its finishing', () => {
+    const project = { type: ProjectType.spinning, fiber: Fiber.wool }
+    const spinningDetails = {
+      spinning_type: 'Worsted',
+      ply: '3-ply',
+      singles_thickness: '30 wpi',
+      yarn_thickness: '',
+      yardage_yd: 420,
+      color: 'Heather gray',
+      wet_finishing: 'Warm soak',
+    }
+    const fibers = [
+      { id: 'a', name: 'Corriedale', weight_oz: 4.5, sort_key: 'a0' },
+      { id: 'b', name: '', weight_oz: 1, sort_key: 'a1' },
+      { id: 'c', name: 'Silk', weight_oz: null, sort_key: 'a2' },
+      { id: 'd', name: '', weight_oz: null, sort_key: 'a3' },
+    ]
+    const printed = { project, spinningDetails, fibers }
+    expect(describeIt({ kind: 'metadata' }, printed)).to.deep.equal([
+      'Twill scarf',
+      'Planning · Spinning · Worsted · 3-ply',
+      'Wool',
+      'Singles 30 wpi · 420 yd · Heather gray',
+      'Corriedale 4.5 oz · 1 oz · Silk',
+    ])
+    expect(describeIt({ kind: 'finishing' }, printed)).to.deep.equal(['Finishing', 'Warm soak'])
+    expect(
+      describeIt({ kind: 'metadata' }, { project: { type: ProjectType.spinning } }),
+    ).to.have.length(2)
   })
 
   it('has the calculations, and says what is missing', () => {
@@ -79,7 +127,7 @@ describe('Text of a block', () => {
     expect(describeIt({ kind: 'finishing' })).to.deep.equal(['Finishing'])
   })
 
-  it('has a yarn, with its yardage only in the Final Design of a weaving project', () => {
+  it('has a yarn, with its yardage only in the Final Design', () => {
     const details = {
       total_ends: 100,
       length_on_loom_in: 36,
@@ -109,7 +157,6 @@ describe('Text of a block', () => {
       expect(describeIt({ ...block, yarn: other }, { details }).join()).not.to.contain(leftOut)
     }
     expect(describeIt({ ...block, isFinalDesign: false })).to.have.length(3)
-    expect(describeIt(block, { project: { type: ProjectType.dyeing } })).to.have.length(3)
   })
 
   it('has the colors of a palette in their order', () => {

@@ -141,6 +141,7 @@ export const getContentItems = ({
         section: 'Project Details',
       },
     },
+    ...group('planning', 'Planning', cardItems(CardSection.planning)),
     ...group(
       'brainstorming',
       'Brainstorming',
@@ -176,20 +177,14 @@ export const getContentItems = ({
       cardItems(CardSection.finalMockups),
       cardItems(CardSection.finalWifs),
     ),
-    ...group(
-      'progress',
-      'Progress Log',
-      cardItems(CardSection.progressNotes),
-      cardItems(CardSection.progressImages),
-    ),
+    ...group('progress', 'Progress Log', cardItems(CardSection.progress)),
     ...group(
       'completed',
       'Completed',
-      isWeaving
+      isWeaving || type === ProjectType.spinning
         ? [{ block: { id: 'finishing', kind: BlockKind.finishing, label: 'Finishing' } }]
         : [],
-      cardItems(CardSection.completedNotes),
-      cardItems(CardSection.completedImages),
+      cardItems(CardSection.completed),
     ),
   ]
 }

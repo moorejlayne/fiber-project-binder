@@ -28,9 +28,11 @@ test('creates a login that owns every sample row', async () => {
   assert.equal(accounts[0].password_matches, true)
 
   for (const [table, expectedRows] of [
-    ['projects', 2],
+    ['projects', 3],
     ['weaving_details', 2],
-    ['cards', 3],
+    ['spinning_details', 1],
+    ['spinning_fibers', 2],
+    ['cards', 5],
   ]) {
     const { rows: ownedRows } = await database.query(
       `select from public.${table} where owner_id = $1`,

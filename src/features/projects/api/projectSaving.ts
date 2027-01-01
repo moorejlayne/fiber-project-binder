@@ -24,7 +24,7 @@ export const sharedSaveKey = (projectId: string) => `${projectSaveKey(projectId)
 export const weavingSaveKey = (projectId: string) => `${projectSaveKey(projectId)}weaving`
 
 /** Shows what was just saved in the project list, then reloads the list for changes made elsewhere. */
-const updateListedProject = async (
+export const updateListedProject = async (
   queryClient: QueryClient,
   projectId: string,
   saved: Partial<ListedProject>,

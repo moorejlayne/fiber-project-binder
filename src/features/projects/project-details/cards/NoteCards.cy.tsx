@@ -32,8 +32,8 @@ const cards = [
   makeNote('fringe', CardSection.brainstorming, 'Twist the fringe.', 'a1'),
   makeNote('sketch', CardSection.brainstorming, 'Diamonds in the middle.', 'a2'),
   makeNote('final', CardSection.finalNotes, 'Eight shafts.'),
-  makeNote('progress', CardSection.progressNotes, 'Fixed the tension.'),
-  makeNote('completed', CardSection.completedNotes, 'The hem is wavy.'),
+  makeNote('progress', CardSection.progress, 'Fixed the tension.'),
+  makeNote('completed', CardSection.completed, 'The hem is wavy.'),
 ]
 
 /** The innermost section with this title, inside another section if one is given. */
@@ -74,7 +74,10 @@ describe('Note cards', () => {
     notesIn('Brainstorming').eq(2).should('have.text', 'Diamonds in the middle.')
     notesIn('Notes', 'Final Design').should('have.length', 1).and('have.text', 'Eight shafts.')
     cy.contains('[role=tab]', 'Progress Log').click()
-    notesIn('Notes').should('have.length', 1).and('have.text', 'Fixed the tension.')
+    cy.get('[role=tabpanel] h2').should('not.exist')
+    cy.get('[role=tabpanel] button[aria-label^="Open note"]')
+      .should('have.length', 1)
+      .and('have.text', 'Fixed the tension.')
     cy.contains('[role=tab]', 'Completed').click()
     notesIn('Notes').should('have.length', 1).and('have.text', 'The hem is wavy.')
   })

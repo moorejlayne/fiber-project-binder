@@ -2,6 +2,7 @@ import {
   cardRequests,
   mountApp,
   projectRequests,
+  spinningDetailRequests,
   weavingDetailRequests,
 } from '../../../../../cypress/support/mountApp'
 import { ProjectStatus } from '../../../../enums/projectStatus'
@@ -34,6 +35,7 @@ const runner = {
   fiber_details: '',
   favorite: false,
   weaving_details: weavingDetails as typeof weavingDetails | null,
+  spinning_fibers: [],
 }
 
 const showProject = (project: typeof runner) => {
@@ -95,9 +97,22 @@ describe('Finishing', () => {
       .should('deep.equal', { project_id: 'runner-id', pre_length_in: 30 })
   })
 
-  it('is only for weaving, on the Completed tab', () => {
+  it('has only the process for spinning, and is not for dyeing yet', () => {
+    cy.intercept('POST', spinningDetailRequests, (request) => {
+      request.reply({ body: { wet_finishing: request.body.wet_finishing } })
+    }).as('saveSpinning')
     showProject({ ...runner, type: ProjectType.spinning })
-    cy.contains('h2', 'Notes').should('exist')
-    cy.contains('h2', 'Finishing').should('not.exist')
+    cy.contains('h3', 'Measurements').should('not.exist')
+    field('Wet finishing process').should('have.value', '').type('Snap.')
+    cy.wait('@saveSpinning')
+      .its('request.body')
+      .should('deep.equal', { project_id: 'runner-id', wet_finishing: 'Snap.' })
+    field('Wet finishing process')
+      .should('have.value', 'Snap.')
+      .then(() => {
+        showProject({ ...runner, type: ProjectType.dyeing })
+        cy.contains('h2', 'Notes').should('exist')
+        cy.contains('h2', 'Finishing').should('not.exist')
+      })
   })
 })

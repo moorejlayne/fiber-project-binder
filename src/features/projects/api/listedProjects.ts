@@ -9,6 +9,11 @@ import {
   weavingSaveKey,
 } from './projectSaving'
 import { compareSortKeys } from './sortKeys'
+import {
+  defaultSpinningDetails,
+  type SpinningChanges,
+  spinningSaveKey,
+} from './spinning/spinningSaving'
 
 /** The listed projects in their manual order, with unsaved edits and moves, so that sorting and filtering match what the cards show. */
 export const useEditedProjects = (projects: ListedProject[]) => {
@@ -17,6 +22,9 @@ export const useEditedProjects = (projects: ListedProject[]) => {
   )
   const weavingChanges = useUnsavedChanges<WeavingChanges>(
     projects.map((project) => weavingSaveKey(project.id)),
+  )
+  const spinningChanges = useUnsavedChanges<SpinningChanges>(
+    projects.map((project) => spinningSaveKey(project.id)),
   )
   return useMemo(
     () =>
@@ -29,9 +37,14 @@ export const useEditedProjects = (projects: ListedProject[]) => {
             ...project.weaving_details,
             ...weavingChanges[index],
           },
+          spinning_details: {
+            ...defaultSpinningDetails,
+            ...project.spinning_details,
+            ...spinningChanges[index],
+          },
         }))
         .sort(compareSortKeys),
-    [projects, sharedChanges, weavingChanges],
+    [projects, sharedChanges, weavingChanges, spinningChanges],
   )
 }
 

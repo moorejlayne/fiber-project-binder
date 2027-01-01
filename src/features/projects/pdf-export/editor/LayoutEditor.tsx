@@ -6,9 +6,8 @@ import { ChipGroup } from '../../../../components/chips/ChipGroup'
 import { StatusMessage } from '../../../../components/layout/messages/StatusMessage'
 import { Section } from '../../../../components/section/Section'
 import { useIsPhone } from '../../../../services/device/useIsPhone'
-import type { Project } from '../../api/projectQueries'
-import type { WeavingDetails } from '../../api/projectSaving'
 import { type ContentBlock, type ContentItem, getBlocks } from '../content/contentTree'
+import type { PrintedProject } from '../file/describeBlock'
 import { usePdfFile } from '../file/usePdfFile'
 import { PageFormat, pageFormatLabels, pageSizes } from '../layout/pageFormats'
 import {
@@ -33,12 +32,10 @@ const removeAccessibility: ComponentProps<typeof DragDropProvider>['plugins'] = 
 
 /** A list of a project's content, and the pages to arrange it on. */
 export const LayoutEditor = ({
-  project,
-  details,
+  printed,
   items,
 }: {
-  project: Project
-  details: WeavingDetails
+  printed: PrintedProject
   items: ContentItem[]
 }) => {
   const isPhone = useIsPhone()
@@ -47,8 +44,7 @@ export const LayoutEditor = ({
   const [landingPlacement, setLandingPlacement] = useState<Placement>()
   const heldPoint = useRef<HeldPoint>(null)
   const blocks = getBlocks(items)
-  const { layout, setLayout } = useLayout(project, format, items)
-  const printed = { project, details }
+  const { layout, setLayout } = useLayout(printed.project, format, items)
   const { save, cutIds } = usePdfFile({ printed, blocks, format, layout })
   const isBlank = Object.keys(layout.placements).length === 0
   const grid = pageSizes[format]

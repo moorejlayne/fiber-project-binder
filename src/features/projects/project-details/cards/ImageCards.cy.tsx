@@ -43,9 +43,11 @@ const makeImage = (id: string, body: string, sortKey: string, cardSection: CardS
   },
 })
 
-const loom = makeImage('loom', 'On the loom', 'a0', CardSection.progressImages)
-const selvedge = makeImage('selvedge', '', 'a1', CardSection.progressImages)
+const loom = makeImage('loom', 'On the loom', 'a0', CardSection.progress)
+const selvedge = makeImage('selvedge', '', 'a1', CardSection.progress)
 
+/** The Progress Log has only one list of cards, so it needs no title. */
+const images = () => cy.get('[role=tabpanel]')
 const section = (title: string) =>
   cy.get('[role=tabpanel]').contains('h2, h3', title).closest('section')
 
@@ -78,8 +80,8 @@ const showProject = (cards: object[], project: object = scarf) => {
   mountApp('/projects/scarf-id')
 }
 
-const chooseFiles = (title: string, ...files: Cypress.FileReference[]) =>
-  section(title).find('input[type=file]').selectFile(files, { force: true })
+const chooseFiles = (...files: Cypress.FileReference[]) =>
+  images().find('input[type=file]').selectFile(files, { force: true })
 
 const heicPhoto = 'cypress/fixtures/made-up-photo.heic'
 
@@ -94,21 +96,21 @@ describe('Image cards', () => {
     cy.wait('@links')
       .its('request.body.paths')
       .should('deep.equal', [loom.photo.thumbnail_path, selvedge.photo.thumbnail_path])
-    section('Images').find('img').should('have.length', 2)
-    section('Images').find('img').eq(0).should('have.attr', 'alt', 'On the loom')
-    section('Images')
+    images().find('img').should('have.length', 2)
+    images().find('img').eq(0).should('have.attr', 'alt', 'On the loom')
+    images()
       .find('img')
       .eq(1)
       .should('have.attr', 'alt', 'No caption')
       .and('have.attr', 'src')
       .and('contain', 'token=made-up')
-    section('Images').find('textarea').eq(0).should('have.value', 'On the loom')
+    images().find('textarea').eq(0).should('have.value', 'On the loom')
     cy.get('@links.all').should('have.length', 1)
   })
 
   it('say when a thumbnail cannot be loaded', () => {
     // Not one from another test, which the browser could still have.
-    const lost = makeImage('lost', '', 'a0', CardSection.progressImages)
+    const lost = makeImage('lost', '', 'a0', CardSection.progress)
     cy.intercept('GET', storageRequests.replace('**', '**/lost-thumbnail.jpg*'), {
       statusCode: 404,
     })
@@ -123,8 +125,8 @@ describe('Image cards', () => {
       )
     })
     showProject([lost, selvedge])
-    section('Images').find('li [role=alert]', { timeout: 10_000 }).should('have.length', 2)
-    section('Images').find('img').should('not.exist')
+    images().find('li [role=alert]', { timeout: 10_000 }).should('have.length', 2)
+    images().find('img').should('not.exist')
   })
 
   it('save their captions', () => {
@@ -132,12 +134,12 @@ describe('Image cards', () => {
       request.reply({ body: { ...selvedge, ...request.body } })
     }).as('save')
     showProject([loom, selvedge])
-    section('Images').find('textarea').eq(1).type('Neat edges').blur()
+    images().find('textarea').eq(1).type('Neat edges').blur()
     cy.wait('@save').then(({ request }) => {
       expect(request.query.id).to.equal('eq.selvedge')
       expect(request.body).to.deep.equal({ body: 'Neat edges' })
     })
-    section('Images').find('img').eq(1).should('have.attr', 'alt', 'Neat edges')
+    images().find('img').eq(1).should('have.attr', 'alt', 'Neat edges')
   })
 
   it('are added from several files, and name the files that fail', () => {
@@ -157,12 +159,11 @@ describe('Image cards', () => {
     }).as('add')
     showProject([loom])
     chooseFiles(
-      'Images',
       heicPhoto,
       { contents: Cypress.Buffer.from('Not an image'), fileName: 'pattern.pdf' },
       heicPhoto,
     )
-    section('Images').contains('button', '3…').should('be.disabled')
+    images().contains('button', '3…').should('be.disabled')
     cy.wait('@list').then(({ request }) => {
       const paths = request.body.map((file: { path: string }) => file.path)
       cy.wait('@add')
@@ -170,7 +171,7 @@ describe('Image cards', () => {
         .then((added) => {
           expect(added).to.include({
             project_id: 'scarf-id',
-            section: CardSection.progressImages,
+            section: CardSection.progress,
             sort_key: 'a1',
             width: 64,
             height: 48,
@@ -180,15 +181,15 @@ describe('Image cards', () => {
         })
     })
     cy.wait('@add').its('request.body.sort_key').should('equal', 'a2')
-    section('Images').find('img').should('have.length', 3)
-    section('Images')
+    images().find('img').should('have.length', 3)
+    images()
       .contains('[role=alert]', 'Could not add pattern.pdf.')
       .should('be.visible')
       .then(() => {
         const oneImage = ['list', 'upload', 'upload', 'add']
         expect(requests).to.deep.equal([...oneImage, ...oneImage])
       })
-    section('Images').contains('button', 'Add or drop images').should('be.enabled')
+    images().contains('button', 'Add or drop images').should('be.enabled')
   })
 
   describe('When files are dragged in', () => {
@@ -213,7 +214,7 @@ describe('Image cards', () => {
       showProject([loom])
       cy.fixture('made-up-photo.heic', null).then((contents: Uint8Array<ArrayBuffer>) => {
         const file = new File([new Uint8Array(contents)], 'made-up-photo.heic')
-        section('Images')
+        images()
           .find('img')
           .then(($image) => {
             expect(drag($image[0]!, 'dragover', [])).to.deep.equal({
@@ -221,68 +222,60 @@ describe('Image cards', () => {
               effect: 'copy',
             })
           })
-        section('Images')
-          .find('ul')
-          .parent()
-          .should('not.have.css', 'outline-color', 'rgba(0, 0, 0, 0)')
-        section('Images')
+        images().find('ul').parent().should('not.have.css', 'outline-color', 'rgba(0, 0, 0, 0)')
+        images()
           .find('img')
           .then(($image) => {
             expect(drag($image[0]!, 'drop', [file]).isTaken).to.equal(true)
           })
-        section('Images')
-          .find('ul')
-          .parent()
-          .should('have.css', 'outline-color', 'rgba(0, 0, 0, 0)')
-        section('Images').contains('button', 'Adding…')
+        images().find('ul').parent().should('have.css', 'outline-color', 'rgba(0, 0, 0, 0)')
+        images().contains('button', 'Adding…')
         // Another one has to wait until this one is added.
-        section('Images')
+        images()
           .find('ul')
           .then(($list) => {
             expect(drag($list[0]!, 'dragover', []).effect).to.equal('none')
             drag($list[0]!, 'drop', [file])
           })
       })
-      cy.wait('@add').its('request.body.section').should('equal', CardSection.progressImages)
-      section('Images').find('img').should('have.length', 2)
+      cy.wait('@add').its('request.body.section').should('equal', CardSection.progress)
+      images().find('img').should('have.length', 2)
       cy.get('@add.all').should('have.length', 1)
     })
 
     it('removes the outline when they leave', () => {
       showProject([loom])
-      section('Images')
+      images()
         .find('ul')
         .then(($list) => void drag($list[0]!, 'dragover', []))
-      section('Images')
-        .find('ul')
-        .parent()
-        .should('not.have.css', 'outline-color', 'rgba(0, 0, 0, 0)')
-      section('Images')
+      images().find('ul').parent().should('not.have.css', 'outline-color', 'rgba(0, 0, 0, 0)')
+      images()
         .find('ul')
         .then(($list) => void drag($list[0]!, 'dragleave', []))
-      section('Images').find('ul').parent().should('have.css', 'outline-color', 'rgba(0, 0, 0, 0)')
+      images().find('ul').parent().should('have.css', 'outline-color', 'rgba(0, 0, 0, 0)')
     })
 
     it('says when the browser passes on no file, until one is added', () => {
       answerAdding()
       showProject([loom])
-      section('Images')
+      images()
         .find('ul')
         .then(($list) => void drag($list[0]!, 'drop', []))
-      section('Images').contains('[role=alert]', 'could not get that file').should('be.visible')
-      chooseFiles('Images', heicPhoto)
-      section('Images').find('img').should('have.length', 2)
-      section('Images').find('[role=alert]').should('not.exist')
+      images().contains('[role=alert]', 'could not get that file').should('be.visible')
+      chooseFiles(heicPhoto)
+      images().find('img').should('have.length', 2)
+      images().find('[role=alert]').should('not.exist')
     })
 
     it('does not open a file dropped elsewhere, and leaves dragged text alone', () => {
       showProject([loom])
-      section('Notes').then(($section) => {
+      images().find('ul')
+      cy.contains('section', 'Delete this project').then(($section) => {
         for (const type of ['dragover', 'drop'])
           expect(drag($section[0]!, type, [])).to.deep.equal({ isTaken: true, effect: 'none' })
         expect(drag($section[0]!, 'dragover', [], ['text/plain']).isTaken).to.equal(false)
       })
-      section('Images')
+      images()
         .find('ul')
         .then(($list) => {
           expect(drag($list[0]!, 'dragover', [], ['text/plain']).isTaken).to.equal(false)
@@ -299,8 +292,8 @@ describe('Image cards', () => {
     }).as('upload')
     cy.intercept('POST', addImageCardRequests, cy.spy().as('add'))
     showProject([])
-    chooseFiles('Images', heicPhoto)
-    section('Images')
+    chooseFiles(heicPhoto)
+    images()
       .contains('button', /^Adding…$/)
       .should('be.disabled')
     cy.window().then((window) => {
@@ -308,7 +301,7 @@ describe('Image cards', () => {
       window.dispatchEvent(closing)
       expect(closing.defaultPrevented).to.equal(true)
     })
-    section('Images').contains('[role=alert]', 'made-up-photo.heic').should('be.visible')
+    images().contains('[role=alert]', 'made-up-photo.heic').should('be.visible')
     cy.get('@add').should('not.have.been.called')
     cy.window().then((window) => {
       const closing = new Event('beforeunload', { cancelable: true })
@@ -320,15 +313,15 @@ describe('Image cards', () => {
   it('are not added after signing out elsewhere', () => {
     cy.then(() => localStorage.clear())
     showProject([])
-    chooseFiles('Images', heicPhoto)
-    section('Images').contains('[role=alert]', 'made-up-photo.heic').should('be.visible')
+    chooseFiles(heicPhoto)
+    images().contains('[role=alert]', 'made-up-photo.heic').should('be.visible')
   })
 
   it('are deleted with their photo, whose files are then removed', () => {
     const files = [{ path: 'a/loom.jpg' }, { path: 'a/loom-thumbnail.jpg' }]
     cy.intercept('DELETE', photoRequests, { statusCode: 400, body: { message: 'Made-up failure' } })
     showProject([loom, selvedge])
-    section('Images').find('button[aria-label="Delete image"]').first().click()
+    images().find('button[aria-label="Delete image"]').first().click()
     cy.contains('dialog button', 'Delete image').click()
     cy.contains('dialog [role=alert]', 'could not be deleted').should('be.visible')
 
@@ -346,7 +339,7 @@ describe('Image cards', () => {
         files.map((file) => file.path),
       )
     cy.wait('@unlist').its('request.query.path').should('contain', 'a/loom-thumbnail.jpg')
-    section('Images').find('img').should('have.length', 1).and('have.attr', 'alt', 'No caption')
+    images().find('img').should('have.length', 1).and('have.attr', 'alt', 'No caption')
   })
 
   it('open one at a time, whole and large, with its caption', () => {
@@ -377,7 +370,7 @@ describe('Image cards', () => {
   })
 
   const coverButton = (index: number) =>
-    section('Images').find('button[aria-label="Use as cover image"]').eq(index)
+    images().find('button[aria-label="Use as cover image"]').eq(index)
 
   it('can be chosen as the cover, one per project', () => {
     const project = { ...scarf, cover_photo_id: 'selvedge-photo', cover_wif_id: null }
@@ -410,7 +403,7 @@ describe('Image cards', () => {
     cy.intercept('GET', projectRequests, (request) => {
       request.reply([{ ...scarf, cover_photo_id: coverPhotoId }])
     })
-    chooseFiles('Images', heicPhoto)
+    chooseFiles(heicPhoto)
     coverButton(0).should('have.attr', 'aria-pressed', 'true')
   })
 
@@ -427,9 +420,9 @@ describe('Image cards', () => {
     cy.intercept('GET', projectRequests, (request) => {
       request.reply([{ ...scarf, cover_photo_id: coverPhotoId }])
     })
-    section('Images').find('button[aria-label="Delete image"]').first().click()
+    images().find('button[aria-label="Delete image"]').first().click()
     cy.contains('dialog button', 'Delete image').click()
-    section('Images').find('img').should('have.length', 1)
+    images().find('img').should('have.length', 1)
     coverButton(0).should('have.attr', 'aria-pressed', 'true')
   })
 
@@ -448,7 +441,7 @@ describe('Image cards', () => {
         request.reply({ body: { ...project, ...request.body } })
       }).as('save')
     })
-    section('Images').find('button[aria-label="Delete image"]').first().click()
+    images().find('button[aria-label="Delete image"]').first().click()
     cy.contains('dialog button', 'Delete image').click()
     cy.wait('@save').its('request.body').should('deep.equal', {
       cover_photo_id: 'selvedge-photo',
@@ -463,7 +456,7 @@ describe('Image cards', () => {
       makeImage('sketch', 'Diamonds', 'a1', CardSection.brainstorming),
       { ...loom, id: 'note', section: CardSection.brainstorming, kind: CardKind.note, photo: null },
       makeImage('mockup', 'Whole scarf', 'a0', CardSection.finalMockups),
-      makeImage('done', 'Finished scarf', 'a0', CardSection.completedImages),
+      makeImage('done', 'Finished scarf', 'a0', CardSection.completed),
     ]
     showProject(planningCards, { ...scarf, status: ProjectStatus.planning })
     section('Brainstorming').find('li').eq(0).should('contain', 'On the loom')
@@ -475,6 +468,6 @@ describe('Image cards', () => {
     // The library that moves cards must not mark an only card, and so its caption, as disabled.
     section('Mockup').find('li').first().should('not.have.attr', 'aria-disabled')
     cy.contains('[role=tab]', 'Completed').click()
-    section('Images').find('img').should('have.attr', 'alt', 'Finished scarf')
+    section('Notes').find('img').should('have.attr', 'alt', 'Finished scarf')
   })
 })
