@@ -1,7 +1,7 @@
--- Starting data for the local database only: a test login and four made-up projects.
+-- Starting data for the local database only: a test login with four made-up projects, and an empty demo login.
 -- Runs when the local database is first created and after every `npm run db:reset`.
 --
--- The password is public, so this must never reach the hosted project. `npm run hosted:migrate` leaves
+-- The passwords are public, so this must never reach the hosted project. `npm run hosted:migrate` leaves
 -- this file out, `config.jsonc` turns it off for the hosted project, and the check below stops it anywhere
 -- that already has an account.
 do $$ begin
@@ -16,7 +16,10 @@ insert into auth.users (instance_id, id, aud, role, email, encrypted_password, e
   raw_app_meta_data, raw_user_meta_data, created_at, updated_at)
 values ('00000000-0000-0000-0000-000000000000', '00000000-0000-0000-0000-000000000001', 'authenticated',
   'authenticated', 'weaver@example.com', extensions.crypt('local-weaver', extensions.gen_salt('bf')), now(),
-  '', '', '', '', '{"provider":"email","providers":["email"]}', '{}', now(), now());
+  '', '', '', '', '{"provider":"email","providers":["email"]}', '{}', now(), now()),
+  ('00000000-0000-0000-0000-000000000000', '00000000-0000-0000-0000-000000000002', 'authenticated',
+  'authenticated', 'demo@example.com', extensions.crypt('local-demo', extensions.gen_salt('bf')), now(),
+  '', '', '', '', '{"provider":"email","providers":["email"],"is_demo":true}', '{}', now(), now());
 
 insert into auth.identities (provider_id, user_id, provider, identity_data, created_at, updated_at)
 select id, id, 'email', jsonb_build_object('sub', id, 'email', email, 'email_verified', true), now(), now()

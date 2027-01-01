@@ -46,7 +46,8 @@ To view or edit tables, open Supabase Studio at http://127.0.0.1:54323 while it 
 `postgresql://postgres:postgres@127.0.0.1:54322/postgres`. Both bypass the access rules, so they show
 every row.
 
-Sign in to the local app as `weaver@example.com` with the password `local-weaver`. If your local
+Sign in to the local app as `weaver@example.com` with the password `local-weaver`, or to the demo login as
+`demo@example.com` with `local-demo`. If your local
 copy is older than this login, run `npm run db:reset` once to create it. The local copy sends no
 real email; read password reset messages at http://127.0.0.1:54324.
 
@@ -95,6 +96,28 @@ If `config.jsonc` changed, compare and apply the settings too:
 ```sh
 npx supabase config diff
 npx supabase config push
+```
+
+## Demo login
+
+A shared login for showing the app to others. An account is a demo when its `app_metadata` has `is_demo` set to
+`true`, which only someone with access to the database can change. The database then:
+
+- refuses a new password, email, phone number or user metadata, which any signed-in user could otherwise ask for
+- holds one WIF file and two images for the whole account, whoever added them
+
+To create it, add a user in the Supabase dashboard, then run this in its **SQL Editor** with the right email:
+
+```sql
+update auth.users set raw_app_meta_data = raw_app_meta_data || '{"is_demo": true}'
+where email = 'demo@example.com';
+```
+
+The dashboard cannot change the password of a demo login either. Use SQL:
+
+```sql
+update auth.users set encrypted_password = extensions.crypt('the new password', extensions.gen_salt('bf'))
+where email = 'demo@example.com';
 ```
 
 ## Photos

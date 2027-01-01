@@ -6,7 +6,11 @@ import {
 } from '@supabase/supabase-js'
 import { Button } from '../../../components/button/Button'
 import { RequireSession } from './RequireSession'
+import { demoSession } from '../../../../cypress/support/signedInAccount'
+import { useIsDemo } from './useIsDemo'
 import type { AuthenticationClient } from './useSession'
+
+const signedIn = { user: { app_metadata: {} } } as Session
 
 type Listener = (event: string, session: Session | null) => void
 
@@ -26,13 +30,13 @@ const createFakeClient = ({
   const report = (session: Session | null, event = 'CHANGED') =>
     listeners.forEach((listener) => listener(event, session))
   const signIn = cy.stub().callsFake(async () => {
-    if (!signInError) report({} as Session)
+    if (!signInError) report(signedIn)
     return { error: signInError }
   })
   const signOut = cy.stub().callsFake(async () => report(null, 'SIGNED_OUT'))
   const requestReset = cy.stub().resolves({ error: resetError })
   const updateUser = cy.stub().callsFake(async () => {
-    if (!updateError) report({} as Session, 'USER_UPDATED')
+    if (!updateError) report(signedIn, 'USER_UPDATED')
     return { error: updateError }
   })
   const client = {
@@ -96,6 +100,21 @@ describe('RequireSession', () => {
     cy.contains('Private page').should('not.exist')
   })
 
+  it('tells the page whether this is the demo login', () => {
+    const DemoCheck = () => <p>{useIsDemo() ? 'Demo' : 'Not a demo'}</p>
+    const { client, report } = createFakeClient()
+    cy.mount(
+      <RequireSession client={client}>
+        <DemoCheck />
+      </RequireSession>,
+    )
+    submitCredentials()
+    cy.contains('Not a demo')
+      .should('be.visible')
+      .then(() => report(demoSession))
+    cy.contains(/^Demo$/).should('be.visible')
+  })
+
   const failures: [string, Error, string][] = [
     ['a wrong password', new AuthApiError('no', 400, 'invalid_credentials'), 'do not match'],
     ['too many attempts', new AuthApiError('no', 429, 'over_request_rate_limit'), 'Too many'],
@@ -151,10 +170,10 @@ describe('RequireSession', () => {
   it('asks for a new password after opening a reset link, before showing the page', () => {
     const { client, report, updateUser } = createFakeClient()
     mountGate(client)
-    cy.get('form').then(() => report({} as Session, 'PASSWORD_RECOVERY'))
+    cy.get('form').then(() => report(signedIn, 'PASSWORD_RECOVERY'))
     cy.contains('h1', 'Choose a new password')
       .should('be.visible')
-      .then(() => report({} as Session, 'TOKEN_REFRESHED'))
+      .then(() => report(signedIn, 'TOKEN_REFRESHED'))
     submitNewPassword('new password', 'another password')
     cy.contains('[role=alert]', 'The two passwords do not match.').should('be.visible')
     cy.wrap(updateUser).should('not.have.been.called')
@@ -169,7 +188,7 @@ describe('RequireSession', () => {
       updateError: new AuthWeakPasswordError('no', 422, ['length']),
     })
     mountGate(client)
-    cy.get('form').then(() => report({} as Session, 'PASSWORD_RECOVERY'))
+    cy.get('form').then(() => report(signedIn, 'PASSWORD_RECOVERY'))
     submitNewPassword('abc', 'abc')
     cy.contains('[role=alert]', 'Choose a stronger one').should('be.visible')
     cy.contains('Private page').should('not.exist')
