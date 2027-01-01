@@ -7,7 +7,10 @@ describe('NewVersionMessage', () => {
     const update = cy.stub().rejects(new Error('Made-up failure'))
     checkOnReturn('/sw.js', { update })
     cy.document().trigger('visibilitychange')
-    cy.wrap(update).should('have.been.calledOnce')
+    cy.wrap(update).should('have.been.called')
+    cy.then(() => update.resetHistory())
+    cy.window().trigger('focus')
+    cy.wrap(update).should('have.been.called')
 
     cy.mount(<NewVersionMessage />)
     cy.contains('new version').should('not.exist')

@@ -43,6 +43,7 @@ describe('AppRoutes', () => {
     mountApp('/')
     cy.contains('[role=status]', 'Loading…').should('be.visible')
     cy.contains('[role=status]', 'No projects yet.').should('be.visible')
+    cy.title().should('equal', 'Fiber Binder')
   })
 
   it('says when projects cannot be loaded', () => {
