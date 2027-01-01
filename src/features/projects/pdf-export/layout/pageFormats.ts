@@ -35,6 +35,7 @@ export type BlockKind = keyof typeof BlockKind
 const oneCell = { columns: 1, rows: 1 }
 const twoByTwo = { columns: 2, rows: 2 }
 const twoByThree = { columns: 2, rows: 3 }
+const threeByTwo = { columns: 3, rows: 2 }
 
 const sharedSizes = {
   [BlockKind.finishing]: oneCell,
@@ -44,21 +45,22 @@ const sharedSizes = {
   [BlockKind.wifTieUp]: oneCell,
   [BlockKind.image]: twoByTwo,
   [BlockKind.wifPreview]: twoByTwo,
-  [BlockKind.calculations]: twoByThree,
 }
 
 /** The size of each block when it is added. */
 export const startingSizes: Record<PageFormat, Record<BlockKind, BlockSize>> = {
   [PageFormat.letter]: {
     ...sharedSizes,
-    [BlockKind.metadata]: { columns: 3, rows: 1 },
-    [BlockKind.wifThreading]: { columns: 3, rows: 2 },
+    [BlockKind.metadata]: threeByTwo,
+    [BlockKind.calculations]: threeByTwo,
+    [BlockKind.wifThreading]: threeByTwo,
     [BlockKind.wifTreadling]: twoByThree,
     [BlockKind.wifDrawdown]: { columns: 3, rows: 4 },
   },
   [PageFormat.a5]: {
     ...sharedSizes,
     [BlockKind.metadata]: { columns: 2, rows: 1 },
+    [BlockKind.calculations]: twoByTwo,
     [BlockKind.wifThreading]: { columns: 2, rows: 1 },
     [BlockKind.wifTreadling]: { columns: 1, rows: 2 },
     [BlockKind.wifDrawdown]: twoByThree,

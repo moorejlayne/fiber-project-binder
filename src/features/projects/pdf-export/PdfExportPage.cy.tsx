@@ -106,7 +106,7 @@ describe('Choosing what to print', () => {
     page(1).should('contain', 'with a border')
     expectSaved({
       letter: {
-        placements: { metadata: at(0, 0, 0, 3, 1), 'card:idea': at(0, 0, 1) },
+        placements: { metadata: at(0, 0, 0, 3, 2), 'card:idea': at(0, 0, 2) },
         pageCount: 1,
       },
     })
@@ -285,7 +285,7 @@ describe('Arranging the pages', () => {
     drag(() => cy.contains('li', 'Calculations').find('[aria-hidden=true]'), 1, '2,1')
     expectSaved({
       letter: {
-        placements: { metadata: at(0, 0, 0, 3, 1), calculations: at(0, 2, 1, 1, 3) },
+        placements: { metadata: at(0, 0, 0, 3, 1), calculations: at(0, 2, 1, 1, 2) },
         pageCount: 1,
       },
     })
