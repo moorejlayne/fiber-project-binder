@@ -17,12 +17,15 @@ import styles from './YarnYardage.module.css'
 
 /** The ends or picks of a yarn on one line, with their yards. The yards are a question mark while numbers are missing. */
 const ThreadsField = ({
+  className,
   label,
   threads,
   onChange,
   allYards,
   allThreads,
 }: {
+  /** Says which line it is on. */
+  className: string | undefined
   label: string
   threads: number | null
   onChange: (threads: number | null) => void
@@ -33,7 +36,7 @@ const ThreadsField = ({
   const yards = describeYarnYards(allYards, threads, allThreads)
   const isMissingNumbers = threads !== null && (allYards.value === null || allThreads === null)
   return (
-    <div className={styles.threads}>
+    <div className={`${styles.threads} ${className}`}>
       <NumberField label={label} min={1} max={999999} value={threads} onChange={onChange} />
       {isMissingNumbers ? (
         <Popover trigger={<Button variant="tertiary">? yd</Button>}>{yards}</Popover>
@@ -61,26 +64,26 @@ export const YarnYardage = ({ project, yarn }: { project: Project; yarn: Project
         value={role}
         onChange={(yardage_role) => change({ yardage_role })}
       />
-      <div>
-        {role !== YardageRole.weft && (
-          <ThreadsField
-            label="Ends"
-            threads={ends}
-            onChange={(ends) => change({ ends })}
-            allYards={warpYards}
-            allThreads={total_ends}
-          />
-        )}
-        {role !== YardageRole.warp && (
-          <ThreadsField
-            label="Picks"
-            threads={picks}
-            onChange={(picks) => change({ picks })}
-            allYards={weftYards}
-            allThreads={picks_per_project}
-          />
-        )}
-      </div>
+      {role !== YardageRole.weft && (
+        <ThreadsField
+          className={styles.ends}
+          label="Ends"
+          threads={ends}
+          onChange={(ends) => change({ ends })}
+          allYards={warpYards}
+          allThreads={total_ends}
+        />
+      )}
+      {role !== YardageRole.warp && (
+        <ThreadsField
+          className={styles.picks}
+          label="Picks/project"
+          threads={picks}
+          onChange={(picks) => change({ picks })}
+          allYards={weftYards}
+          allThreads={picks_per_project}
+        />
+      )}
     </div>
   )
 }

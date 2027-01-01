@@ -118,7 +118,7 @@ describe('Final Design yarns', () => {
         expect(endsFields.get(0).getBoundingClientRect().top).to.be.within(top - 4, bottom)
       })
     })
-    field('Picks').type('180').blur()
+    field('Picks/project').type('180').blur()
     card('Yarns').should('contain', '50 yd')
     field('Used for').select('Weft')
     card('Yarns').should('not.contain', '200 yd')
