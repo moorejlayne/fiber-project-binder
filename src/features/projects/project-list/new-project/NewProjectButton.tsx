@@ -11,9 +11,6 @@ import { newProjectState } from '../../newProjectState'
 import { projectTypeLabels } from '../../projectLabels'
 import styles from './NewProjectButton.module.css'
 
-/** Dyeing projects have no fields of their own yet. */
-const typesToCreate = [ProjectType.weaving, ProjectType.spinning]
-
 /** Asks for the type of project, then creates and opens it. */
 export const NewProjectButton = ({
   projects,
@@ -50,7 +47,7 @@ export const NewProjectButton = ({
           }
         >
           <div className={styles.types}>
-            {typesToCreate.map((type) => (
+            {Object.values(ProjectType).map((type) => (
               <Button
                 key={type}
                 variant="choice"

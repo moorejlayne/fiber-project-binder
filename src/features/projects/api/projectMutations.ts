@@ -20,7 +20,7 @@ const todayAsIsoDate = () => {
  * Creates a blank project. firstSortKey is that of the first project, or null when there is none. The new
  * project goes before it.
  *
- * It has no row in weaving_details or spinning_details yet. A project without one has the default details,
+ * It has no row of details yet, such as in weaving_details. A project without one has the default details,
  * and the first edit to them creates it, so this stays a single request that cannot half-finish.
  */
 export const useCreateProject = () => {

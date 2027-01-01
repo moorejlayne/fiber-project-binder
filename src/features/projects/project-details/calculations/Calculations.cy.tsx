@@ -46,6 +46,8 @@ const showProject = (
         favorite: false,
         weaving_details: weavingDetails,
         spinning_fibers: [],
+        dyes: [],
+        dyeing_steps: [],
       },
     ],
   })

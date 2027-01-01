@@ -7,10 +7,14 @@ import { ProjectType } from '../../../enums/projectType'
 import { WeavingKind } from '../../../enums/weavingKind'
 import type { Project } from '../api/projectQueries'
 import { type ProjectChanges, useWeavingDetails } from '../api/projectSaving'
+import { useDyeingDetails } from '../api/dyeing/dyeingSaving'
 import { useSpinningDetails } from '../api/spinning/spinningSaving'
 import { ProjectStatusField } from '../project-status/ProjectStatusField'
 import {
+  dyeTypeLabels,
+  fiberClassLabels,
   fiberLabels,
+  materialFormatLabels,
   projectTypeLabels,
   titleOrPlaceholder,
   weavingKindLabels,
@@ -40,6 +44,13 @@ export const ProjectHeader = ({
       choiceLabels={fiberLabels}
       value={project.fiber}
       onChange={(fiber) => change({ fiber })}
+    />
+  )
+  const fiberDetailsField = (
+    <TextField
+      label="Fiber Details"
+      value={project.fiber_details}
+      onChange={(details) => change({ fiber_details: details })}
     />
   )
 
@@ -99,17 +110,9 @@ export const ProjectHeader = ({
           value={project.description}
           onChange={(description) => change({ description })}
         />
-        {project.type === ProjectType.spinning ? (
-          <SpinningFields project={project} fiberField={fiberField} />
-        ) : (
+        {project.type === ProjectType.weaving && (
           <>
-            {project.type === ProjectType.weaving ? (
-              <WeavingFields project={project} />
-            ) : (
-              <div className={styles.row}>
-                <ProjectTypeLabel type={project.type} />
-              </div>
-            )}
+            <WeavingFields project={project} />
             <div className={styles.row}>
               {fiberField}
               <TextField
@@ -117,13 +120,23 @@ export const ProjectHeader = ({
                 value={project.fiber_size}
                 onChange={(size) => change({ fiber_size: size })}
               />
-              <TextField
-                label="Fiber Details"
-                value={project.fiber_details}
-                onChange={(details) => change({ fiber_details: details })}
-              />
+              {fiberDetailsField}
             </div>
           </>
+        )}
+        {project.type === ProjectType.spinning && (
+          <SpinningFields project={project} fiberField={fiberField} />
+        )}
+        {project.type === ProjectType.dyeing && (
+          <DyeingFields
+            project={project}
+            fiberFields={
+              <>
+                {fiberField}
+                {fiberDetailsField}
+              </>
+            }
+          />
         )}
       </div>
     </>
@@ -179,6 +192,61 @@ const SpinningFields = ({ project, fiberField }: { project: Project; fiberField:
         />
       </div>
       <SpinningFibers project={project} />
+    </>
+  )
+}
+
+/** What is dyed, and with which kind of dye. */
+const DyeingFields = ({ project, fiberFields }: { project: Project; fiberFields: ReactNode }) => {
+  const { details, change } = useDyeingDetails(project)
+
+  return (
+    <>
+      <div className={styles.typeRow}>
+        <ProjectTypeLabel type={project.type} />
+        <div className={styles.structure}>
+          <TextField
+            label="Method"
+            placeholder="Such as immersion, hand painting or ice dyeing"
+            value={details.method}
+            onChange={(method) => change({ method })}
+          />
+        </div>
+      </div>
+      <div className={styles.row}>
+        <SelectField
+          label="Dye type"
+          emptyLabel="Not set"
+          choiceLabels={dyeTypeLabels}
+          value={details.dye_type}
+          onChange={(dyeType) => change({ dye_type: dyeType })}
+        />
+        <SelectField
+          label="Format"
+          emptyLabel="Not set"
+          choiceLabels={materialFormatLabels}
+          value={details.material_format}
+          onChange={(format) => change({ material_format: format })}
+        />
+        <NumberField
+          label="Dry weight (g)"
+          min={0}
+          max={999999}
+          step="any"
+          value={details.dry_weight_g}
+          onChange={(grams) => change({ dry_weight_g: grams })}
+        />
+      </div>
+      <div className={styles.row}>
+        <SelectField
+          label="Fiber type"
+          emptyLabel="Not set"
+          choiceLabels={fiberClassLabels}
+          value={details.fiber_class}
+          onChange={(fiberClass) => change({ fiber_class: fiberClass })}
+        />
+        {fiberFields}
+      </div>
     </>
   )
 }

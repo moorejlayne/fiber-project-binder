@@ -1,7 +1,9 @@
+import { DyeForm } from '../../../../enums/dyeForm'
 import { WeavingKind } from '../../../../enums/weavingKind'
 import { ProjectType } from '../../../../enums/projectType'
 import { YardageRole } from '../../../../enums/yardageRole'
 import { type TextLine, TextStyle } from '../../../../services/pdf/textLayout'
+import type { Dye, DyeingDetails, DyeingStep } from '../../api/dyeing/dyeingSaving'
 import type { Project } from '../../api/projectQueries'
 import type { WeavingDetails } from '../../api/projectSaving'
 import { compareSortKeys } from '../../api/sortKeys'
@@ -21,11 +23,16 @@ import {
   fillInPairs,
   inchesPerYard,
 } from '../../project-details/calculations/weavingCalculations'
+import { describePercentage } from '../../project-details/dyeing/describeDyes'
 import { formatOunces } from '../../project-details/spinning/describeFibers'
 import {
+  dyeFormLabels,
+  dyeTypeLabels,
+  fiberClassLabels,
   fiberLabels,
   formatCount,
   formatProjectDate,
+  materialFormatLabels,
   projectStatusLabels,
   projectTypeLabels,
   titleOrPlaceholder,
@@ -41,10 +48,13 @@ export type PrintedProject = {
   project: Project
   details: WeavingDetails
   spinningDetails: SpinningDetails
+  dyeingDetails: DyeingDetails
   fibers: SpinningFiber[]
 }
 
 const title = (text: string): TextLine => ({ text, style: TextStyle.title })
+const formatMetric = (amount: number, unit: 'g' | 'ml') =>
+  `${amount.toLocaleString(undefined, { maximumFractionDigits: 2 })} ${unit}`
 /** Blank texts are left out, rather than printed as blank lines. */
 const text = (style: TextStyle, ...parts: (string | null | undefined | false)[]): TextLine[] => {
   const joined = parts.filter(Boolean).join(' · ')
@@ -76,8 +86,44 @@ const describeSpinning = ({ spinningDetails, fibers }: PrintedProject): TextLine
   ]
 }
 
+const describeDyeing = ({ dyeingDetails }: PrintedProject): TextLine[] => {
+  const { material_format, dry_weight_g, fiber_class } = dyeingDetails
+  return text(
+    TextStyle.body,
+    fiber_class && `Fiber type: ${fiberClassLabels[fiber_class]}`,
+    material_format && `Format: ${materialFormatLabels[material_format]}`,
+    dry_weight_g !== null && `Dry weight: ${formatMetric(dry_weight_g, 'g')}`,
+  )
+}
+
+const describeDye = (dye: Dye, { dyeingDetails }: PrintedProject): TextLine[] => [
+  { ...title(dye.name || 'Unnamed dye'), swatch: dye.hex ?? undefined },
+  ...text(TextStyle.body, dye.brand),
+  ...text(
+    TextStyle.body,
+    dye.amount_g !== null && formatMetric(dye.amount_g, 'g'),
+    describePercentage(dye.amount_g, dyeingDetails.dry_weight_g),
+  ),
+  ...text(
+    TextStyle.label,
+    dyeFormLabels[dye.form],
+    ...(dye.form === DyeForm.mixed
+      ? [dye.mixed_with, dye.liquid_ml !== null && formatMetric(dye.liquid_ml, 'ml')]
+      : []),
+  ),
+]
+
+/** The plan, and below it what was done. */
+const describeStep = (step: DyeingStep, stepNumber: number): TextLine[] => [
+  title(`${stepNumber}. ${step.name || 'Unnamed step'}`),
+  ...text(TextStyle.label, step.temperature, step.duration),
+  ...text(TextStyle.body, step.description),
+  ...text(TextStyle.label, step.is_done && 'Done', step.outcome),
+]
+
 const describeProject = (printed: PrintedProject): TextLine[] => {
-  const { project, details, spinningDetails } = printed
+  const { project, details, spinningDetails, dyeingDetails } = printed
+  const isDyeing = project.type === ProjectType.dyeing
   const isSpinning = project.type === ProjectType.spinning
   const isWeaving = project.type === ProjectType.weaving
   const loomCounts = {
@@ -99,6 +145,9 @@ const describeProject = (printed: PrintedProject): TextLine[] => {
       projectTypeLabels[project.type],
       ...(isWeaving ? [weavingKindLabels[details.kind], ...loomCounts, details.structure] : []),
       ...(isSpinning ? [spinningDetails.spinning_type, spinningDetails.ply] : []),
+      ...(isDyeing
+        ? [dyeingDetails.dye_type && dyeTypeLabels[dyeingDetails.dye_type], dyeingDetails.method]
+        : []),
     ),
     ...text(
       TextStyle.label,
@@ -107,6 +156,7 @@ const describeProject = (printed: PrintedProject): TextLine[] => {
       project.fiber_details,
     ),
     ...(isSpinning ? describeSpinning(printed) : []),
+    ...(isDyeing ? describeDyeing(printed) : []),
     ...text(TextStyle.body, project.description),
   ]
 }
@@ -141,9 +191,17 @@ const describeCalculations = ({ details }: PrintedProject): TextLine[] => {
   ]
 }
 
-const describeFinishing = ({ project, details, spinningDetails }: PrintedProject): TextLine[] => {
-  if (project.type === ProjectType.spinning)
-    return [title('Finishing'), ...text(TextStyle.body, spinningDetails.wet_finishing)]
+const describeFinishing = ({
+  project,
+  details,
+  spinningDetails,
+  dyeingDetails,
+}: PrintedProject): TextLine[] => {
+  if (project.type !== ProjectType.weaving) {
+    const { wet_finishing } =
+      project.type === ProjectType.spinning ? spinningDetails : dyeingDetails
+    return [title('Finishing'), ...text(TextStyle.body, wet_finishing)]
+  }
   const size = (label: string, before: number | null, after: number | null) =>
     before === null && after === null
       ? []
@@ -214,6 +272,10 @@ export const describeBlock = (block: ContentBlock, printed: PrintedProject): Tex
       return text(TextStyle.label, block.card.body.trim())
     case BlockKind.yarn:
       return describeYarn(block.yarn, block.isFinalDesign, printed)
+    case BlockKind.dye:
+      return describeDye(block.dye, printed)
+    case BlockKind.step:
+      return describeStep(block.step, block.stepNumber)
     case BlockKind.palette:
       return [
         title(block.label),

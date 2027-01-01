@@ -4,6 +4,7 @@ import { useSortedCards } from '../../api/cardMutations'
 import { cardsQuery } from '../../api/cardQueries'
 import { paletteSaveKey } from '../../api/palettes/paletteMutations'
 import { palettesQuery } from '../../api/palettes/paletteQueries'
+import { useProjectItems } from '../../api/projectItems'
 import type { Project } from '../../api/projectQueries'
 import { useSortedItems } from '../../api/useSortedItems'
 import { listSaveKey, listYarns } from '../../api/yarns/yarnMutations'
@@ -17,7 +18,10 @@ const useSortedYarns = (projectId: string, list: YarnList) => {
 }
 
 /** Loads what a project can print. The items are null until all of it is there. */
-export const useProjectContent = ({ id: projectId, type }: Project) => {
+export const useProjectContent = (project: Project) => {
+  const { id: projectId, type } = project
+  const dyes = useProjectItems(project, 'dyes')
+  const steps = useProjectItems(project, 'dyeing_steps')
   const cards = useQuery(cardsQuery(projectId))
   const palettes = useQuery(palettesQuery(projectId))
   const yarns = useQuery(projectYarnsQuery(projectId))
@@ -41,9 +45,11 @@ export const useProjectContent = ({ id: projectId, type }: Project) => {
               yarns: allYarns,
               yarnOptions,
               finalYarns,
+              dyes,
+              steps,
             })
           : null,
-      [type, sortedCards, sortedPalettes, allYarns, yarnOptions, finalYarns],
+      [type, sortedCards, sortedPalettes, allYarns, yarnOptions, finalYarns, dyes, steps],
     ),
   }
 }

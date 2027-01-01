@@ -7,6 +7,7 @@ import {
   wifRequests,
 } from '../../../../cypress/support/mountApp'
 import { twillWif } from '../../../../cypress/support/madeUpWif'
+import { DyeType } from '../../../enums/dyeType'
 import { Fiber } from '../../../enums/fiber'
 import { ProjectStatus } from '../../../enums/projectStatus'
 import { ProjectType } from '../../../enums/projectType'
@@ -151,6 +152,13 @@ describe('Project cards', () => {
         title: 'Rug',
         weaving_details: { kind: WeavingKind.multiShaft, shafts: 1 },
       },
+      {
+        ...scarf,
+        id: 'dye-id',
+        title: 'Blue skeins',
+        type: ProjectType.dyeing,
+        dyeing_details: { dye_type: DyeType.acid, method: 'Immersion' },
+      },
       { ...scarf, id: 'yarn-id', title: 'Singles', type: ProjectType.spinning },
     )
     card('Twill scarf')
@@ -217,7 +225,13 @@ describe('Project cards', () => {
   })
 
   it('open the page for a PDF with their button', () => {
-    showProjects({ ...scarf, pdf_export_layouts: {}, spinning_fibers: [] })
+    showProjects({
+      ...scarf,
+      pdf_export_layouts: {},
+      spinning_fibers: [],
+      dyes: [],
+      dyeing_steps: [],
+    })
     card('Twill scarf').find('button[aria-label="Export PDF"]').click()
     cy.contains('h1', 'PDF of Twill scarf')
   })

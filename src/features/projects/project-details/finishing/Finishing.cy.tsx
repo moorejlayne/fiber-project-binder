@@ -1,5 +1,6 @@
 import {
   cardRequests,
+  dyeingDetailRequests,
   mountApp,
   projectRequests,
   spinningDetailRequests,
@@ -36,6 +37,8 @@ const runner = {
   favorite: false,
   weaving_details: weavingDetails as typeof weavingDetails | null,
   spinning_fibers: [],
+  dyes: [],
+  dyeing_steps: [],
 }
 
 const showProject = (project: typeof runner) => {
@@ -97,10 +100,13 @@ describe('Finishing', () => {
       .should('deep.equal', { project_id: 'runner-id', pre_length_in: 30 })
   })
 
-  it('has only the process for spinning, and is not for dyeing yet', () => {
+  it('has only the process for spinning and dyeing', () => {
     cy.intercept('POST', spinningDetailRequests, (request) => {
       request.reply({ body: { wet_finishing: request.body.wet_finishing } })
     }).as('saveSpinning')
+    cy.intercept('POST', dyeingDetailRequests, (request) => {
+      request.reply({ body: { wet_finishing: request.body.wet_finishing } })
+    }).as('saveDyeing')
     showProject({ ...runner, type: ProjectType.spinning })
     cy.contains('h3', 'Measurements').should('not.exist')
     field('Wet finishing process').should('have.value', '').type('Snap.')
@@ -111,8 +117,11 @@ describe('Finishing', () => {
       .should('have.value', 'Snap.')
       .then(() => {
         showProject({ ...runner, type: ProjectType.dyeing })
-        cy.contains('h2', 'Notes').should('exist')
-        cy.contains('h2', 'Finishing').should('not.exist')
+        cy.contains('h3', 'Measurements').should('not.exist')
+        field('Rinsing and fixing').type('Rinse until clear.')
+        cy.wait('@saveDyeing')
+          .its('request.body')
+          .should('deep.equal', { project_id: 'runner-id', wet_finishing: 'Rinse until clear.' })
       })
   })
 })

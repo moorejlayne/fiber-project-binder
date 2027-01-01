@@ -3,9 +3,11 @@ import { useParams } from 'react-router'
 import { NotFoundPage } from '../../../components/layout/messages/NotFoundPage'
 import { StatusMessage } from '../../../components/layout/messages/StatusMessage'
 import { PageHeader } from '../../../components/layout/page-header/PageHeader'
+import { useDyeingDetails } from '../api/dyeing/dyeingSaving'
+import { useProjectItems } from '../api/projectItems'
 import { type Project, projectQuery } from '../api/projectQueries'
 import { useWeavingDetails } from '../api/projectSaving'
-import { useSpinningDetails, useSpinningFibers } from '../api/spinning/spinningSaving'
+import { useSpinningDetails } from '../api/spinning/spinningSaving'
 import { titleOrPlaceholder } from '../projectLabels'
 import { useProjectContent } from './content/useProjectContent'
 import { LayoutEditor } from './editor/LayoutEditor'
@@ -37,9 +39,15 @@ const ProjectPages = ({ project }: { project: Project }) => {
   const { items, hasFailed } = useProjectContent(project)
   const { details } = useWeavingDetails(project)
   const { details: spinningDetails } = useSpinningDetails(project)
-  const fibers = useSpinningFibers(project)
+  const { details: dyeingDetails } = useDyeingDetails(project)
+  const fibers = useProjectItems(project, 'spinning_fibers')
   if (hasFailed)
     return <StatusMessage isError>The project’s content could not be loaded.</StatusMessage>
   if (!items) return <StatusMessage>Loading…</StatusMessage>
-  return <LayoutEditor printed={{ project, details, spinningDetails, fibers }} items={items} />
+  return (
+    <LayoutEditor
+      printed={{ project, details, spinningDetails, dyeingDetails, fibers }}
+      items={items}
+    />
+  )
 }

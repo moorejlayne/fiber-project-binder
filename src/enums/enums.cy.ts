@@ -1,7 +1,11 @@
 import { Constants } from '../services/supabase/database.types'
 import { CardKind } from './cardKind'
 import { CardSection } from './cardSection'
+import { DyeForm } from './dyeForm'
+import { DyeType } from './dyeType'
 import { Fiber } from './fiber'
+import { FiberClass } from './fiberClass'
+import { MaterialFormat } from './materialFormat'
 import { ProjectStatus } from './projectStatus'
 import { ProjectType } from './projectType'
 import { WeavingKind } from './weavingKind'
@@ -13,7 +17,11 @@ import { YarnOrigin } from './yarnOrigin'
 const enumsByDatabaseName = {
   card_kind: CardKind,
   card_section: CardSection,
+  dye_form: DyeForm,
+  dye_type: DyeType,
   fiber: Fiber,
+  fiber_class: FiberClass,
+  material_format: MaterialFormat,
   project_status: ProjectStatus,
   project_type: ProjectType,
   weaving_kind: WeavingKind,

@@ -1,8 +1,14 @@
 import { CardKind } from '../../src/enums/cardKind'
 import type { CardSection } from '../../src/enums/cardSection'
+import { DyeForm } from '../../src/enums/dyeForm'
 import { ProjectStatus } from '../../src/enums/projectStatus'
 import { ProjectType } from '../../src/enums/projectType'
 import type { Card } from '../../src/features/projects/api/cardQueries'
+import type {
+  Dye,
+  DyeingDetails,
+  DyeingStep,
+} from '../../src/features/projects/api/dyeing/dyeingSaving'
 import type {
   SpinningDetails,
   SpinningFiber,
@@ -25,6 +31,9 @@ export const scarf = {
   weaving_details: null,
   spinning_details: null as Partial<SpinningDetails> | null,
   spinning_fibers: [] as SpinningFiber[],
+  dyeing_details: null as Partial<DyeingDetails> | null,
+  dyes: [] as Dye[],
+  dyeing_steps: [] as DyeingStep[],
   pdf_export_layouts: {} as object,
 }
 
@@ -59,3 +68,26 @@ export const makeWifCard = (id: string, section: CardSection, treadles = 2) =>
     kind: CardKind.wif,
     wif: { id: `wif-${id}`, filename: `${id}.wif`, shafts: 3, treadles, ends: 4, picks: 3 },
   })
+
+export const makeDye = (id: string, name: string, sortKey = 'a0'): Dye => ({
+  id,
+  name,
+  brand: '',
+  hex: null,
+  amount_g: null,
+  form: DyeForm.dry,
+  liquid_ml: null,
+  mixed_with: '',
+  sort_key: sortKey,
+})
+
+export const makeStep = (id: string, name: string, sortKey = 'a0'): DyeingStep => ({
+  id,
+  name,
+  description: '',
+  temperature: '',
+  duration: '',
+  is_done: false,
+  outcome: '',
+  sort_key: sortKey,
+})

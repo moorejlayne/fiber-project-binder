@@ -4,21 +4,18 @@ import { NumberField, TextField } from '../../../../components/field/Field'
 import { TrashIcon } from '../../../../components/icon/TrashIcon'
 import { StatusMessage } from '../../../../components/layout/messages/StatusMessage'
 import type { Project } from '../../api/projectQueries'
-import {
-  type SpinningFiber,
-  useAddFiber,
-  useDeleteFiber,
-  useFiberAutosave,
-  useSpinningFibers,
-} from '../../api/spinning/spinningSaving'
+import { useAddItem, useDeleteItem, useItemAutosave, useProjectItems } from '../../api/projectItems'
+import type { SpinningFiber } from '../../api/spinning/spinningSaving'
 import { describeTotalWeight } from './describeFibers'
 import styles from './SpinningFibers.module.css'
 
+const blankFiber = { name: '', weight_oz: null }
+
 /** What a yarn is spun from, with the ounces of each fiber. */
 export const SpinningFibers = ({ project }: { project: Project }) => {
-  const fibers = useSpinningFibers(project)
+  const fibers = useProjectItems(project, 'spinning_fibers')
   const [addedFiberId, setAddedFiberId] = useState<string>()
-  const addFiber = useAddFiber(project.id, setAddedFiberId)
+  const addFiber = useAddItem(project.id, 'spinning_fibers', blankFiber, setAddedFiberId)
 
   return (
     <div role="group" aria-label="Fibers" className={styles.fibers}>
@@ -63,8 +60,8 @@ const FiberRow = ({
   fiber: SpinningFiber
   isJustAdded: boolean
 }) => {
-  const { change } = useFiberAutosave(projectId, fiber.id)
-  const deleteFiber = useDeleteFiber(projectId, fiber.id)
+  const { change } = useItemAutosave(projectId, 'spinning_fibers', fiber.id)
+  const deleteFiber = useDeleteItem(projectId, 'spinning_fibers', fiber.id)
 
   return (
     <div className={styles.row}>

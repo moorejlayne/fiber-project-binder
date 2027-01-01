@@ -1,4 +1,8 @@
+import { DyeForm } from '../../enums/dyeForm'
+import { DyeType } from '../../enums/dyeType'
 import { Fiber } from '../../enums/fiber'
+import { FiberClass } from '../../enums/fiberClass'
+import { MaterialFormat } from '../../enums/materialFormat'
 import { ProjectStatus } from '../../enums/projectStatus'
 import { ProjectType } from '../../enums/projectType'
 import { YardageRole } from '../../enums/yardageRole'
@@ -37,6 +41,31 @@ export const yardageRoleLabels: Record<YardageRole, string> = {
   [YardageRole.warp]: 'Warp',
   [YardageRole.weft]: 'Weft',
   [YardageRole.both]: 'Both',
+}
+
+export const dyeTypeLabels: Record<DyeType, string> = {
+  [DyeType.natural]: 'Natural dye',
+  [DyeType.acid]: 'Acid dye',
+  [DyeType.reactive]: 'Reactive dye',
+  [DyeType.other]: 'Other dye',
+}
+
+export const fiberClassLabels: Record<FiberClass, string> = {
+  [FiberClass.cellulose]: 'Cellulose',
+  [FiberClass.animal]: 'Animal',
+  [FiberClass.blend]: 'Blend',
+  [FiberClass.other]: 'Other',
+}
+
+export const materialFormatLabels: Record<MaterialFormat, string> = {
+  [MaterialFormat.fiber]: 'Fiber',
+  [MaterialFormat.yarn]: 'Yarn',
+  [MaterialFormat.fabric]: 'Fabric',
+}
+
+export const dyeFormLabels: Record<DyeForm, string> = {
+  [DyeForm.dry]: 'Dry',
+  [DyeForm.mixed]: 'Mixed',
 }
 
 /** A stored date, such as 2027-01-05, the way the person's language writes it. */

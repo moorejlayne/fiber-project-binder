@@ -2,11 +2,16 @@ import { makeNoteCard, scarf } from '../../../../../cypress/support/madeUpProjec
 import { makeProjectYarn, makeYarn } from '../../../../../cypress/support/madeUpYarn'
 import { CardSection } from '../../../../enums/cardSection'
 import { Fiber } from '../../../../enums/fiber'
+import { DyeForm } from '../../../../enums/dyeForm'
+import { DyeType } from '../../../../enums/dyeType'
+import { FiberClass } from '../../../../enums/fiberClass'
+import { MaterialFormat } from '../../../../enums/materialFormat'
 import { ProjectType } from '../../../../enums/projectType'
 import { WeavingKind } from '../../../../enums/weavingKind'
 import { YardageRole } from '../../../../enums/yardageRole'
 import type { Project } from '../../api/projectQueries'
 import { defaultWeavingDetails, type WeavingDetails } from '../../api/projectSaving'
+import { defaultDyeingDetails, type DyeingDetails } from '../../api/dyeing/dyeingSaving'
 import {
   defaultSpinningDetails,
   type SpinningDetails,
@@ -21,11 +26,13 @@ const describeIt = (
     project = {},
     details = {},
     spinningDetails = {},
+    dyeingDetails = {},
     fibers = [],
   }: {
     project?: object
     details?: Partial<WeavingDetails>
     spinningDetails?: Partial<SpinningDetails>
+    dyeingDetails?: Partial<DyeingDetails>
     fibers?: SpinningFiber[]
   } = {},
 ) =>
@@ -33,6 +40,7 @@ const describeIt = (
     project: { ...scarf, ...project } as unknown as Project,
     details: { ...defaultWeavingDetails, ...details },
     spinningDetails: { ...defaultSpinningDetails, ...spinningDetails },
+    dyeingDetails: { ...defaultDyeingDetails, ...dyeingDetails },
     fibers,
   }).map(({ text, value }) => (value === undefined ? text : `${text}: ${value}`))
 
@@ -87,6 +95,57 @@ describe('Text of a block', () => {
     expect(
       describeIt({ kind: 'metadata' }, { project: { type: ProjectType.spinning } }),
     ).to.have.length(2)
+  })
+
+  it('has what is dyed, the dyes and the steps of a dyeing project', () => {
+    const dyeingDetails = {
+      dye_type: DyeType.acid,
+      method: 'Immersion',
+      fiber_class: FiberClass.animal,
+      material_format: MaterialFormat.yarn,
+      dry_weight_g: 200,
+      wet_finishing: 'Rinse twice',
+    }
+    const printed = { project: { type: ProjectType.dyeing }, dyeingDetails }
+    expect(describeIt({ kind: 'metadata' }, printed)).to.deep.equal([
+      'Twill scarf',
+      'Planning · Dyeing · Acid dye · Immersion',
+      'Fiber type: Animal · Format: Yarn · Dry weight: 200 g',
+    ])
+    expect(describeIt({ kind: 'finishing' }, printed)).to.deep.equal(['Finishing', 'Rinse twice'])
+
+    const dye = {
+      name: 'Sapphire',
+      brand: 'Made Up Dyes',
+      hex: '#2D5597',
+      amount_g: 4,
+      form: DyeForm.mixed as DyeForm,
+      mixed_with: 'Water',
+      liquid_ml: 400,
+    }
+    expect(describeIt({ kind: 'dye', dye }, printed)).to.deep.equal([
+      'Sapphire',
+      'Made Up Dyes',
+      '4 g · 2% of fiber',
+      'Mixed · Water · 400 ml',
+    ])
+    const dryDye = { ...dye, name: '', brand: '', hex: null, amount_g: null, form: DyeForm.dry }
+    expect(describeIt({ kind: 'dye', dye: dryDye }, printed)).to.deep.equal(['Unnamed dye', 'Dry'])
+
+    const step = {
+      name: 'Dye',
+      description: 'Stir often',
+      temperature: '185 °F',
+      duration: '30 min',
+      is_done: true,
+      outcome: 'Took 40 min',
+    }
+    expect(describeIt({ kind: 'step', step, stepNumber: 2 })).to.deep.equal([
+      '2. Dye',
+      '185 °F · 30 min',
+      'Stir often',
+      'Done · Took 40 min',
+    ])
   })
 
   it('has the calculations, and says what is missing', () => {

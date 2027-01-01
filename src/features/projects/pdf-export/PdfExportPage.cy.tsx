@@ -1,7 +1,9 @@
 import { twillWif } from '../../../../cypress/support/madeUpWif'
 import {
+  makeDye,
   makeImageCard,
   makeNoteCard,
+  makeStep,
   makeWifCard,
   scarf,
 } from '../../../../cypress/support/madeUpProject'
@@ -115,11 +117,16 @@ describe('Choosing what to print', () => {
     placed('Try a twill').should('not.exist')
   })
 
-  it('leaves out what only weaving projects have', () => {
-    openPage({ type: ProjectType.dyeing })
-    cy.contains('label', 'Project details')
+  it('has the dyes and steps of a dyeing project', () => {
+    openPage({
+      type: ProjectType.dyeing,
+      pdf_export_layouts: {},
+      dyes: [makeDye('sapphire-id', 'Sapphire'), makeDye('unnamed-id', '', 'a1')],
+      dyeing_steps: [makeStep('soak-id', 'Soak'), makeStep('unnamed-id', '', 'a1')],
+    })
     cy.contains('label', 'Calculations').should('not.exist')
-    cy.contains('label', 'Finishing').should('not.exist')
+    for (const label of ['Sapphire', 'Unnamed dye', '1. Soak', '2. Unnamed step', 'Finishing'])
+      placed(label).should('exist')
   })
 
   it('has the planning and finishing of a spinning project', () => {
