@@ -33,7 +33,17 @@ const isIphoneOrIpad = () =>
   /iPhone|iPad/.test(navigator.userAgent) ||
   (navigator.userAgent.includes('Macintosh') && navigator.maxTouchPoints > 1)
 
-/** How the app can be installed here. Both are false if it is installed already, or the browser cannot. */
+/** Other browsers on a Mac leave out either "Version" or "Safari". */
+const isSafariOnMac = () => /Macintosh.*Version\/.*Safari\//.test(navigator.userAgent)
+
+/** Where the app goes when someone installs it by following steps, which differ. */
+const findStepsPlace = () => {
+  if (isInstalled()) return undefined
+  if (isIphoneOrIpad()) return 'homeScreen'
+  return isSafariOnMac() ? 'dock' : undefined
+}
+
+/** How the app can be installed here. Both are undefined if it is installed already, or the browser cannot. */
 export const useInstallation = () => {
   const event = useSyncExternalStore(subscribe, () => installEvent)
   return {
@@ -46,7 +56,7 @@ export const useInstallation = () => {
             setInstallEvent(null)
           }
         : undefined,
-    /** An iPhone or iPad has no way to ask, only steps to follow. */
-    needsSteps: isIphoneOrIpad() && !isInstalled(),
+    /** Apple's browsers have no way to ask, only steps to follow. */
+    stepsPlace: findStepsPlace(),
   }
 }

@@ -33,23 +33,33 @@ describe('InstallButton', () => {
     cy.contains('button', 'Install app').should('not.exist')
   })
 
-  const devicesWithSteps: [string, string, number][] = [
-    ['an iPhone', 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X)', 5],
-    ['an iPad, which says it is a Mac', 'Mozilla/5.0 (Macintosh; Intel Mac OS X)', 5],
+  const macSafari =
+    'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15'
+  const devicesWithSteps: [string, string, number, string][] = [
+    [
+      'an iPhone',
+      'Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X)',
+      5,
+      'Add to Home Screen',
+    ],
+    ['an iPad, which says it is a Mac', macSafari, 5, 'Add to Home Screen'],
+    ['Safari on a Mac', macSafari, 0, 'Add to Dock'],
   ]
-  devicesWithSteps.forEach(([device, userAgent, touchPoints]) => {
+  devicesWithSteps.forEach(([device, userAgent, touchPoints, step]) => {
     it(`lists the steps on ${device}`, () => {
       setDevice(userAgent, touchPoints)
       cy.mount(<InstallButton />)
       cy.contains('button', 'Install app').click()
-      cy.contains('dialog', 'Add to Home Screen').should('be.visible')
+      cy.contains('dialog', step).should('be.visible')
       cy.contains('button', 'Close').click()
       cy.get('dialog').should('not.exist')
     })
   })
 
-  it('shows nothing on a Mac without an offer, or in the installed app', () => {
-    setDevice('Mozilla/5.0 (Macintosh; Intel Mac OS X)')
+  it('shows nothing in Firefox on a Mac, or in the installed app', () => {
+    setDevice(
+      'Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:140.0) Gecko/20100101 Firefox/140.0',
+    )
     cy.mount(<InstallButton />)
     cy.contains('button', 'Install app').should('not.exist')
     cy.then(() => {
