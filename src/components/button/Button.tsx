@@ -7,7 +7,7 @@ import styles from './Button.module.css'
  * - primary: filled, for the main action on a page
  * - secondary: outlined, for other actions
  * - tertiary: looks like a link, for minor actions
- * - warning: outlined in red, for anything that permanently removes something
+ * - warning: outlined in red, for anything that removes something. Asks first if that is permanent
  * - handle: a grip to drag something by
  * - chip: small and round, for a choice that stays pressed
  * - heading: looks like the title it is in, for showing and hiding what follows

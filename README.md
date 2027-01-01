@@ -111,6 +111,18 @@ SQL cannot delete stored files. When a photo's row is deleted, the database list
 `unused_files`, and the app then deletes them. Files are also listed before they are uploaded, so an upload
 that stops halfway is cleaned up a day later. Never delete rows from `storage.objects` by hand.
 
+## PDF export
+
+Each project has a page where its content is arranged for printing, on a grid for Letter and another for A5. It
+starts with a default layout, which is not saved until something is changed. Both
+layouts are saved in the `pdf_export_layouts` column of the project, which lists the place and size of each block by
+the id of what it shows. A block whose content was deleted is left out when a layout is read.
+
+[PDFKit](https://pdfkit.org) makes the PDF in the browser (`src/services/pdf/`). It is large, so it is loaded only on this
+page. Text uses the app's own fonts. PDFKit takes two weights of one variable font file for the same font, so body text
+and headings each use a different family. Characters that the fonts do not have, such as emoji, are drawn as small
+pictures. Threadings and treadlings are split into strips, as many as give the largest squares in their block.
+
 ## WIF files
 
 The original text of a WIF file is stored in the `wifs` table, and `src/services/wif/` reads it again each time

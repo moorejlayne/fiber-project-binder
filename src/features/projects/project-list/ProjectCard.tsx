@@ -1,6 +1,7 @@
-import { Link } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import { Button } from '../../../components/button/Button'
 import { SortableCard } from '../../../components/card/SortableCards'
+import { PdfIcon } from '../../../components/icon/PdfIcon'
 import { StarIcon } from '../../../components/icon/StarIcon'
 import { ProjectType } from '../../../enums/projectType'
 import { WeavingKind } from '../../../enums/weavingKind'
@@ -30,6 +31,7 @@ export const ProjectCard = ({
   canMove: boolean
 }) => {
   const { change } = useProjectAutosave(project.id)
+  const navigate = useNavigate()
   const coverPath = project.cover_photo?.thumbnail_path
 
   return (
@@ -46,13 +48,18 @@ export const ProjectCard = ({
         )
       }
       actions={
-        <Button
-          icon={<StarIcon isFilled={project.favorite} />}
-          aria-pressed={project.favorite}
-          onClick={() => change({ favorite: !project.favorite })}
-        >
-          Favorite
-        </Button>
+        <>
+          <Button
+            icon={<StarIcon isFilled={project.favorite} />}
+            aria-pressed={project.favorite}
+            onClick={() => change({ favorite: !project.favorite })}
+          >
+            Favorite
+          </Button>
+          <Button icon={<PdfIcon />} onClick={() => void navigate(`/projects/${project.id}/pdf`)}>
+            Export PDF
+          </Button>
+        </>
       }
     >
       <div className={styles.content}>
