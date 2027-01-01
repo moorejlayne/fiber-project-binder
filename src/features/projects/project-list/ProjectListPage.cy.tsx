@@ -196,6 +196,12 @@ describe('Project cards', () => {
     cy.get('h1 textarea').should('have.value', 'Twill scarf')
   })
 
+  it('open the page for a PDF with their button', () => {
+    showProjects({ ...scarf, pdf_export_layouts: {} })
+    card('Twill scarf').find('button[aria-label="Export PDF"]').click()
+    cy.contains('h1', 'PDF of Twill scarf')
+  })
+
   it('change the status and favorite without opening the project', () => {
     showProjects({ ...scarf }, { ...band })
     card('Twill scarf').find('select').select('Completed')

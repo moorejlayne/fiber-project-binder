@@ -25,12 +25,15 @@ const isCountedFromZero = (field: AdjustableField) =>
 /** Buttons to move, resize and remove the selected block. Those without room for it are disabled. */
 export const BlockPanel = ({
   block,
+  isCut,
   layout,
   grid,
   onChange,
   onClose,
 }: {
   block: ContentBlock
+  /** Whether some of its text does not fit. */
+  isCut: boolean
   layout: PdfLayout
   grid: BlockSize
   onChange: (layout: PdfLayout) => void
@@ -45,6 +48,9 @@ export const BlockPanel = ({
   return (
     <section aria-label="Selected" className={styles.panel}>
       <div className={styles.title}>{block.label}</div>
+      {isCut && (
+        <p className={styles.cut}>Its text does not fit. Enlarge it to print everything.</p>
+      )}
       <div className={styles.fields}>
         {(Object.keys(fieldLabels) as AdjustableField[]).map((field) => (
           <StepperField

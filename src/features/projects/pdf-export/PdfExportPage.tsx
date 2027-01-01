@@ -4,6 +4,7 @@ import { NotFoundPage } from '../../../components/layout/messages/NotFoundPage'
 import { StatusMessage } from '../../../components/layout/messages/StatusMessage'
 import { PageHeader } from '../../../components/layout/page-header/PageHeader'
 import { type Project, projectQuery } from '../api/projectQueries'
+import { useWeavingDetails } from '../api/projectSaving'
 import { titleOrPlaceholder } from '../projectLabels'
 import { useProjectContent } from './content/useProjectContent'
 import { LayoutEditor } from './editor/LayoutEditor'
@@ -33,8 +34,9 @@ export const PdfExportPage = () => {
 
 const ProjectPages = ({ project }: { project: Project }) => {
   const { items, hasFailed } = useProjectContent(project)
+  const { details } = useWeavingDetails(project)
   if (hasFailed)
     return <StatusMessage isError>The project’s content could not be loaded.</StatusMessage>
   if (!items) return <StatusMessage>Loading…</StatusMessage>
-  return <LayoutEditor project={project} items={items} />
+  return <LayoutEditor project={project} details={details} items={items} />
 }

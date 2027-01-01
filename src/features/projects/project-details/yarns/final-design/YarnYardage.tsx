@@ -5,25 +5,9 @@ import { useWeavingDetails } from '../../../api/projectSaving'
 import { useFinalDesignAutosave } from '../../../api/yarns/yarnMutations'
 import type { ProjectYarn } from '../../../api/yarns/yarnQueries'
 import { yardageRoleLabels } from '../../../projectLabels'
-import { describeMissing, formatYards } from '../../calculations/describeCalculations'
-import {
-  type Calculation,
-  calculateWeaving,
-  fillInPairs,
-  getYarnYards,
-} from '../../calculations/weavingCalculations'
+import { describeYarnYards } from '../../calculations/describeCalculations'
+import { calculateWeaving, fillInPairs } from '../../calculations/weavingCalculations'
 import styles from './YarnYardage.module.css'
-
-const describeYards = (
-  allYards: Calculation,
-  yarnThreads: number | null,
-  allThreads: number | null,
-) => {
-  if (yarnThreads === null) return ''
-  if (allYards.value === null || allThreads === null)
-    return `${describeMissing(allYards.missingInputs)} in Calculations`
-  return formatYards(getYarnYards(allYards.value, yarnThreads, allThreads))
-}
 
 /** How many ends or picks a yarn has, and the yards that takes, as its share of all the warp or weft. */
 export const YarnYardage = ({ project, yarn }: { project: Project; yarn: ProjectYarn }) => {
@@ -51,7 +35,7 @@ export const YarnYardage = ({ project, yarn }: { project: Project; yarn: Project
               value={ends}
               onChange={(ends) => change({ ends })}
             />
-            <div className={styles.yards}>{describeYards(warpYards, ends, total_ends)}</div>
+            <div className={styles.yards}>{describeYarnYards(warpYards, ends, total_ends)}</div>
           </div>
         )}
         {role !== YardageRole.warp && (
@@ -63,7 +47,9 @@ export const YarnYardage = ({ project, yarn }: { project: Project; yarn: Project
               value={picks}
               onChange={(picks) => change({ picks })}
             />
-            <div className={styles.yards}>{describeYards(weftYards, picks, picks_per_project)}</div>
+            <div className={styles.yards}>
+              {describeYarnYards(weftYards, picks, picks_per_project)}
+            </div>
           </div>
         )}
       </div>

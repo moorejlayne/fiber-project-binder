@@ -19,6 +19,7 @@ export const PageSheet = ({
   layout,
   page,
   blocks,
+  cutIds,
   landingPlacement,
   selectedId,
   onSelect,
@@ -30,6 +31,8 @@ export const PageSheet = ({
   page: number
   /** Everything in the project that can be printed. */
   blocks: ContentBlock[]
+  /** The blocks whose text does not fit. */
+  cutIds: string[]
   /** Where the dragged block would go. */
   landingPlacement?: Placement
   selectedId?: string
@@ -78,6 +81,7 @@ export const PageSheet = ({
                 key={block.id}
                 block={block}
                 placement={placement}
+                isCut={cutIds.includes(block.id)}
                 isSelected={block.id === selectedId}
                 onSelect={() => onSelect(block.id)}
               />
@@ -118,11 +122,13 @@ const Cell = (place: CellData) => {
 const PlacedBlock = ({
   block,
   placement,
+  isCut,
   isSelected,
   onSelect,
 }: {
   block: ContentBlock
   placement: Placement
+  isCut: boolean
   isSelected: boolean
   onSelect: () => void
 }) => {
@@ -141,6 +147,7 @@ const PlacedBlock = ({
       >
         <BlockPreview block={block} />
       </Button>
+      {isCut && <span className={styles.cut}>Text cut off</span>}
     </div>
   )
 }

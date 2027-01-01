@@ -3,10 +3,13 @@ import { DragDropProvider, type DragMoveEvent } from '@dnd-kit/react'
 import { type ComponentProps, useRef, useState } from 'react'
 import { Button } from '../../../../components/button/Button'
 import { ChipGroup } from '../../../../components/chips/ChipGroup'
+import { StatusMessage } from '../../../../components/layout/messages/StatusMessage'
 import { Section } from '../../../../components/section/Section'
 import { useIsPhone } from '../../../../services/device/useIsPhone'
 import type { Project } from '../../api/projectQueries'
+import type { WeavingDetails } from '../../api/projectSaving'
 import { type ContentBlock, type ContentItem, getBlocks } from '../content/contentTree'
+import { usePdfFile } from '../file/usePdfFile'
 import { PageFormat, pageFormatLabels, pageSizes, startingSizes } from '../layout/pageFormats'
 import {
   addBlock,
@@ -29,7 +32,15 @@ const removeAccessibility: ComponentProps<typeof DragDropProvider>['plugins'] = 
   plugins.filter((plugin) => plugin !== Accessibility)
 
 /** A list of a project's content, and the pages to arrange it on. */
-export const LayoutEditor = ({ project, items }: { project: Project; items: ContentItem[] }) => {
+export const LayoutEditor = ({
+  project,
+  details,
+  items,
+}: {
+  project: Project
+  details: WeavingDetails
+  items: ContentItem[]
+}) => {
   const isPhone = useIsPhone()
   const [format, setFormat] = useState<PageFormat>(PageFormat.letter)
   const [selectedId, setSelectedId] = useState<string>()
@@ -37,6 +48,8 @@ export const LayoutEditor = ({ project, items }: { project: Project; items: Cont
   const heldPoint = useRef<HeldPoint>(null)
   const blocks = getBlocks(items)
   const { layout, setLayout } = useLayout(project, format, blocks)
+  const { save, cutIds } = usePdfFile({ printed: { project, details }, blocks, format, layout })
+  const isBlank = Object.keys(layout.placements).length === 0
   const grid = pageSizes[format]
   const selectedBlock = blocks.find(({ id }) => id === selectedId && layout.placements[id])
 
@@ -75,21 +88,37 @@ export const LayoutEditor = ({ project, items }: { project: Project; items: Cont
             setSelectedId(undefined)
           }}
         />
-        <Button
-          variant="warning"
-          disabled={Object.keys(layout.placements).length === 0}
-          confirmation={{
-            title: `Clear the ${pageFormatLabels[format]} layout?`,
-            message:
-              'All its pages become one blank page. The project itself, and the layout for other paper, do not change.',
-            confirmLabel: 'Clear layout',
-            failureMessage: 'The layout could not be cleared. Try again.',
-            onConfirm: async () => setLayout(blankLayout),
-          }}
-        >
-          Clear layout
-        </Button>
+        <div className={styles.actions}>
+          <Button
+            variant="warning"
+            disabled={isBlank}
+            confirmation={{
+              title: `Clear the ${pageFormatLabels[format]} layout?`,
+              message:
+                'All its pages become one blank page. The project itself, and the layout for other paper, do not change.',
+              confirmLabel: 'Clear layout',
+              failureMessage: 'The layout could not be cleared. Try again.',
+              onConfirm: async () => setLayout(blankLayout),
+            }}
+          >
+            Clear layout
+          </Button>
+          <Button
+            variant="primary"
+            disabled={isBlank}
+            isBusy={save.isPending}
+            busyLabel="Making the PDF…"
+            onClick={() => save.mutate()}
+          >
+            Save PDF
+          </Button>
+        </div>
       </div>
+      {save.isError && (
+        <StatusMessage isError>
+          The PDF could not be made. Check your connection, then try again.
+        </StatusMessage>
+      )}
       <DragDropProvider
         plugins={removeAccessibility}
         onDragStart={({ operation }) => {
@@ -123,6 +152,7 @@ export const LayoutEditor = ({ project, items }: { project: Project; items: Cont
                 layout={layout}
                 page={page}
                 blocks={blocks}
+                cutIds={cutIds}
                 landingPlacement={landingPlacement?.page === page ? landingPlacement : undefined}
                 selectedId={selectedBlock?.id}
                 onSelect={(blockId) => setSelectedId(blockId === selectedId ? undefined : blockId)}
@@ -144,6 +174,7 @@ export const LayoutEditor = ({ project, items }: { project: Project; items: Cont
             {selectedBlock ? (
               <BlockPanel
                 block={selectedBlock}
+                isCut={cutIds.includes(selectedBlock.id)}
                 layout={layout}
                 grid={grid}
                 onChange={setLayout}

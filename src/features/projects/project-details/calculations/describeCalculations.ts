@@ -1,4 +1,4 @@
-import type { CalculationInput } from './weavingCalculations'
+import { type Calculation, type CalculationInput, getYarnYards } from './weavingCalculations'
 
 export const inputLabels: Record<CalculationInput, string> = {
   width_on_loom_in: 'Width of project on loom (in)',
@@ -26,3 +26,15 @@ export const describeMissing = (missingInputs: CalculationInput[]) =>
   missingInputs.length > 2
     ? `Needs ${missingInputs.length} more numbers`
     : `Needs ${missingInputs.map((input) => inputLabels[input]).join(' and ')}`
+
+/** The yards of one yarn, as its share of all the warp or weft, or what is missing to work that out. */
+export const describeYarnYards = (
+  allYards: Calculation,
+  yarnThreads: number | null,
+  allThreads: number | null,
+) => {
+  if (yarnThreads === null) return ''
+  if (allYards.value === null || allThreads === null)
+    return `${describeMissing(allYards.missingInputs)} in Calculations`
+  return formatYards(getYarnYards(allYards.value, yarnThreads, allThreads))
+}

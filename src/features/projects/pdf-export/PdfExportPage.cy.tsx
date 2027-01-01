@@ -27,6 +27,7 @@ const cards = [
   makeNoteCard('blank', CardSection.finalNotes, ''),
   makeWifCard('final-draft', CardSection.finalWifs),
   { ...makeImageCard('loom', CardSection.progressImages), body: 'On the loom' },
+  makeNoteCard('long', CardSection.progressNotes, `A long thought.\n${'It goes on. '.repeat(50)}`),
   makeNoteCard('warping', CardSection.progressNotes, 'Warped the loom'),
 ]
 const indigo = makeProjectYarn(makeYarn('Indigo'), 'a0', {
@@ -285,6 +286,77 @@ describe('Arranging the pages', () => {
     cy.contains('hold it, then drag')
     placed('Project details').click()
     step('Increase row').should('be.visible')
+  })
+})
+
+describe('Saving the PDF', () => {
+  const everyBlock = {
+    metadata: at(0, 0, 0, 3, 1),
+    'card:idea': at(0, 0, 1),
+    'card:swatch': at(0, 1, 1),
+    'palette:autumn-id': at(0, 2, 1),
+    [`finalYarn:${indigo.id}`]: at(0, 0, 2),
+    finishing: at(0, 1, 2),
+    'wifPreview:final-draft': at(1, 0, 0, 2, 2),
+    'wifTieUp:final-draft': at(1, 2, 0),
+    'wifThreading:final-draft': at(1, 0, 2, 3, 1),
+    'wifTreadling:final-draft': at(1, 0, 3),
+    'wifDrawdown:final-draft': at(2, 0, 0, 3, 4),
+    calculations: at(3, 0, 0, 2, 3),
+  }
+  const saveButton = () => cy.contains('button', 'Save PDF')
+  const answerPhotos = () =>
+    cy
+      .then(
+        () =>
+          new Cypress.Promise<Blob>((resolve) => {
+            const canvas = document.createElement('canvas')
+            canvas.toBlob((photo) => resolve(photo!), 'image/jpeg')
+          }),
+      )
+      .then((photo) => photo.arrayBuffer())
+      .then((body) => {
+        cy.intercept('GET', storageRequests, { body, headers: { 'content-type': 'image/jpeg' } })
+      })
+
+  it('downloads every page with the project’s name', () => {
+    openPage({ ...layoutOf(everyBlock, 4), title: 'Scarf 1/2', summary: 'Łódź 😀' })
+    answerPhotos()
+    saveButton().should('be.enabled')
+    cy.window().then((window) => {
+      cy.spy(window.URL, 'createObjectURL').as('file')
+      // Stopped, so the browser does not really save the file.
+      cy.stub(window.HTMLAnchorElement.prototype, 'click').as('download')
+    })
+    saveButton().click()
+    cy.get('@file', { timeout: 15_000 }).should('have.been.calledOnce')
+    cy.get('@download').its('lastCall.thisValue.download').should('equal', 'Scarf 1 2.pdf')
+    cy.get('@file')
+      .its('lastCall.args.0')
+      .then((file: Blob) => file.text())
+      .then((text) => {
+        expect(text).to.match(/^%PDF-/)
+        expect(text).to.match(/\/Count 4\b/)
+        expect(text).to.contain('DCTDecode')
+        // Besides the photo, there is a picture of the emoji, which the fonts do not have.
+        expect(text.match(/\/Subtype \/Image/g)).to.have.length.greaterThan(1)
+      })
+  })
+
+  it('says when a photo cannot be loaded, rather than leaving it out', () => {
+    openPage(layoutOf({ 'card:swatch': at(0, 0, 0) }))
+    cy.intercept('GET', storageRequests, { statusCode: 400, body: {} })
+    saveButton().click()
+    cy.contains('[role=alert]', 'The PDF could not be made', { timeout: 15_000 })
+  })
+
+  it('marks a block whose text is cut off, until it is large enough', () => {
+    openPage(layoutOf({ 'card:long': at(0, 0, 0) }))
+    cy.contains('Text cut off', { timeout: 15_000 })
+    placed('A long thought.').click()
+    selected().should('contain', 'does not fit')
+    step('Increase height').click()
+    cy.contains('Text cut off').should('not.exist')
   })
 })
 
