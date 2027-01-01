@@ -47,7 +47,7 @@ To view or edit tables, open Supabase Studio at http://127.0.0.1:54323 while it 
 every row.
 
 Sign in to the local app as `weaver@example.com` with the password `local-weaver`, or to the demo login as
-`demo@example.com` with `local-demo`. If your local
+`demo@example.com` with `local-demo`, which starts empty until you choose **Reset demo**. If your local
 copy is older than this login, run `npm run db:reset` once to create it. The local copy sends no
 real email; read password reset messages at http://127.0.0.1:54324.
 
@@ -106,12 +106,19 @@ A shared login for showing the app to others. An account is a demo when its `app
 - refuses a new password, email, phone number or user metadata, which any signed-in user could otherwise ask for
 - holds one WIF file and two images for the whole account, whoever added them
 
+**Reset demo**, a button only this login has, deletes everything in the account and adds the sample projects again. The
+samples are in the `reset_demo` function, so changing one takes a migration. Their photos are in
+`src/features/demo/samples/`, and the button uploads those that the demo's storage does not have yet. A new photo also
+has to be named in `is_demo_sample`. The samples do not count toward the limits, and their files cannot be deleted.
+
 To create it, add a user in the Supabase dashboard, then run this in its **SQL Editor** with the right email:
 
 ```sql
 update auth.users set raw_app_meta_data = raw_app_meta_data || '{"is_demo": true}'
 where email = 'demo@example.com';
 ```
+
+Then sign in to it and choose **Reset demo**, which adds the samples.
 
 The dashboard cannot change the password of a demo login either. Use SQL:
 

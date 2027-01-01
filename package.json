@@ -29,7 +29,7 @@
     "db:types": "supabase gen types typescript --schema public > src/services/supabase/database.types.ts && prettier --write src/services/supabase/database.types.ts",
     "hosted:preview": "supabase db push --remote --dry-run",
     "hosted:migrate": "supabase db push --remote",
-    "test:db": "node --test supabase/tests/*.test.ts"
+    "test:db": "node --test --test-concurrency=1 supabase/tests/*.test.ts"
   },
   "dependencies": {
     "@dnd-kit/dom": "^0.5.4",
