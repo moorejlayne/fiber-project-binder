@@ -51,6 +51,8 @@ There is no server code of our own.
   that line and say why.
 - When adding new files, nest them inside a hierarchical file structure instead of keeping everything
   at the root level. Only files that a tool looks for at the root belong there.
+- Two files in a folder never have names that differ only in capitals or extension, such as `Backup.tsx` and
+  `backup.ts`. An import on a Mac can find the wrong one, and CI does not notice.
 - Values with a fixed set of choices are Postgres enums of camelCase codes, such as `inProgress` or `tencelBamboo`, in
   the database and in code. The interface maps them to display text. Column names stay snake_case,
   because Postgres lowercases unquoted names.

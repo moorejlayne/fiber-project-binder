@@ -24,8 +24,8 @@ export const MakeBackup = () => {
     mutationFn: async () => {
       setProgress('')
       // The part that makes PDFs is large, so it is only loaded now.
-      const { makeBackup } = await import('./makeBackup')
-      const backup = await makeBackup(queryClient, (doneCount, projectCount) =>
+      const { makeBackupFile } = await import('./makeBackupFile')
+      const backup = await makeBackupFile(queryClient, (doneCount, projectCount) =>
         setProgress(` ${doneCount} of ${projectCount} projects`),
       )
       downloadFile(backup.file, `Fiber Project Binder ${formatDay(backup.madeAt)}.zip`)

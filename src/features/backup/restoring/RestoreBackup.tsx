@@ -9,7 +9,7 @@ import { useAutosaveStore } from '../../../services/autosave/useAutosave'
 import { removeUnusedFilesQuietly } from '../../projects/api/photos/unusedFiles'
 import { formatCounts } from '../backupFile'
 import { type Backup, readBackup } from './readBackup'
-import { restoreBackup } from './restoreBackup'
+import { restoreFromBackup } from './restoreFromBackup'
 
 const formatTime = (time: string) =>
   new Date(time).toLocaleString(undefined, { dateStyle: 'long', timeStyle: 'short' })
@@ -55,7 +55,7 @@ const ChosenBackup = ({ backup }: { backup: Backup }) => {
 
   const restore = async () => {
     setProgress('')
-    await restoreBackup(backup, (doneCount, photoCount) =>
+    await restoreFromBackup(backup, (doneCount, photoCount) =>
       setProgress(` ${doneCount} of ${photoCount} photo files`),
     )
     // What was edited is gone, so edits that were not saved yet have no place to go.

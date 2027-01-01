@@ -46,7 +46,7 @@ const loadPhotoIfStored = async (path: string) => {
  * Makes one zip file with everything in the account: the data and photos that a restore needs, and WIF files and
  * PDFs that can be used without the app.
  */
-export const makeBackup = async (
+export const makeBackupFile = async (
   queryClient: QueryClient,
   onProgress: (doneCount: number, projectCount: number) => void,
 ) => {

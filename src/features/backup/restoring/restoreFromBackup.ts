@@ -55,7 +55,7 @@ const uploadMissingPhotos = async (
 }
 
 /** Replaces everything in the account with a backup. Until the last step, nothing that is shown changes. */
-export const restoreBackup = async (
+export const restoreFromBackup = async (
   { data, photoFiles }: Backup,
   onProgress: (doneCount: number, photoCount: number) => void,
 ) => {
