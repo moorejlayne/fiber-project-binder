@@ -31,7 +31,7 @@ export const LibraryYarnCard = ({
     <Card
       actions={
         <>
-          <Button icon={<PencilIcon />} onClick={() => setIsEditing(true)}>
+          <Button changesData icon={<PencilIcon />} onClick={() => setIsEditing(true)}>
             Edit yarn
           </Button>
           <Button

@@ -5,6 +5,7 @@ import { Button } from '../../../../components/button/Button'
 import { ChipGroup } from '../../../../components/chips/ChipGroup'
 import { StatusMessage } from '../../../../components/layout/messages/StatusMessage'
 import { Section } from '../../../../components/section/Section'
+import { useIsOnline } from '../../../../services/connection/useIsOnline'
 import { useIsPhone } from '../../../../services/device/useIsPhone'
 import { type ContentBlock, type ContentItem, getBlocks } from '../content/contentTree'
 import type { PrintedProject } from '../file/describeBlock'
@@ -39,6 +40,7 @@ export const LayoutEditor = ({
   items: ContentItem[]
 }) => {
   const isPhone = useIsPhone()
+  const isOnline = useIsOnline()
   const [format, setFormat] = useState<PageFormat>(PageFormat.letter)
   const [selectedId, setSelectedId] = useState<string>()
   const [landingPlacement, setLandingPlacement] = useState<Placement>()
@@ -134,7 +136,7 @@ export const LayoutEditor = ({
         <div className={styles.side}>
           <div className={styles.actions}>
             {isBlank && (
-              <Button onClick={() => setLayout(getDefaultLayout(items, format))}>
+              <Button changesData onClick={() => setLayout(getDefaultLayout(items, format))}>
                 Use default layout
               </Button>
             )}
@@ -164,7 +166,9 @@ export const LayoutEditor = ({
           </div>
           {save.isError && (
             <StatusMessage isError>
-              The PDF could not be made. Check your connection, then try again.
+              {isOnline
+                ? 'The PDF could not be made. Check your connection, then try again.'
+                : 'The PDF could not be made, because it has something that is not saved on this device. Connect to the internet, then try again.'}
             </StatusMessage>
           )}
           <div className={selectedBlock ? `${styles.panel} ${styles.open}` : styles.panel}>

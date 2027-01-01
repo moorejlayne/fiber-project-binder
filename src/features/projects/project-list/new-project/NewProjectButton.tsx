@@ -30,6 +30,7 @@ export const NewProjectButton = ({
     <>
       <Button
         variant="primary"
+        changesData
         // Waits for the list, which decides where the new project goes.
         disabled={!projects}
         onClick={() => setIsChoosing(true)}
@@ -51,6 +52,7 @@ export const NewProjectButton = ({
               <Button
                 key={type}
                 variant="choice"
+                changesData
                 disabled={createProject.isPending}
                 isBusy={createProject.isPending && createProject.variables.type === type}
                 busyLabel="Creating…"

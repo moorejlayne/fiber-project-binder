@@ -22,6 +22,8 @@ const getFileName = (title: string) =>
 export const usePdfFile = (content: PdfContent) => {
   const queryClient = useQueryClient()
   const save = useMutation({
+    // Everything but large photos can be on this device, so this also works without a connection.
+    networkMode: 'always',
     mutationFn: async () => {
       const { makePdf } = await loadPdfMaker()
       download(await makePdf(content, queryClient), getFileName(content.printed.project.title))
@@ -29,6 +31,7 @@ export const usePdfFile = (content: PdfContent) => {
   })
   const { data: cutFinder } = useQuery({
     queryKey: ['pdfCutFinder'],
+    networkMode: 'always',
     queryFn: async () => ({ findCutBlocks: await (await loadPdfMaker()).makeCutFinder() }),
     staleTime: Infinity,
   })

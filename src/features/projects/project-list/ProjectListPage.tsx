@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { ButtonLink } from '../../../components/button/Button'
 import { SortableCardGrid } from '../../../components/card/SortableCards'
 import { PageHeader } from '../../../components/layout/page-header/PageHeader'
+import { LoadingMessage } from '../../../components/layout/messages/LoadingMessage'
 import { StatusMessage } from '../../../components/layout/messages/StatusMessage'
 import { Section } from '../../../components/section/Section'
 import { ProjectType } from '../../../enums/projectType'
@@ -32,10 +33,11 @@ export const ProjectListPage = () => {
 }
 
 const ProjectSections = () => {
-  const { data: projects, isError } = useQuery(projectListQuery)
+  const { data: projects, isLoadingError } = useQuery(projectListQuery)
 
-  if (isError) return <StatusMessage isError>Your projects could not be loaded.</StatusMessage>
-  if (!projects) return <StatusMessage>Loading…</StatusMessage>
+  if (isLoadingError)
+    return <StatusMessage isError>Your projects could not be loaded.</StatusMessage>
+  if (!projects) return <LoadingMessage />
   if (projects.length === 0) return <StatusMessage>No projects yet.</StatusMessage>
 
   return <SortedProjects projects={projects} />

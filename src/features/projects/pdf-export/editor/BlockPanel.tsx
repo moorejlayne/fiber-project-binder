@@ -64,7 +64,7 @@ export const BlockPanel = ({
       </div>
       <div className={styles.actions}>
         {block.kind === BlockKind.wifThreading && (
-          <Button disabled={!rotate} onClick={rotate}>
+          <Button changesData disabled={!rotate} onClick={rotate}>
             Rotate
           </Button>
         )}

@@ -2,6 +2,7 @@ import { useDraggable, useDroppable } from '@dnd-kit/react'
 import type { CSSProperties } from 'react'
 import { Button } from '../../../../components/button/Button'
 import { TrashIcon } from '../../../../components/icon/TrashIcon'
+import { useIsOnline } from '../../../../services/connection/useIsOnline'
 import { titleOrPlaceholder } from '../../projectLabels'
 import type { ContentBlock } from '../content/contentTree'
 import type { PrintedProject } from '../file/describeBlock'
@@ -161,6 +162,7 @@ const PlacedBlock = ({
     id: `page/${block.id}`,
     data: { block },
     sensors: dragSensors,
+    disabled: !useIsOnline(),
   })
   return (
     <div

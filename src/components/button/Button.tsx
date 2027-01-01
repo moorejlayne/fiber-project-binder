@@ -1,5 +1,6 @@
 import { type ComponentProps, type ReactNode, useState } from 'react'
 import { Link } from 'react-router'
+import { useIsOnline } from '../../services/connection/useIsOnline'
 import { Dialog } from '../dialog/Dialog'
 import styles from './Button.module.css'
 
@@ -45,6 +46,11 @@ type SharedProperties = {
   isBusy?: boolean
   /** Replaces the label while busy, such as "Saving…". */
   busyLabel?: string
+  /**
+   * Whether it changes what is stored, which needs a connection. The button is disabled without one.
+   * Warnings and tiles do, unless this is false.
+   */
+  changesData?: boolean
 }
 
 /** Everything a normal button accepts, such as ref, disabled and aria-label. */
@@ -67,6 +73,7 @@ export const Button = ({
   variant = 'secondary',
   isBusy = false,
   busyLabel,
+  changesData = variant === 'warning' || variant === 'tile',
   confirmation,
   onClick,
   disabled,
@@ -74,6 +81,7 @@ export const Button = ({
   children,
   ...nativeProperties
 }: ButtonProperties) => {
+  const isOnline = useIsOnline()
   const [isConfirming, setIsConfirming] = useState(false)
 
   return (
@@ -83,7 +91,7 @@ export const Button = ({
         {...(icon && { title: children as string, 'aria-label': children as string })}
         {...nativeProperties}
         className={icon ? `${styles[variant]} ${styles.icon}` : styles[variant]}
-        disabled={disabled || isBusy}
+        disabled={disabled || isBusy || (changesData && !isOnline)}
         onClick={confirmation ? () => setIsConfirming(true) : onClick}
       >
         {icon ?? (isBusy && busyLabel ? busyLabel : children)}

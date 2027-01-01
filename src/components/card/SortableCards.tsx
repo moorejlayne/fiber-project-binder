@@ -7,6 +7,7 @@ import {
 } from '@dnd-kit/react'
 import { isSortable, useSortable } from '@dnd-kit/react/sortable'
 import type { ComponentProps, ReactNode } from 'react'
+import { useIsOnline } from '../../services/connection/useIsOnline'
 import { Button } from '../button/Button'
 import { GripIcon } from '../icon/GripIcon'
 import { Card, CardGrid } from './Card'
@@ -68,7 +69,7 @@ export const SortableCardGrid = ({
 export const SortableCard = ({
   id,
   index,
-  canMove,
+  canMove: hasPlaces,
   moveLabel,
   picture,
   actions,
@@ -76,7 +77,7 @@ export const SortableCard = ({
 }: {
   id: string
   index: number
-  /** Without this there is no grip, such as for the only card in a grid. */
+  /** Without this there is no grip, such as for the only card in a grid. Without a connection there is none either. */
   canMove: boolean
   /** The name of the grip, such as "Move note". */
   moveLabel: string
@@ -84,6 +85,7 @@ export const SortableCard = ({
   actions?: ReactNode
   children: ReactNode
 }) => {
+  const canMove = useIsOnline() && hasPlaces
   const { ref, handleRef, isDragging } = useSortable({ id, index, disabled: !canMove })
   return (
     <Card

@@ -36,13 +36,19 @@ export const addToLibraryRequests =
 /** Uploads, deletions and links of photo files. */
 export const storageRequests = 'http://127.0.0.1:54321/storage/v1/object/**'
 
-/** Shows the signed-in app at an address, as the demo login if asked. */
-export const mountApp = (address: string, { isDemo = false } = {}) => {
+/**
+ * Shows the signed-in app at an address, as the demo login if asked. With an accountId, it also saves
+ * everything for viewing offline, which asks for more than the page needs.
+ */
+export const mountApp = (
+  address: string,
+  { isDemo = false, accountId }: { isDemo?: boolean; accountId?: string } = {},
+) => {
   // Asked for as the app opens.
   cy.intercept({ method: 'GET', url: unusedFileRequests, times: 1 }, { body: [] })
   return cy.mount(
     <SessionContext value={isDemo ? demoSession : null}>
-      <DataProvider>
+      <DataProvider accountId={accountId}>
         <MemoryRouter initialEntries={[address]}>
           <AppRoutes />
         </MemoryRouter>

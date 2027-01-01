@@ -43,6 +43,7 @@ export const YarnSections = ({
       <div className={styles.controls}>
         <TextField
           label="Search"
+          isStored={false}
           value={search}
           onChange={setSearch}
           placeholder="Brand, line, color name or number"

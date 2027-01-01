@@ -6,7 +6,8 @@ import {
 } from '@supabase/supabase-js'
 import { Button } from '../../../components/button/Button'
 import { RequireSession } from './RequireSession'
-import { demoSession } from '../../../../cypress/support/signedInAccount'
+import { demoSession, keepSignedIn } from '../../../../cypress/support/signedInAccount'
+import { readSavedPhoto, savePhoto } from '../../../services/offline/savedPhotos'
 import { useIsDemo } from './useIsDemo'
 import type { AuthenticationClient } from './useSession'
 
@@ -98,6 +99,44 @@ describe('RequireSession', () => {
     })
     cy.contains('button', 'Sign out').click()
     cy.contains('Private page').should('not.exist')
+  })
+
+  it('shows the page with the stored session while the server does not answer', () => {
+    keepSignedIn()
+    const { client } = createFakeClient({ isRestoring: true })
+    mountGate(client)
+    cy.contains('[role=status]', 'Loading…').should('be.visible')
+    cy.contains('Private page').should('be.visible')
+  })
+
+  it('shows the page at once without a connection', () => {
+    keepSignedIn()
+    cy.stub(Navigator.prototype, 'onLine').get(() => false)
+    const { client } = createFakeClient({ isRestoring: true })
+    mountGate(client)
+    // Sooner than it gives up on a server that does not answer.
+    cy.contains('Private page', { timeout: 1500 }).should('be.visible')
+  })
+
+  it('stays signed in when the session could not be renewed, until it has ended', () => {
+    keepSignedIn()
+    // Reports no session at first, as Supabase does then.
+    const { client, report } = createFakeClient()
+    mountGate(client)
+    cy.contains('Private page')
+      .should('be.visible')
+      .then(() => report(null, 'SIGNED_OUT'))
+    cy.contains('h1', 'Sign in').should('be.visible')
+  })
+
+  it('removes what was saved for viewing offline once signed out', () => {
+    cy.then(() => savePhoto('loom.jpg', async () => URL.createObjectURL(new Blob(['photo']))))
+    cy.then(() => readSavedPhoto('loom.jpg')).should('not.equal', undefined)
+    mountGate(createFakeClient().client)
+    cy.get('form').should('be.visible')
+    cy.wrap(null).should(async () => {
+      expect(await readSavedPhoto('loom.jpg')).to.equal(undefined)
+    })
   })
 
   it('tells the page whether this is the demo login', () => {

@@ -7,7 +7,12 @@ export const CoverButton = ({
   isCover,
   chooseCover,
 }: Pick<ReturnType<typeof useCoverChoice>, 'isCover' | 'chooseCover'>) => (
-  <Button icon={<PictureIcon isFilled={isCover} />} aria-pressed={isCover} onClick={chooseCover}>
+  <Button
+    changesData
+    icon={<PictureIcon isFilled={isCover} />}
+    aria-pressed={isCover}
+    onClick={chooseCover}
+  >
     Use as cover image
   </Button>
 )

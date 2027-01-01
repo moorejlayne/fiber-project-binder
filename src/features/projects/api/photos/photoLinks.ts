@@ -36,5 +36,4 @@ export const photoLinkQuery = (path: string) =>
     queryKey: ['photoLinks', path],
     queryFn: () => requestLink(path),
     staleTime: (secondsPerDay / 2) * 1000,
-    gcTime: (secondsPerDay / 2) * 1000,
   })

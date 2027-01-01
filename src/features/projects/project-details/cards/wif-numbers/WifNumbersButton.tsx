@@ -40,6 +40,7 @@ export const WifNumbersButton = ({
     <>
       <Button
         variant="tertiary"
+        changesData
         disabled={numbers.length === 0}
         onClick={() => (typedNumbers.length > 0 ? setIsAsking(true) : use(numbers))}
       >
@@ -53,7 +54,9 @@ export const WifNumbersButton = ({
             <>
               <Button onClick={() => setIsAsking(false)}>Cancel</Button>
               {blankNumbers.length > 0 && (
-                <Button onClick={() => use(blankNumbers)}>Only fill blanks</Button>
+                <Button changesData onClick={() => use(blankNumbers)}>
+                  Only fill blanks
+                </Button>
               )}
               <Button variant="warning" onClick={() => use(numbers)}>
                 Replace

@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router'
 import { NotFoundPage } from '../../../components/layout/messages/NotFoundPage'
+import { LoadingMessage } from '../../../components/layout/messages/LoadingMessage'
 import { StatusMessage } from '../../../components/layout/messages/StatusMessage'
 import { TabList, TabPanel } from '../../../components/tabs/Tabs'
 import { ProjectStatus } from '../../../enums/projectStatus'
@@ -19,7 +20,7 @@ export const ProjectDetailPage = () => {
   const { projectId = '' } = useParams()
   const { data: project, isPending, isLoadingError } = useQuery(projectQuery(projectId))
 
-  if (isPending) return <StatusMessage>Loading…</StatusMessage>
+  if (isPending) return <LoadingMessage />
   // Only the first load. If a later reload fails, the page stays, with what is being typed.
   if (isLoadingError)
     return <StatusMessage isError>This project could not be loaded.</StatusMessage>

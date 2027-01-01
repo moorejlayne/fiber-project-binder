@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { Button } from '../../../../components/button/Button'
 import { CardTile } from '../../../../components/card/Card'
 import { SortableCardGrid } from '../../../../components/card/SortableCards'
+import { LoadingMessage } from '../../../../components/layout/messages/LoadingMessage'
 import { StatusMessage } from '../../../../components/layout/messages/StatusMessage'
 import { Section } from '../../../../components/section/Section'
 import { paletteSaveKey, useAddPalette, useMovePalette } from '../../api/palettes/paletteMutations'
@@ -20,8 +21,10 @@ export const ColorPalettes = ({ projectId }: { projectId: string }) => {
       {(palettes.isLoadingError || yarns.isLoadingError) && (
         <StatusMessage isError>The palettes could not be loaded.</StatusMessage>
       )}
-      {palettes.data && yarns.data && (
+      {palettes.data && yarns.data ? (
         <PaletteCards projectId={projectId} palettes={palettes.data} yarns={yarns.data} />
+      ) : (
+        <LoadingMessage isQuiet />
       )}
     </Section>
   )

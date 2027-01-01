@@ -1,5 +1,6 @@
-import { type ReactNode, useState } from 'react'
+import { type ReactNode, useEffect, useState } from 'react'
 import { AppLoading } from '../../../components/layout/app-layout/AppLoading'
+import { removeOfflineCopy } from '../../../services/offline/removeOfflineCopy'
 import { ForgotPasswordForm } from '../forms/ForgotPasswordForm'
 import { NewPasswordForm } from '../forms/NewPasswordForm'
 import { SignInForm } from '../forms/SignInForm'
@@ -26,6 +27,8 @@ export const RequireSession = ({
 
 const SignedOutForms = ({ client }: { client: AuthenticationClient }) => {
   const [hasForgottenPassword, setHasForgottenPassword] = useState(false)
+  // However the session ended, such as by signing out in another tab.
+  useEffect(removeOfflineCopy, [])
   return hasForgottenPassword ? (
     <ForgotPasswordForm client={client} onBack={() => setHasForgottenPassword(false)} />
   ) : (

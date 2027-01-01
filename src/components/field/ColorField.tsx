@@ -1,4 +1,5 @@
 import { useId, useState } from 'react'
+import { useIsOnline } from '../../services/connection/useIsOnline'
 import styles from './Field.module.css'
 
 const hexPattern = /^#[0-9a-f]{6}$/i
@@ -16,6 +17,7 @@ export const ColorField = ({
   value: string
   onChange: (hex: string) => void
 }) => {
+  const isOnline = useIsOnline()
   const textId = useId()
   const [typedText, setTypedText] = useState<string>()
   return (
@@ -27,6 +29,7 @@ export const ColorField = ({
         <input
           type="color"
           aria-label={`Pick the ${label.toLowerCase()}`}
+          disabled={!isOnline}
           // The browser only accepts lowercase here.
           value={value.toLowerCase()}
           onChange={(event) => onChange(event.target.value.toUpperCase())}
@@ -35,6 +38,7 @@ export const ColorField = ({
           id={textId}
           type="text"
           className={styles.input}
+          readOnly={!isOnline}
           pattern="#[0-9a-fA-F]{6}"
           value={typedText ?? value}
           onChange={(event) => {

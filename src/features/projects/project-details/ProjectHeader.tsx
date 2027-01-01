@@ -80,6 +80,7 @@ export const ProjectHeader = ({
           <ProjectStatusField status={project.status} onChange={(status) => change({ status })} />
         </span>
         <Button
+          changesData
           aria-label="Favorite"
           aria-pressed={project.favorite}
           onClick={() => change({ favorite: !project.favorite })}

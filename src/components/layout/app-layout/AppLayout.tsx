@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react'
 import { Link, Outlet } from 'react-router'
 import { AppFooter } from '../footer/AppFooter'
+import { InstallButton } from '../installation/InstallButton'
+import { NewVersionMessage } from '../messages/NewVersionMessage'
 import { SaveStatus } from '../messages/SaveStatus'
 import styles from './AppLayout.module.css'
 
@@ -17,8 +19,11 @@ export const AppLayout = ({ account }: { account: ReactNode }) => (
       <div className={styles.account}>{account}</div>
     </header>
     <main className={styles.page}>
+      <NewVersionMessage />
       <Outlet />
     </main>
-    <AppFooter version={import.meta.env.VITE_APP_VERSION} />
+    <AppFooter version={import.meta.env.VITE_APP_VERSION}>
+      <InstallButton />
+    </AppFooter>
   </div>
 )

@@ -1,5 +1,6 @@
 import type { QueryClient } from '@tanstack/react-query'
 import { openPdf } from '../../../../services/pdf/openPdf'
+import { readSavedPhoto } from '../../../../services/offline/savedPhotos'
 import { makeTextWriter } from '../../../../services/pdf/textRuns'
 import { photoStorage } from '../../api/photos/photoStorage'
 import { wifTextQuery } from '../../api/wifs/wifQueries'
@@ -21,6 +22,8 @@ export type PdfContent = {
 }
 
 const loadPhoto = async (path: string) => {
+  const savedPhoto = await readSavedPhoto(path)
+  if (savedPhoto) return savedPhoto.arrayBuffer()
   const { data, error } = await photoStorage().download(path)
   if (error) throw error
   return data.arrayBuffer()

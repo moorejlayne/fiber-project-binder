@@ -3,6 +3,7 @@ import { join } from 'node:path'
 import react from '@vitejs/plugin-react'
 import { defineConfig, type Plugin } from 'vite'
 import istanbul from 'vite-plugin-istanbul'
+import { progressiveWebApp } from './config/pwa/progressiveWebApp.ts'
 
 /**
  * GitHub Pages serves 404.html for any path without a file, so a copy of the
@@ -38,6 +39,7 @@ export default defineConfig(({ mode }) => {
     plugins: [
       react(),
       pagesFallback(),
+      progressiveWebApp(),
       ...(coverage ? [istanbul({ include: 'src/**/*', exclude: ['**/*.cy.*'] })] : []),
     ],
   }

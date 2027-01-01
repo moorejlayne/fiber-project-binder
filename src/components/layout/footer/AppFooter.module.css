@@ -1,8 +1,11 @@
 .footer {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 14px;
   margin-top: auto;
   padding: 16px 24px;
   color: var(--color-ink-muted);
   font-family: var(--font-metadata);
   font-size: 12px;
-  text-align: center;
 }
