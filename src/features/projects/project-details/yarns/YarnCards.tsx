@@ -3,6 +3,7 @@ import { Fragment, type ReactNode, useMemo, useState } from 'react'
 import { Button } from '../../../../components/button/Button'
 import { CardTile } from '../../../../components/card/Card'
 import { SortableCardGrid } from '../../../../components/card/SortableCards'
+import { LoadingMessage } from '../../../../components/layout/messages/LoadingMessage'
 import { StatusMessage } from '../../../../components/layout/messages/StatusMessage'
 import { useSortedItems } from '../../api/useSortedItems'
 import { listSaveKey, listYarns, useAddYarn, useMoveYarn } from '../../api/yarns/yarnMutations'
@@ -20,7 +21,8 @@ type YarnCardsProperties = {
 export const YarnCards = (properties: YarnCardsProperties) => {
   const { data: yarns, isLoadingError } = useQuery(projectYarnsQuery(properties.projectId))
   if (isLoadingError) return <StatusMessage isError>The yarns could not be loaded.</StatusMessage>
-  return yarns && <LoadedYarnCards {...properties} yarns={yarns} />
+  if (!yarns) return <LoadingMessage isQuiet />
+  return <LoadedYarnCards {...properties} yarns={yarns} />
 }
 
 const LoadedYarnCards = ({

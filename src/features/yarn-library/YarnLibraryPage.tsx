@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { Button } from '../../components/button/Button'
 import { CardGrid, CardTile } from '../../components/card/Card'
 import { PageHeader } from '../../components/layout/page-header/PageHeader'
+import { LoadingMessage } from '../../components/layout/messages/LoadingMessage'
 import { StatusMessage } from '../../components/layout/messages/StatusMessage'
 import { libraryQuery } from './api/libraryQueries'
 import { LibraryYarnCard } from './catalog/LibraryYarnCard'
@@ -29,7 +30,7 @@ const LibraryContent = () => {
   const { data: yarns, isLoadingError } = useQuery(libraryQuery)
 
   if (isLoadingError) return <StatusMessage isError>Your yarns could not be loaded.</StatusMessage>
-  if (!yarns) return <StatusMessage>Loading…</StatusMessage>
+  if (!yarns) return <LoadingMessage />
 
   return (
     <YarnSections

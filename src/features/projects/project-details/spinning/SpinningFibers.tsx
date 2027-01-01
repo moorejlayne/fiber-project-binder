@@ -34,6 +34,7 @@ export const SpinningFibers = ({ project }: { project: Project }) => {
         <div className={styles.footer}>
           <Button
             variant="tertiary"
+            changesData
             isBusy={addFiber.isPending}
             busyLabel="Adding…"
             onClick={() => addFiber.mutate(fibers)}

@@ -85,6 +85,7 @@ export const PaletteCard = ({
           <PaletteSwatch key={yarn.id} projectId={projectId} paletteId={palette.id} yarn={yarn} />
         ))}
         <Button
+          changesData
           icon={
             <span className={styles.add} aria-hidden="true">
               +

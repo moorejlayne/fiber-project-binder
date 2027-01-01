@@ -46,6 +46,7 @@ export const PaletteSwatch = ({
         </FinalDesignButton>
         <Button
           variant="tertiary"
+          changesData
           isBusy={removeSwatch.isPending}
           {...(isWorthAsking
             ? {

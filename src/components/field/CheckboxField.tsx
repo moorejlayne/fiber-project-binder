@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react'
+import { useIsOnline } from '../../services/connection/useIsOnline'
 import styles from './CheckboxField.module.css'
 
-/** A box to check, with what it stands for beside it. */
+/** A box to check, with what it stands for beside it. Disabled without a connection. */
 export const CheckboxField = ({
   isChecked,
   isPartlyChecked = false,
@@ -21,6 +22,7 @@ export const CheckboxField = ({
     <input
       type="checkbox"
       checked={isChecked}
+      disabled={!useIsOnline()}
       ref={(input) => {
         // HTML has no attribute for this.
         if (input) input.indeterminate = isPartlyChecked

@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { useEffect, useRef } from 'react'
+import { notSavedText } from '../../../components/layout/messages/notSavedText'
 import { PictureFrame } from '../../../components/picture/PictureFrame'
 import { drawDrawdownPreview, drawTieUpPreview } from '../../../services/wif/drawPreview'
 import type { Draft } from '../../../services/wif/parseWif'
@@ -23,14 +24,15 @@ export const DraftPreview = ({
   description: string
   hasTieUp?: boolean
 }) => {
-  const { data: draft, isError } = useQuery(draftQuery(wifId))
+  const { data: draft, isLoadingError, isPaused } = useQuery(draftQuery(wifId))
   const canDrawCloth = draft && draft.ends > 0 && draft.picks > 0
   const canDrawTieUp = hasTieUp && draft && draft.treadles > 0 && draft.shafts > 0
 
   return (
     <span className={styles.preview}>
       <PictureFrame>
-        {isError && <span role="alert">The draft could not be loaded.</span>}
+        {isLoadingError && <span role="alert">The draft could not be loaded.</span>}
+        {!draft && isPaused && <span>{notSavedText}</span>}
         {canDrawCloth && (
           <PreviewCanvas
             draft={draft}

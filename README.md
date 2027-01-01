@@ -14,6 +14,17 @@ npm run cypress    # Cypress in interactive mode
 npm test           # component and end-to-end tests, then the 90% coverage gate
 ```
 
+## Offline
+
+The published app can be installed, and shows everything without a connection, but changes need one:
+
+- **The app itself** is kept by a service worker, set up in `config/pwa/`. Only a build has it, so try it with
+  `npm run build` and `npm run preview`, which use the hosted project.
+- **Projects, drafts, yarns and small photos** are loaded in the background by `src/app/offline/`, and
+  kept in the browser until signing out. Large photos are kept once opened.
+
+A new version waits until someone chooses **Reload** in the message about it, or closes every window of the app.
+
 ## Database
 
 `supabase/` holds everything that defines the database, for both the copy on your computer and the

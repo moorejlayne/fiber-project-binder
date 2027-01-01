@@ -51,6 +51,7 @@ export const ProjectCard = ({
       actions={
         <>
           <Button
+            changesData
             icon={<StarIcon isFilled={project.favorite} />}
             aria-pressed={project.favorite}
             onClick={() => change({ favorite: !project.favorite })}

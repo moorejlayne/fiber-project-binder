@@ -16,7 +16,7 @@ export const FileButton = ({
   const inputReference = useRef<HTMLInputElement>(null)
   return (
     <>
-      <Button {...buttonProperties} onClick={() => inputReference.current?.click()} />
+      <Button {...buttonProperties} changesData onClick={() => inputReference.current?.click()} />
       <input
         ref={inputReference}
         type="file"

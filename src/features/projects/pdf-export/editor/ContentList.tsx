@@ -2,6 +2,7 @@ import { useDraggable } from '@dnd-kit/react'
 import { Button } from '../../../../components/button/Button'
 import { CheckboxField } from '../../../../components/field/CheckboxField'
 import { GripIcon } from '../../../../components/icon/GripIcon'
+import { useIsOnline } from '../../../../services/connection/useIsOnline'
 import { Section } from '../../../../components/section/Section'
 import {
   type ContentBlock,
@@ -76,14 +77,16 @@ const GroupRow = ({
   )
 }
 
-const useListDraggable = (block: ContentBlock, isAdded: boolean) =>
-  useDraggable<DraggedData>({
+const useListDraggable = (block: ContentBlock, isAdded: boolean) => {
+  const isOnline = useIsOnline()
+  return useDraggable<DraggedData>({
     // The same block on a page has its own.
     id: `list/${block.id}`,
     data: { block },
     sensors: dragSensors,
-    disabled: isAdded,
+    disabled: isAdded || !isOnline,
   })
+}
 
 const BlockRow = ({ block, layout, onToggle }: ListProperties & { block: ContentBlock }) => {
   const isAdded = block.id in layout.placements
@@ -123,6 +126,7 @@ const WifChip = ({ block, layout, onToggle }: ListProperties & { block: WifBlock
     <Button
       ref={ref}
       variant="chip"
+      changesData
       aria-pressed={isAdded}
       onClick={() => onToggle([block], !isAdded)}
     >

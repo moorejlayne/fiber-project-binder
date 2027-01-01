@@ -1,4 +1,5 @@
 import { type ComponentProps, type ReactNode, useState } from 'react'
+import { useIsOnline } from '../../services/connection/useIsOnline'
 import styles from './Field.module.css'
 import { fitToLines } from './fitToLines'
 import { ScrollableTextArea } from './ScrollableTextArea'
@@ -37,6 +38,8 @@ const inputClassName = (isEmpty: boolean, extraClassName = '') =>
  * - grows: the box gets taller with the text, up to four lines, and takes no more text after that
  * - fills: the box takes the height that is left in a window
  * - scrolls: the box is always scrollingLineCount lines tall, and shows the start of the text again when left
+ *
+ * Like every field here, it can only be read without a connection.
  */
 export const TextField = ({
   label,
@@ -48,6 +51,7 @@ export const TextField = ({
   scrollingLineCount = 6,
   isFocusedAtFirst = false,
   placeholder,
+  isStored = true,
 }: FieldProperties & {
   value: string
   onChange: (value: string) => void
@@ -56,13 +60,17 @@ export const TextField = ({
   /** For a field that someone just asked for, such as in a card they added. */
   isFocusedAtFirst?: boolean
   placeholder?: string
+  /** False for text that is never saved, such as a search, which also works without a connection. */
+  isStored?: boolean
 }) => {
+  const isOnline = useIsOnline()
   const shared = {
     className: inputClassName(value === '', styles.text),
     value,
     placeholder,
     autoFocus: isFocusedAtFirst,
     required: isRequired,
+    readOnly: isStored && !isOnline,
     onChange: (event: { target: { value: string } }) => onChange(event.target.value),
   }
   return (
@@ -110,6 +118,7 @@ export const DateField = ({
     <input
       type="date"
       max="9999-12-31"
+      readOnly={!useIsOnline()}
       className={inputClassName(value === null)}
       value={value ?? ''}
       onChange={(event) => onChange(event.target.value || null)}
@@ -134,6 +143,7 @@ export const NumberField = ({
   isCalculated?: boolean
   onChange: (value: number | null) => void
 } & Pick<ComponentProps<'input'>, 'min' | 'max' | 'step'>) => {
+  const isOnline = useIsOnline()
   const [typedText, setTypedText] = useState<string>()
   return (
     <Field label={label} isLabelHidden={isLabelHidden}>
@@ -146,6 +156,7 @@ export const NumberField = ({
             : styles.number,
         )}
         {...limits}
+        readOnly={!isOnline}
         value={typedText ?? value ?? ''}
         onChange={(event) => {
           const { value: text, validity } = event.target
@@ -177,6 +188,7 @@ export const SelectField = <Value extends string | null>({
       <select
         className={inputClassName(value === null)}
         required={fieldProperties.isRequired}
+        disabled={!useIsOnline()}
         value={value ?? ''}
         onChange={(event) => onChange((event.target.value || null) as Value)}
       >

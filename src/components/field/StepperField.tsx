@@ -24,6 +24,7 @@ export const StepperField = ({
           {sign}
         </span>
       }
+      changesData
       disabled={!onClick}
       onClick={onClick}
     >

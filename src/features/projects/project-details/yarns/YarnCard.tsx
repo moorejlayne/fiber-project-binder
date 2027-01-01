@@ -56,6 +56,7 @@ export const YarnCard = ({
           {removeButton}
           {(!original || isChanged) && (
             <Button
+              changesData
               icon={<AddToCatalogIcon />}
               disabled={!canBeInLibrary}
               isBusy={addToLibrary.isPending}
@@ -77,7 +78,11 @@ export const YarnCard = ({
               <p className={styles.original}>
                 Originally {[original.brand, original.line, original.color_name].join(' · ')}
               </p>
-              <Button variant="tertiary" onClick={() => change(pickYarnFields(original))}>
+              <Button
+                changesData
+                variant="tertiary"
+                onClick={() => change(pickYarnFields(original))}
+              >
                 Revert to original
               </Button>
             </Popover>
@@ -138,6 +143,7 @@ export const YarnCard = ({
       <div className={styles.choices}>
         <Button
           variant="chip"
+          changesData
           aria-pressed={yarn.in_stash}
           onClick={() => change({ in_stash: !yarn.in_stash })}
         >

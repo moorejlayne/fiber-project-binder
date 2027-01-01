@@ -13,7 +13,10 @@ import { supabase } from '../services/supabase/client'
 const accountButtons = (
   <>
     <ResetDemoButton />
-    <Button onClick={() => void supabase.auth.signOut({ scope: 'local' })}>Sign out</Button>
+    {/* Signing in again needs a connection. */}
+    <Button changesData onClick={() => void supabase.auth.signOut({ scope: 'local' })}>
+      Sign out
+    </Button>
   </>
 )
 

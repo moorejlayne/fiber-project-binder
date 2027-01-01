@@ -62,6 +62,9 @@ There is no server code of our own.
   are no save buttons on project pages.
 - Anything that permanently removes something is a `Button` with the `warning` variant and a
   `confirmation`.
+- Without a connection, everything can be viewed and nothing changed. Fields handle that themselves. Give a
+  `Button` that changes stored data `changesData`, unless it is a `warning` or `tile`. A new query that a
+  page needs also goes in `src/app/offline/saveForOffline.ts`.
 - Group a feature's files in subfolders, such as `project-list/` for a page and `api/` for database
   calls. Group shared components the same way, such as `layout/footer/`.
 - Styles are CSS modules beside each component. Colors and fonts come from the variables in

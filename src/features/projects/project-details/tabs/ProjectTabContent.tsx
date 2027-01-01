@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import type { ComponentProps, ReactNode } from 'react'
+import { LoadingMessage } from '../../../../components/layout/messages/LoadingMessage'
 import { StatusMessage } from '../../../../components/layout/messages/StatusMessage'
 import { Section } from '../../../../components/section/Section'
 import { CardKind } from '../../../../enums/cardKind'
@@ -21,7 +22,7 @@ import { DyeingFinishing, SpinningFinishing, WeavingFinishing } from '../finishi
 export const ProjectTabContent = ({ project, tab }: { project: Project; tab: ProjectStatus }) => {
   const { data: cards, isPending, isLoadingError } = useQuery(cardsQuery(project.id))
 
-  if (isPending) return <StatusMessage>Loading…</StatusMessage>
+  if (isPending) return <LoadingMessage />
   if (isLoadingError || !cards)
     return <StatusMessage isError>The notes and images could not be loaded.</StatusMessage>
 

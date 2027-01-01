@@ -4,7 +4,7 @@
     "tsBuildInfoFile": "../../node_modules/.tmp/cypress.tsbuildinfo",
     "lib": ["ES2023", "DOM", "DOM.Iterable"],
     "jsx": "react-jsx",
-    "types": ["cypress", "vite/client"]
+    "types": ["cypress", "vite/client", "vite-plugin-pwa/client"]
   },
   "include": ["../../cypress", "../../src"]
 }

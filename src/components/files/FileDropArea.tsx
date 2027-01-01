@@ -1,4 +1,5 @@
 import { type DragEvent as ReactDragEvent, type ReactNode, useEffect, useState } from 'react'
+import { useIsOnline } from '../../services/connection/useIsOnline'
 import styles from './FileDropArea.module.css'
 
 type DragDetails = Pick<DragEvent, 'dataTransfer' | 'preventDefault'>
@@ -24,6 +25,7 @@ export const FileDropArea = ({
   onDrop: (files: File[]) => void
   children: ReactNode
 }) => {
+  const isOnline = useIsOnline()
   const [isOver, setIsOver] = useState(false)
 
   useEffect(() => {
@@ -34,7 +36,7 @@ export const FileDropArea = ({
     return () => listening.abort()
   }, [])
 
-  const accepts = (event: ReactDragEvent) => !isDisabled && holdsFiles(event)
+  const accepts = (event: ReactDragEvent) => isOnline && !isDisabled && holdsFiles(event)
 
   return (
     <div

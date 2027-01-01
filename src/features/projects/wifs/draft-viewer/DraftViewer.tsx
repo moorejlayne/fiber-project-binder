@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react'
 import { Button } from '../../../../components/button/Button'
 import { ChipGroup } from '../../../../components/chips/ChipGroup'
 import { Dialog } from '../../../../components/dialog/Dialog'
+import { LoadingMessage } from '../../../../components/layout/messages/LoadingMessage'
 import { StatusMessage } from '../../../../components/layout/messages/StatusMessage'
 import {
   DraftView,
@@ -31,7 +32,7 @@ export const DraftViewer = ({
   wif: NonNullable<Card['wif']>
   onClose: () => void
 }) => {
-  const { data: draft, isError } = useQuery(draftQuery(wif.id))
+  const { data: draft, isLoadingError } = useQuery(draftQuery(wif.id))
   return (
     <Dialog
       layout="window"
@@ -40,7 +41,8 @@ export const DraftViewer = ({
       actions={<Button onClick={onClose}>Close</Button>}
     >
       <div className={styles.counts}>{describeWif(wif)}</div>
-      {isError && <StatusMessage isError>The draft could not be loaded.</StatusMessage>}
+      {isLoadingError && <StatusMessage isError>The draft could not be loaded.</StatusMessage>}
+      {!draft && <LoadingMessage isQuiet />}
       {draft && <DraftViews draft={draft} />}
     </Dialog>
   )

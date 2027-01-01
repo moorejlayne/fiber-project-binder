@@ -36,6 +36,7 @@ export const FinalDesignButton = ({
     <>
       <Button
         variant={variant}
+        changesData
         aria-pressed={variant === 'chip' ? entry !== null : undefined}
         isBusy={add.isPending || remove.isPending}
         {...action}
