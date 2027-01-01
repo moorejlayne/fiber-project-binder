@@ -111,6 +111,12 @@ SQL cannot delete stored files. When a photo's row is deleted, the database list
 `unused_files`, and the app then deletes them. Files are also listed before they are uploaded, so an upload
 that stops halfway is cleaned up a day later. Never delete rows from `storage.objects` by hand.
 
+## PDF export
+
+Each project has a page where its content is arranged for printing, on a grid for Letter and another for A5. Both
+layouts are saved in the `pdf_export_layouts` column of the project, which lists the place and size of each block by
+the id of what it shows. A block whose content was deleted is left out when a layout is read.
+
 ## WIF files
 
 The original text of a WIF file is stored in the `wifs` table, and `src/services/wif/` reads it again each time

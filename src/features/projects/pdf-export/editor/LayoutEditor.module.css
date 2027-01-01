@@ -1,0 +1,59 @@
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.editor {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr) 200px;
+  align-items: start;
+  gap: 24px;
+}
+
+.hint {
+  margin: 0 0 12px;
+  color: var(--color-ink-muted);
+  font-size: 13px;
+}
+
+.pages {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(270px, 100%), 1fr));
+  align-items: start;
+  gap: 24px 20px;
+}
+
+/* On a wide window, the list and the buttons stay beside the pages. */
+@media (min-width: 1000.02px) and (min-height: 500.02px) {
+  .content,
+  .panel {
+    position: sticky;
+    top: calc(var(--app-bar-height) + 8px);
+    max-height: calc(100dvh - var(--app-bar-height) - 16px);
+    /* Room for the outline of what has the focus. */
+    margin: -4px;
+    padding: 4px;
+    overflow-y: auto;
+  }
+}
+
+/* Otherwise they are above and below, and the buttons stay in view while something is selected. */
+@media (max-width: 1000px), (max-height: 500px) {
+  .editor {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .panel.open {
+    position: sticky;
+    z-index: 2;
+    bottom: 0;
+    margin: 0 -24px;
+    padding: 12px 24px;
+    border-top: 1px solid var(--color-fiber);
+    background: var(--color-paper);
+  }
+}

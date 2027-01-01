@@ -6,20 +6,25 @@ export const PageHeader = ({
   title,
   heading = title,
   showBackLink = false,
+  backAddress = '/',
+  backLabel = 'Back to projects',
   children,
 }: {
   /** Shown in the browser tab, and as the heading unless there is another. */
   title: string
   heading?: ReactNode
   showBackLink?: boolean
+  /** Where the back link goes, if not to the project list. */
+  backAddress?: string
+  backLabel?: string
   /** Buttons for the right-hand side. */
   children?: ReactNode
 }) => (
   <>
     <title>{`${title} · Fiber Project Binder`}</title>
     {showBackLink && (
-      <Link to="/" className={styles.back}>
-        ← Back to projects
+      <Link to={backAddress} className={styles.back}>
+        ← {backLabel}
       </Link>
     )}
     <div className={styles.row}>

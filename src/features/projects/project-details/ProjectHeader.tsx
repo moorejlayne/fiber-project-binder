@@ -1,5 +1,5 @@
 import { useId, useState } from 'react'
-import { Button } from '../../../components/button/Button'
+import { Button, ButtonLink } from '../../../components/button/Button'
 import { DateField, NumberField, SelectField, TextField } from '../../../components/field/Field'
 import { StarIcon } from '../../../components/icon/StarIcon'
 import { PageHeader } from '../../../components/layout/page-header/PageHeader'
@@ -64,6 +64,7 @@ export const ProjectHeader = ({
         >
           <StarIcon isFilled={project.favorite} />
         </Button>
+        <ButtonLink to={`/projects/${project.id}/pdf`}>Export PDF</ButtonLink>
         <Button
           aria-expanded={showsDetails}
           aria-controls={detailsId}
