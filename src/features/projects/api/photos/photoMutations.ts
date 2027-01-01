@@ -12,12 +12,12 @@ import { removeUnusedFilesQuietly } from './unusedFiles'
 /** The files never change, so browsers can keep them for a year. */
 const uploadOptions = { contentType: 'image/jpeg', cacheControl: '31536000' }
 
-const uploadFile = async (path: string, file: Blob) => {
+export const uploadFile = async (path: string, file: Blob) => {
   const { error } = await photoStorage().upload(path, file, uploadOptions)
   if (error) throw error
 }
 
-const getAccountId = async () => {
+export const getAccountId = async () => {
   const { data, error } = await supabase.auth.getSession()
   if (!data.session) throw error ?? new Error('Signed out.')
   return data.session.user.id

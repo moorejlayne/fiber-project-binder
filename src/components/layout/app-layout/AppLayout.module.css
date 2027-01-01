@@ -41,6 +41,12 @@
   text-decoration: none;
 }
 
+.account {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .name:hover {
   color: var(--color-ink);
 }
@@ -69,6 +75,11 @@
     row-gap: 0;
     height: auto;
     background: var(--color-paper);
+  }
+
+  /* Takes two lines if needed, so that the demo's extra button still fits beside it. */
+  .name {
+    flex: 1 1 0;
   }
 
   .name,

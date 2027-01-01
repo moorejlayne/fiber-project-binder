@@ -929,11 +929,15 @@ export type Database = {
         }
         Returns: string
       }
+      demo_draft: { Args: Record<PropertyKey, never>; Returns: string }
+      demo_wif_id: { Args: Record<PropertyKey, never>; Returns: string }
       import_library_yarns: {
         Args: { added: Json; removed: string[]; updated: Json }
         Returns: undefined
       }
       is_demo: { Args: { account_id: string }; Returns: boolean }
+      is_demo_sample: { Args: { path: string }; Returns: boolean }
+      reset_demo: { Args: Record<PropertyKey, never>; Returns: undefined }
       save_library_yarn: {
         Args: {
           fields: Json

@@ -1,5 +1,6 @@
 // Runs against the local Supabase database: npm run db:start, then npm run test:db
 import assert from 'node:assert/strict'
+import { readdir } from 'node:fs/promises'
 import { after, afterEach, before, beforeEach, test } from 'node:test'
 import pg from 'pg'
 
@@ -44,6 +45,8 @@ after(() => database.end())
 // Every test runs in a transaction that is rolled back, so nothing is left behind.
 beforeEach(async () => {
   await database.query('begin')
+  // The samples always have the same ids, so the local demo login cannot have them at the same time.
+  await database.query('delete from auth.users')
   await addAccounts(database)
 })
 afterEach(() => database.query('rollback'))
@@ -154,4 +157,121 @@ test('the demo cannot upload a file while it has two images', async () => {
       ]),
     /room for two images/,
   )
+})
+
+// ---- Samples and reset ----
+const tablesWithSamples = [
+  'projects',
+  'weaving_details',
+  'library_yarns',
+  'project_yarns',
+  'yarn_options',
+  'final_design_yarns',
+  'palettes',
+  'palette_swatches',
+  'photos',
+  'wifs',
+  'cards',
+  'spinning_details',
+  'spinning_fibers',
+  'dyeing_details',
+  'dyes',
+  'dyeing_steps',
+]
+const countRows = async () => {
+  const counts: Record<string, number> = {}
+  for (const table of tablesWithSamples)
+    counts[table] = (
+      await database.query(`select count(*)::int as count from ${table}`)
+    ).rows[0].count
+  return counts
+}
+const reset = () => database.query('select reset_demo()')
+const storeFile = (name: string) =>
+  database.query(`insert into storage.objects(bucket_id, name) values('photos', $1)`, [name])
+
+test('a reset puts the samples back, whatever was changed', async () => {
+  await as(DEMO)
+  await reset()
+  const sampleCounts = await countRows()
+  for (const [table, count] of Object.entries(sampleCounts)) assert.ok(count > 0, table)
+
+  await database.query(`update projects set title = 'Changed'`)
+  await database.query(`delete from projects where type = 'spinning'`)
+  await createProject()
+  await database.query(`insert into library_yarns(origin, hex) values('custom', '#000000')`)
+  await reset()
+  assert.deepEqual(await countRows(), sampleCounts)
+  const { rows } = await database.query(`select from projects where title = 'Changed'`)
+  assert.equal(rows.length, 0)
+})
+test('a reset lists uploaded files for removal, but not the sample photos', async () => {
+  await as(DEMO)
+  await storeFile(`${DEMO}/uploaded.jpg`)
+  await storeFile(`${DEMO}/samples/skeins.jpg`)
+  await reset()
+  const { rows } = await database.query(
+    'select path from unused_files where remove_after <= now() order by path',
+  )
+  assert.deepEqual(rows, [{ path: `${DEMO}/uploaded.jpg` }])
+})
+test('only the demo can be reset, and only its own rows', async () => {
+  await as(OWNER)
+  await createProject()
+  await rejects(reset, /Only the demo can be reset/)
+  await as(DEMO)
+  await reset()
+  await as(OWNER)
+  assert.equal((await countRows()).projects, 1)
+})
+test('the samples use exactly the photos in the app', async () => {
+  const fileNames = await readdir(new URL('../../src/features/demo/samples/', import.meta.url))
+  const photoNames = fileNames.filter((name) => name.endsWith('.jpg'))
+  await as(DEMO)
+  await reset()
+  const { rows } = await database.query('select storage_path, thumbnail_path from photos')
+  assert.deepEqual(
+    rows.map((photo) => photo.storage_path.split('/samples/')[1]).toSorted(),
+    photoNames.toSorted(),
+  )
+  // Storing them all also checks that the database knows each name.
+  for (const { storage_path, thumbnail_path } of rows) {
+    await storeFile(storage_path)
+    await storeFile(thumbnail_path)
+  }
+})
+test('the samples leave room for one WIF file and two images', async () => {
+  await as(DEMO)
+  await reset()
+  const projectId = await createProject()
+  const addPhoto = (path: string) =>
+    database.query(
+      `insert into photos(project_id, storage_path, thumbnail_path) values($1, $2, $2 || '2')`,
+      [projectId, path],
+    )
+  const addWif = () =>
+    database.query(
+      `insert into wifs(project_id, filename, wif_text) values($1, 'a.wif', '[WIF]')`,
+      [projectId],
+    )
+  await addWif()
+  await rejects(addWif, /room for one WIF file/)
+  await addPhoto(`${DEMO}/1.jpg`)
+  await addPhoto(`${DEMO}/2.jpg`)
+  await rejects(() => addPhoto(`${DEMO}/3.jpg`), /room for two images/)
+  // Deleting a sample leaves no room for another.
+  await database.query(`delete from photos where storage_path like '%/samples/%'`)
+  await rejects(() => addPhoto(`${DEMO}/3.jpg`), /room for two images/)
+  await rejects(() => addPhoto(`${DEMO}/samples/more.jpg`), /room for two images/)
+  await rejects(() => storeFile(`${DEMO}/samples/more.jpg`), /room for two images/)
+})
+test('the demo can delete its uploads, but not the sample files', async () => {
+  await as(DEMO)
+  await storeFile(`${DEMO}/samples/skeins.jpg`)
+  await storeFile(`${DEMO}/uploaded.jpg`)
+  // Storage sets this when a file is deleted through it, since plain SQL is refused.
+  await database.query(`select set_config('storage.allow_delete_query', 'true', true)`)
+  await database.query('delete from storage.objects')
+  const { rows } = await database.query('select name from storage.objects')
+  assert.deepEqual(rows, [{ name: `${DEMO}/samples/skeins.jpg` }])
 })
