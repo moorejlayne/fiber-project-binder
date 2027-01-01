@@ -28,6 +28,8 @@ There is no server code of our own.
 - **Database changes are migrations** in `supabase/migrations/`, with tests in `supabase/tests/`. Never
   edit a migration that has reached the hosted project; add a new one. A new table needs
   `owner_id`, row level security, the `owner_only` policy and an explicit grant to `authenticated`.
+- **Old backups must stay restorable.** A new table goes in the `backup_tables` function, and a new column needs a
+  default or must allow null. For any other change to the tables, follow "Backup and restore" in the README.
 - **`supabase/` defines both the local and the hosted database.** Never change the hosted tables or
   settings by hand; the README has the steps to apply them.
 - **The app has its own subdomain,** `fiber.moorejlayne.com`, so other sites on the main domain cannot

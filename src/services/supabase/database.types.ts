@@ -920,6 +920,8 @@ export type Database = {
         }
         Returns: string
       }
+      backup_tables: { Args: Record<PropertyKey, never>; Returns: string[] }
+      backup_version: { Args: Record<PropertyKey, never>; Returns: number }
       choose_project_yarn: {
         Args: {
           custom_fields: Json
@@ -937,7 +939,9 @@ export type Database = {
       }
       is_demo: { Args: { account_id: string }; Returns: boolean }
       is_demo_sample: { Args: { path: string }; Returns: boolean }
+      make_backup: { Args: Record<PropertyKey, never>; Returns: Json }
       reset_demo: { Args: Record<PropertyKey, never>; Returns: undefined }
+      restore_backup: { Args: { backup: Json }; Returns: undefined }
       save_library_yarn: {
         Args: {
           fields: Json

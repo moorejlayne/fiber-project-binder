@@ -1,22 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { cleanFileName, downloadFile } from '../../../../services/files/downloadFile'
 import { titleOrPlaceholder } from '../../projectLabels'
 import type { PdfContent } from './makePdf'
 
 /** The library that makes PDFs is large, so it is only loaded on this page. */
 const loadPdfMaker = () => import('./makePdf')
-
-const download = (file: Blob, name: string) => {
-  const link = document.createElement('a')
-  link.href = URL.createObjectURL(file)
-  link.download = name
-  link.click()
-  // Some browsers read the file only after the click.
-  window.setTimeout(() => URL.revokeObjectURL(link.href), 60_000)
-}
-
-/** Leaves out what some systems do not allow in the name of a file. */
-const getFileName = (title: string) =>
-  `${titleOrPlaceholder(title).replaceAll(/[\\/:*?"<>|\n]+/g, ' ')}.pdf`
 
 /** Makes the PDF when asked to, and finds the blocks whose text it will cut off. */
 export const usePdfFile = (content: PdfContent) => {
@@ -26,7 +14,8 @@ export const usePdfFile = (content: PdfContent) => {
     networkMode: 'always',
     mutationFn: async () => {
       const { makePdf } = await loadPdfMaker()
-      download(await makePdf(content, queryClient), getFileName(content.printed.project.title))
+      const title = titleOrPlaceholder(content.printed.project.title)
+      downloadFile(await makePdf(content, queryClient), cleanFileName(`${title}.pdf`))
     },
   })
   const { data: cutFinder } = useQuery({

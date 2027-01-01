@@ -4,11 +4,14 @@ import { Button } from '../button/Button'
 /** A Button that asks for files from the device. */
 export const FileButton = ({
   accept,
+  multiple = true,
   onChoose,
   ...buttonProperties
 }: {
   /** The kinds of file to offer, as an input's accept attribute lists them. */
   accept: string
+  /** Whether more than one can be chosen at once. */
+  multiple?: boolean
   onChoose: (files: File[]) => void
 } & Pick<ComponentProps<typeof Button>, 'variant' | 'isBusy' | 'busyLabel' | 'disabled'> & {
     children: string
@@ -20,7 +23,7 @@ export const FileButton = ({
       <input
         ref={inputReference}
         type="file"
-        multiple
+        multiple={multiple}
         hidden
         accept={accept}
         onChange={({ target }) => {

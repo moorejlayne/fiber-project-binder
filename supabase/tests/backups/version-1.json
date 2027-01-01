@@ -1,0 +1,300 @@
+{
+  "tables": {
+    "dyes": [
+      {
+        "id": "edbc37f4-a8b2-4dc8-82dc-c664def4e387",
+        "hex": null,
+        "form": "dry",
+        "name": "Blue",
+        "brand": "",
+        "amount_g": null,
+        "sort_key": "a0",
+        "liquid_ml": null,
+        "mixed_with": "",
+        "project_id": "20000000-0000-4000-8000-000000000003",
+        "updated_at": "2027-01-01T21:13:16.594645+00:00"
+      }
+    ],
+    "wifs": [
+      {
+        "id": "40000000-0000-4000-8000-000000000001",
+        "ends": null,
+        "shed": null,
+        "drive": null,
+        "picks": null,
+        "shafts": null,
+        "filename": "draft.wif",
+        "treadles": null,
+        "wif_text": "[WIF]\r\nVersion=1.1",
+        "project_id": "20000000-0000-4000-8000-000000000001",
+        "updated_at": "2027-01-01T21:13:16.594645+00:00"
+      }
+    ],
+    "cards": [
+      {
+        "id": "9b9caf22-52e6-4d2b-83e6-de5f5e205906",
+        "body": "Two\nlines",
+        "kind": "note",
+        "wif_id": null,
+        "section": "progress",
+        "photo_id": null,
+        "sort_key": "a0",
+        "project_id": "20000000-0000-4000-8000-000000000001",
+        "updated_at": "2027-01-01T21:13:16.594645+00:00"
+      },
+      {
+        "id": "db705f3e-71a6-444d-bc45-79abbf27d2b5",
+        "body": "",
+        "kind": "image",
+        "wif_id": null,
+        "section": "progress",
+        "photo_id": "30000000-0000-4000-8000-000000000001",
+        "sort_key": "a1",
+        "project_id": "20000000-0000-4000-8000-000000000001",
+        "updated_at": "2027-01-01T21:13:16.594645+00:00"
+      },
+      {
+        "id": "1954f8bf-66f1-4693-a2ff-da7161722b3e",
+        "body": "",
+        "kind": "wif",
+        "wif_id": "40000000-0000-4000-8000-000000000001",
+        "section": "finalWifs",
+        "photo_id": null,
+        "sort_key": "a0",
+        "project_id": "20000000-0000-4000-8000-000000000001",
+        "updated_at": "2027-01-01T21:13:16.594645+00:00"
+      }
+    ],
+    "photos": [
+      {
+        "id": "30000000-0000-4000-8000-000000000001",
+        "width": null,
+        "height": null,
+        "project_id": "20000000-0000-4000-8000-000000000001",
+        "updated_at": "2026-12-31T21:13:16.594645+00:00",
+        "storage_path": "00000000-0000-0000-0000-00000000000a/one.jpg",
+        "thumbnail_path": "00000000-0000-0000-0000-00000000000a/one-thumbnail.jpg"
+      },
+      {
+        "id": "30000000-0000-4000-8000-000000000002",
+        "width": null,
+        "height": null,
+        "project_id": "20000000-0000-4000-8000-000000000001",
+        "updated_at": "2027-01-01T21:13:16.594645+00:00",
+        "storage_path": "00000000-0000-0000-0000-00000000000a/two.jpg",
+        "thumbnail_path": "00000000-0000-0000-0000-00000000000a/two-thumbnail.jpg"
+      }
+    ],
+    "palettes": [
+      {
+        "id": "60000000-0000-4000-8000-000000000001",
+        "name": "Forest",
+        "sort_key": "a0",
+        "project_id": "20000000-0000-4000-8000-000000000001"
+      }
+    ],
+    "projects": [
+      {
+        "id": "20000000-0000-4000-8000-000000000002",
+        "type": "spinning",
+        "fiber": null,
+        "title": "Singles",
+        "status": "planning",
+        "summary": "",
+        "favorite": false,
+        "sort_key": "a1",
+        "fiber_size": "",
+        "updated_at": "2027-01-01T21:13:16.594645+00:00",
+        "description": "",
+        "cover_wif_id": null,
+        "project_date": null,
+        "fiber_details": "",
+        "cover_photo_id": null,
+        "pdf_export_layouts": {}
+      },
+      {
+        "id": "20000000-0000-4000-8000-000000000003",
+        "type": "dyeing",
+        "fiber": null,
+        "title": "Skeins",
+        "status": "planning",
+        "summary": "",
+        "favorite": false,
+        "sort_key": "a2",
+        "fiber_size": "",
+        "updated_at": "2027-01-01T21:13:16.594645+00:00",
+        "description": "",
+        "cover_wif_id": null,
+        "project_date": null,
+        "fiber_details": "",
+        "cover_photo_id": null,
+        "pdf_export_layouts": {}
+      },
+      {
+        "id": "20000000-0000-4000-8000-000000000001",
+        "type": "weaving",
+        "fiber": null,
+        "title": "Scarf “Ünique”",
+        "status": "planning",
+        "summary": "",
+        "favorite": false,
+        "sort_key": "a0",
+        "fiber_size": "",
+        "updated_at": "2027-01-01T21:13:16.594645+00:00",
+        "description": "",
+        "cover_wif_id": null,
+        "project_date": null,
+        "fiber_details": "",
+        "cover_photo_id": "30000000-0000-4000-8000-000000000002",
+        "pdf_export_layouts": { "a5": { "pageCount": 2 } }
+      }
+    ],
+    "dyeing_steps": [
+      {
+        "id": "0afb7652-a12d-472f-8b12-93c066092489",
+        "name": "Soak",
+        "is_done": false,
+        "outcome": "",
+        "duration": "",
+        "sort_key": "a0",
+        "project_id": "20000000-0000-4000-8000-000000000003",
+        "updated_at": "2027-01-01T21:13:16.594645+00:00",
+        "description": "",
+        "temperature": ""
+      }
+    ],
+    "yarn_options": [
+      { "sort_key": "a0", "project_yarn_id": "50000000-0000-4000-8000-000000000001" }
+    ],
+    "library_yarns": [
+      {
+        "id": "10000000-0000-4000-8000-000000000001",
+        "hex": "#4F7342",
+        "line": "Wool",
+        "size": "",
+        "brand": "Made Up",
+        "fiber": null,
+        "notes": null,
+        "origin": "default",
+        "hidden_at": null,
+        "color_name": "Moss",
+        "source_url": null,
+        "updated_at": "2027-01-01T21:13:16.594645+00:00",
+        "color_number": ""
+      },
+      {
+        "id": "10000000-0000-4000-8000-000000000002",
+        "hex": "#C4772E",
+        "line": "Wool",
+        "size": "",
+        "brand": "Made Up",
+        "fiber": null,
+        "notes": null,
+        "origin": "default",
+        "hidden_at": "2027-01-01T21:13:16.594645+00:00",
+        "color_name": "Rust",
+        "source_url": null,
+        "updated_at": "2027-01-01T21:13:16.594645+00:00",
+        "color_number": ""
+      }
+    ],
+    "project_yarns": [
+      {
+        "id": "50000000-0000-4000-8000-000000000001",
+        "hex": "#4F7342",
+        "line": "",
+        "size": "",
+        "brand": "",
+        "fiber": null,
+        "in_stash": false,
+        "color_name": "",
+        "project_id": "20000000-0000-4000-8000-000000000001",
+        "updated_at": "2027-01-01T21:13:16.594645+00:00",
+        "color_number": "",
+        "library_yarn_id": "10000000-0000-4000-8000-000000000001"
+      }
+    ],
+    "dyeing_details": [
+      {
+        "method": "",
+        "dye_type": "acid",
+        "project_id": "20000000-0000-4000-8000-000000000003",
+        "updated_at": "2027-01-01T21:13:16.594645+00:00",
+        "fiber_class": null,
+        "dry_weight_g": null,
+        "wet_finishing": "",
+        "material_format": null
+      }
+    ],
+    "spinning_fibers": [
+      {
+        "id": "e872a3c1-d71a-404a-ab33-898aa68aedc3",
+        "name": "Silk",
+        "sort_key": "a0",
+        "weight_oz": null,
+        "project_id": "20000000-0000-4000-8000-000000000002",
+        "updated_at": "2027-01-01T21:13:16.594645+00:00"
+      }
+    ],
+    "weaving_details": [
+      {
+        "ppi": null,
+        "kind": "multiShaft",
+        "shafts": null,
+        "sett_epi": 12.5,
+        "structure": "",
+        "project_id": "20000000-0000-4000-8000-000000000001",
+        "total_ends": null,
+        "updated_at": "2027-01-01T21:13:16.594645+00:00",
+        "sampling_in": null,
+        "pre_width_in": null,
+        "tablet_count": null,
+        "loom_waste_in": null,
+        "post_width_in": null,
+        "pre_length_in": null,
+        "project_count": null,
+        "wet_finishing": "",
+        "post_length_in": null,
+        "holes_per_tablet": null,
+        "width_on_loom_in": null,
+        "length_on_loom_in": null,
+        "picks_per_project": null,
+        "width_take_up_pct": null,
+        "length_take_up_pct": null,
+        "width_shrinkage_pct": null,
+        "length_shrinkage_pct": null,
+        "fringe_per_project_in": null
+      }
+    ],
+    "palette_swatches": [
+      {
+        "sort_key": "a0",
+        "palette_id": "60000000-0000-4000-8000-000000000001",
+        "project_yarn_id": "50000000-0000-4000-8000-000000000001"
+      }
+    ],
+    "spinning_details": [
+      {
+        "ply": "2-ply",
+        "color": "",
+        "project_id": "20000000-0000-4000-8000-000000000002",
+        "updated_at": "2027-01-01T21:13:16.594645+00:00",
+        "yardage_yd": null,
+        "spinning_type": "",
+        "wet_finishing": "",
+        "yarn_thickness": "",
+        "singles_thickness": ""
+      }
+    ],
+    "final_design_yarns": [
+      {
+        "ends": 120,
+        "picks": null,
+        "sort_key": "a0",
+        "yardage_role": "warp",
+        "project_yarn_id": "50000000-0000-4000-8000-000000000001"
+      }
+    ]
+  },
+  "version": 1
+}

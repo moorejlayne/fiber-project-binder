@@ -164,6 +164,29 @@ page. Text uses the app's own fonts. PDFKit takes two weights of one variable fo
 and headings each use a different family. Characters that the fonts do not have, such as emoji, are drawn as small
 pictures. Threadings and treadlings are split into strips, as many as give the largest squares in their block.
 
+## Backup and restore
+
+**Backup**, in the footer, saves one `.zip` file with everything in the account:
+
+| In the file   | Contents                                                         | Needed to restore |
+| ------------- | ---------------------------------------------------------------- | ----------------- |
+| `backup.json` | Every row of every table                                         | Yes               |
+| `Photos/`     | Each photo and its thumbnail                                     | Yes               |
+| `WIFs/`       | The original WIF files                                           | No                |
+| `PDFs/`       | Each project, with the pages as arranged and then the rest of it | No                |
+
+Restoring replaces everything in the account. Missing photos are uploaded first, and then the database function
+`restore_backup` replaces all rows at once, or none if anything fails. The demo login cannot use either.
+
+Backups are meant to outlive changes to the tables, so a migration has to keep old ones working:
+
+- A new table goes in the `backup_tables` function, after the tables it points to.
+- A new column needs a default, or must allow null.
+- Anything else, such as a renamed column or enum value, also raises `backup_version`. `restore_backup` then needs a
+  step that turns older data into the new form, and `supabase/tests/backups/` needs a file of the new version.
+
+`supabase/tests/backup.test.ts` fails when one of these is forgotten.
+
 ## WIF files
 
 The original text of a WIF file is stored in the `wifs` table, and `src/services/wif/` reads it again each time
