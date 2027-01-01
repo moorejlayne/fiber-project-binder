@@ -40,9 +40,15 @@ const palettes = [
   { id: 'nameless-id', name: '', sort_key: 'a1' },
 ]
 
+const blank = { placements: {}, pageCount: 1 }
+/** Opens the page, with blank layouts unless there are others. */
 const openPage = (project: object = {}) => {
   cy.viewport(1200, 900)
-  const savedProject = { ...scarf, ...project }
+  const savedProject = {
+    ...scarf,
+    pdf_export_layouts: { letter: blank, a5: blank },
+    ...project,
+  }
   cy.intercept('GET', projectRequests, { body: [savedProject] })
   cy.intercept('PATCH', projectRequests, (request) => {
     request.reply({ body: Object.assign(savedProject, request.body) })
@@ -67,13 +73,15 @@ const at = (place: number, column: number, row: number, columns = 1, rows = 1): 
   rows,
 })
 const layoutOf = (placements: Record<string, Placement>, pageCount = 1) => ({
-  pdf_export_layouts: { letter: { placements, pageCount } },
+  pdf_export_layouts: { letter: { placements, pageCount }, a5: blank },
 })
 /** Waits until this is what was saved last. */
-const expectSaved = (layouts: object) =>
+const expectSaved = (layouts: object, otherLayouts: object = { a5: blank }) =>
   cy.get('@save.all').should((saves) => {
     const requests = saves as unknown as { request: { body: object } }[]
-    expect(requests.at(-1)?.request.body).to.deep.equal({ pdf_export_layouts: layouts })
+    expect(requests.at(-1)?.request.body).to.deep.equal({
+      pdf_export_layouts: { ...otherLayouts, ...layouts },
+    })
   })
 
 describe('Choosing what to print', () => {
@@ -148,6 +156,76 @@ describe('Choosing what to print', () => {
     everything().click()
     everything().should('not.be.checked').and('have.prop', 'indeterminate', false)
     cy.get('section[aria-label^="Page"] button[aria-pressed]').should('not.exist')
+  })
+})
+
+describe('The default layout', () => {
+  it('has the details, the Final Design and what was completed, until it is changed', () => {
+    openPage({ pdf_export_layouts: {} })
+    for (const label of ['Project details', 'Blank note', 'Indigo', 'Finishing'])
+      placed(label).should('exist')
+    for (const part of ['Preview', 'Threading', 'Treadling', 'Tie-up', 'Drawdown'])
+      placed(`${part} of final-draft.wif`).should('exist')
+    placed('Calculations').should('not.exist')
+    placed('Try a twill').should('not.exist')
+    cy.contains('button', 'Use default layout').should('not.exist')
+    cy.contains('button', 'Clear layout').click()
+    cy.contains('dialog button', 'Clear layout').click()
+    expectSaved({ letter: blank }, {})
+    placed('Project details').should('not.exist')
+    cy.contains('button', 'Use default layout').click()
+    placed('Drawdown of final-draft.wif').should('exist')
+  })
+})
+
+describe('What the pages show', () => {
+  it('is the content of each block', () => {
+    openPage(
+      layoutOf({
+        metadata: at(0, 0, 0, 3, 1),
+        calculations: at(0, 0, 1, 2, 3),
+        finishing: at(0, 2, 1),
+      }),
+    )
+    placed('Project details').should('contain', 'Multi-shaft')
+    placed('Calculations').should('contain', 'Total warp length').and('contain', 'Needs')
+  })
+
+  it('has the marks of a threading, treadling and tie-up', () => {
+    const parts = ['Threading', 'Treadling', 'Tie-up']
+    openPage(
+      layoutOf({
+        'wifThreading:final-draft': at(0, 0, 0, 3, 2),
+        'wifTreadling:final-draft': at(0, 0, 2, 2, 2),
+        'wifTieUp:final-draft': at(0, 2, 2),
+      }),
+    )
+    for (const part of parts)
+      placed(`${part} of final-draft.wif`)
+        .find('canvas')
+        .should(([canvas]) => {
+          const { width, height } = canvas!
+          const { data } = canvas!.getContext('2d')!.getImageData(0, 0, width, height)
+          // The marks, in the color of ink.
+          const inkCount = data.filter((value, index) => index % 4 === 0 && value === 0x2b).length
+          expect(inkCount).to.be.greaterThan(100)
+        })
+  })
+
+  it('says when a draft cannot be loaded', () => {
+    openPage(layoutOf({ 'wifTieUp:final-draft': at(0, 0, 0) }))
+    cy.intercept('GET', wifRequests, { statusCode: 400, body: {} })
+    placed('Tie-up of final-draft.wif').contains('[role=alert]', 'could not be loaded')
+  })
+
+  it('has a heading for each section while some of it is on the page', () => {
+    openPage(layoutOf({ metadata: at(0, 0, 0, 3, 1), 'card:idea': at(0, 0, 1) }))
+    page(1).contains('h3', 'Brainstorming').should('be.visible')
+    page(1).contains('h3', 'Completed').should('not.exist')
+    cy.contains('label', 'Finishing').click()
+    page(1).contains('h3', 'Completed').should('be.visible')
+    cy.contains('label', 'Try a twill').click()
+    page(1).contains('h3', 'Brainstorming').should('not.exist')
   })
 })
 
@@ -255,6 +333,10 @@ describe('Arranging the pages', () => {
     cy.get('[aria-label="Delete page 2"]').click()
     cy.contains('Page 1 of 1')
     cy.get('[aria-label="Delete page 1"]').click()
+    // Not the small text of the page number that the button is beside.
+    cy.contains('dialog p', 'taken out of the PDF')
+      .should('have.css', 'font-family')
+      .and('contain', 'Inter')
     cy.contains('dialog button', 'Delete page 1').click()
     placed('Project details').should('not.exist')
     cy.contains('Page 1 of 1')

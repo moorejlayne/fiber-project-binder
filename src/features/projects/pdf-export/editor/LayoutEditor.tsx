@@ -10,9 +10,8 @@ import type { Project } from '../../api/projectQueries'
 import type { WeavingDetails } from '../../api/projectSaving'
 import { type ContentBlock, type ContentItem, getBlocks } from '../content/contentTree'
 import { usePdfFile } from '../file/usePdfFile'
-import { PageFormat, pageFormatLabels, pageSizes, startingSizes } from '../layout/pageFormats'
+import { PageFormat, pageFormatLabels, pageSizes } from '../layout/pageFormats'
 import {
-  addBlock,
   blankLayout,
   deletePage,
   isPageEmpty,
@@ -20,6 +19,7 @@ import {
   type Placement,
   removeBlock,
 } from '../layout/pdfLayout'
+import { addBlocks, getDefaultLayout } from '../layout/defaultLayout'
 import { useLayout } from '../layout/useLayout'
 import { BlockPanel } from './BlockPanel'
 import { ContentList } from './ContentList'
@@ -47,23 +47,18 @@ export const LayoutEditor = ({
   const [landingPlacement, setLandingPlacement] = useState<Placement>()
   const heldPoint = useRef<HeldPoint>(null)
   const blocks = getBlocks(items)
-  const { layout, setLayout } = useLayout(project, format, blocks)
-  const { save, cutIds } = usePdfFile({ printed: { project, details }, blocks, format, layout })
+  const { layout, setLayout } = useLayout(project, format, items)
+  const printed = { project, details }
+  const { save, cutIds } = usePdfFile({ printed, blocks, format, layout })
   const isBlank = Object.keys(layout.placements).length === 0
   const grid = pageSizes[format]
   const selectedBlock = blocks.find(({ id }) => id === selectedId && layout.placements[id])
 
   const toggleBlocks = (toggledBlocks: ContentBlock[], isAdding: boolean) =>
     setLayout(
-      toggledBlocks.reduce((changedLayout, { id, kind, startsPage }) => {
-        if (!isAdding) return removeBlock(changedLayout, id)
-        if (changedLayout.placements[id]) return changedLayout
-        return addBlock(changedLayout, grid, id, startingSizes[format][kind], {
-          startsPage:
-            startsPage &&
-            !blocks.some((block) => block.startsPage && changedLayout.placements[block.id]),
-        })
-      }, layout),
+      isAdding
+        ? addBlocks(layout, format, toggledBlocks, blocks)
+        : toggledBlocks.reduce((changedLayout, { id }) => removeBlock(changedLayout, id), layout),
     )
 
   const showLanding = ({ operation }: Pick<DragMoveEvent, 'operation'>) => {
@@ -89,6 +84,11 @@ export const LayoutEditor = ({
           }}
         />
         <div className={styles.actions}>
+          {isBlank && (
+            <Button onClick={() => setLayout(getDefaultLayout(items, format))}>
+              Use default layout
+            </Button>
+          )}
           <Button
             variant="warning"
             disabled={isBlank}
@@ -152,6 +152,7 @@ export const LayoutEditor = ({
                 layout={layout}
                 page={page}
                 blocks={blocks}
+                printed={printed}
                 cutIds={cutIds}
                 landingPlacement={landingPlacement?.page === page ? landingPlacement : undefined}
                 selectedId={selectedBlock?.id}

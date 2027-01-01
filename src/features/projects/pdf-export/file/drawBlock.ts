@@ -11,14 +11,21 @@ import type { TextWriter } from '../../../../services/pdf/textRuns'
 import type { ContentBlock } from '../content/contentTree'
 import { type PageFormat, pageSizes, type BlockSize, BlockKind } from '../layout/pageFormats'
 import type { Placement } from '../layout/pdfLayout'
+import type { SectionHeading } from '../layout/sectionHeadings'
 
 /** In points. The bottom margin also has the page number. */
 const margins = { letter: 36, a5: 25 }
 const gap = 7
 const padding = 7
+/** Taken from the top of each block in a row with the heading of a section. */
+const headingHeight = 18
 const lineColor = '#dedad0'
 
-const getBlockSize = (format: PageFormat, { columns, rows }: BlockSize) => {
+const getBlockSize = (
+  format: PageFormat,
+  { columns, rows }: BlockSize,
+  isBelowHeading: boolean,
+) => {
   const page = pageSizes[format]
   const margin = margins[format]
   const columnWidth = (page.width - 2 * margin + gap) / page.columns
@@ -27,15 +34,15 @@ const getBlockSize = (format: PageFormat, { columns, rows }: BlockSize) => {
     columnWidth,
     rowHeight,
     width: columns * columnWidth - gap,
-    height: rows * rowHeight - gap,
+    height: rows * rowHeight - gap - (isBelowHeading ? headingHeight : 0),
   }
 }
 
-const getBox = (format: PageFormat, placement: Placement): Box => {
-  const { columnWidth, rowHeight, width, height } = getBlockSize(format, placement)
+const getBox = (format: PageFormat, placement: Placement, isBelowHeading: boolean): Box => {
+  const { columnWidth, rowHeight, width, height } = getBlockSize(format, placement, isBelowHeading)
   return {
     left: margins[format] + placement.column * columnWidth,
-    top: margins[format] + placement.row * rowHeight,
+    top: margins[format] + placement.row * rowHeight + (isBelowHeading ? headingHeight : 0),
     width,
     height,
   }
@@ -45,6 +52,12 @@ const shrink = ({ width, height }: { width: number; height: number }) => ({
   width: width - 2 * padding,
   height: height - 2 * padding,
 })
+
+/** About the room that a chart has in a block, below its name. */
+export const getChartSize = (format: PageFormat, size: BlockSize) => {
+  const { width, height } = shrink(getBlockSize(format, size, false))
+  return { width, height: height - 17 }
+}
 
 const isPicture = ({ kind }: ContentBlock) => kind === BlockKind.image || kind.startsWith('wif')
 
@@ -69,8 +82,9 @@ export const isTextCut = (
   lines: TextLine[],
   format: PageFormat,
   placement: Placement,
+  isBelowHeading: boolean,
   writer: TextWriter,
-) => layOutBlock(block, lines, getBlockSize(format, placement), writer).isCut
+) => layOutBlock(block, lines, getBlockSize(format, placement, isBelowHeading), writer).isCut
 
 export type BlockPicture =
   { photo: ArrayBuffer } | { draw: (box: Box) => void; note: string | null }
@@ -81,11 +95,12 @@ export const drawBlock = (
   writer: TextWriter,
   format: PageFormat,
   placement: Placement,
+  isBelowHeading: boolean,
   block: ContentBlock,
   lines: TextLine[],
   picture: BlockPicture | null,
 ) => {
-  const box = getBox(format, placement)
+  const box = getBox(format, placement, isBelowHeading)
   const { document } = pdf
   document.roundedRect(box.left, box.top, box.width, box.height, 4).lineWidth(0.5).stroke(lineColor)
   const left = box.left + padding
@@ -120,6 +135,16 @@ export const drawBlock = (
       align: 'center',
       valign: 'center',
     })
+}
+
+/** Writes the name of a section above its first block. */
+export const drawHeading = (
+  writer: TextWriter,
+  format: PageFormat,
+  { label, row, column, columns }: SectionHeading,
+) => {
+  const { left, top } = getBox(format, { page: 0, row, column, columns, rows: 1 }, false)
+  writer.write(label, left, top + 11, { font: 'heading', size: 13, color: '#2b2a28' })
 }
 
 /** Writes the project's name and the page number below the blocks. */

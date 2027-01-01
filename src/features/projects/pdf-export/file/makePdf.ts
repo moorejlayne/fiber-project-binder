@@ -8,8 +8,9 @@ import { titleOrPlaceholder } from '../../projectLabels'
 import type { ContentBlock } from '../content/contentTree'
 import { type PageFormat, pageSizes } from '../layout/pageFormats'
 import type { PdfLayout } from '../layout/pdfLayout'
+import { getSectionHeadings, isBelowHeading } from '../layout/sectionHeadings'
 import { describeBlock, type PrintedProject } from './describeBlock'
-import { type BlockPicture, drawBlock, drawFooter, isTextCut } from './drawBlock'
+import { type BlockPicture, drawBlock, drawFooter, drawHeading, isTextCut } from './drawBlock'
 import { describeDraftPart, drawDraft } from './drawDraft'
 
 export type PdfContent = {
@@ -62,9 +63,20 @@ export const makePdf = async (
   const { width, height } = pageSizes[format]
   for (let page = 0; page < layout.pageCount; page += 1) {
     pdf.document.addPage({ size: [width, height], margin: 0 })
+    const headings = getSectionHeadings(layout, pageSizes[format], blocks, page)
+    for (const heading of headings) drawHeading(writer, format, heading)
     for (const { block, placement, picture } of loadedBlocks)
       if (placement.page === page)
-        drawBlock(pdf, writer, format, placement, block, describeBlock(block, printed), picture)
+        drawBlock(
+          pdf,
+          writer,
+          format,
+          placement,
+          isBelowHeading(headings, placement),
+          block,
+          describeBlock(block, printed),
+          picture,
+        )
     drawFooter(writer, format, title, page + 1, layout.pageCount)
   }
   return pdf.finish()
@@ -76,8 +88,17 @@ export const makeCutFinder = async () => {
   return ({ printed, blocks, format, layout }: PdfContent) =>
     blocks.flatMap((block) => {
       const placement = layout.placements[block.id]
-      return placement && isTextCut(block, describeBlock(block, printed), format, placement, writer)
-        ? [block.id]
-        : []
+      if (!placement) return []
+      const headings = getSectionHeadings(layout, pageSizes[format], blocks, placement.page)
+      const lines = describeBlock(block, printed)
+      const isCut = isTextCut(
+        block,
+        lines,
+        format,
+        placement,
+        isBelowHeading(headings, placement),
+        writer,
+      )
+      return isCut ? [block.id] : []
     })
 }

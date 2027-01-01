@@ -4,6 +4,10 @@
   border-radius: 12px;
   background: var(--color-paper-raised);
   color: var(--color-ink);
+  /* Otherwise it takes over the text style of wherever its button is. */
+  font: 14px/1.5 var(--font-body);
+  text-align: start;
+  white-space: normal;
   overflow-wrap: anywhere;
   overscroll-behavior: contain;
 }

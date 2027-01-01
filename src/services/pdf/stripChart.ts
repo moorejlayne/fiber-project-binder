@@ -105,7 +105,7 @@ export const drawStripChart = ({ document, setFont }: Pdf, chart: StripChart, bo
       document.stroke()
     }
     // Lines between tiny squares would hide them.
-    if (square >= 2) drawLines(lineColor, 0.2, 1, 1)
+    if (square >= 1.5) drawLines(lineColor, 0.2, 1, 1)
     drawLines(strongLineColor, 0.4, 10, crossCount)
 
     for (let index = 0; index < count; index += 1)

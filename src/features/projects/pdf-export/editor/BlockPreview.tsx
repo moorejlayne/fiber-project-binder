@@ -1,45 +1,38 @@
 import type { ReactNode } from 'react'
 import { Swatch } from '../../../../components/swatch/Swatch'
-import { compareSortKeys } from '../../api/sortKeys'
 import { Photo } from '../../photos/Photo'
 import { DraftPreview } from '../../wifs/DraftPreview'
 import type { ContentBlock } from '../content/contentTree'
-import { BlockKind } from '../layout/pageFormats'
+import { describeBlock, type PrintedProject } from '../file/describeBlock'
+import { BlockKind, type PageFormat } from '../layout/pageFormats'
+import type { Placement } from '../layout/pdfLayout'
 import styles from './BlockPreview.module.css'
+import { ChartPreview } from './ChartPreview'
 
-/** Gives an idea of what a block prints. It is smaller than on paper, and less detailed. */
-export const BlockPreview = ({ block }: { block: ContentBlock }) => {
-  const withLabel = (content?: ReactNode) => (
+/** Shows what a block prints. Its text is larger than on paper, so that it can be read. */
+export const BlockPreview = ({
+  block,
+  printed,
+  format,
+  placement,
+}: {
+  block: ContentBlock
+  printed: PrintedProject
+  format: PageFormat
+  placement: Placement
+}) => {
+  const withLabel = (content: ReactNode) => (
     <span className={styles.block}>
       <span className={styles.label}>{block.label}</span>
       {content}
     </span>
   )
   switch (block.kind) {
-    case BlockKind.note:
-      return <span className={styles.note}>{block.card.body || block.label}</span>
     case BlockKind.image:
       return (
         <span className={styles.picture}>
           <Photo path={block.card.photo!.thumbnail_path} description="" />
         </span>
-      )
-    case BlockKind.yarn:
-      return withLabel(<Swatch hex={block.yarn.hex} />)
-    case BlockKind.palette:
-      return withLabel(
-        <span className={styles.swatches}>
-          {block.yarns
-            .flatMap(({ hex, swatches }) =>
-              swatches
-                .filter(({ palette_id }) => palette_id === block.palette.id)
-                .map(({ sort_key }) => ({ id: hex, hex, sort_key })),
-            )
-            .sort(compareSortKeys)
-            .map(({ hex, sort_key }) => (
-              <Swatch key={sort_key} hex={hex} />
-            ))}
-        </span>,
       )
     case BlockKind.wifPreview:
     case BlockKind.wifDrawdown:
@@ -48,7 +41,24 @@ export const BlockPreview = ({ block }: { block: ContentBlock }) => {
           <DraftPreview wifId={block.wif.id} description="" />
         </span>,
       )
-    default:
-      return withLabel()
+    case BlockKind.wifThreading:
+    case BlockKind.wifTreadling:
+    case BlockKind.wifTieUp:
+      return withLabel(<ChartPreview block={block} format={format} placement={placement} />)
+    default: {
+      const lines = describeBlock(block, printed)
+      return (
+        <span className={styles.text}>
+          {lines.length === 0 && block.label}
+          {lines.map(({ text, value, style, swatch }, index) => (
+            <span key={index} className={styles.line} data-style={style}>
+              {swatch && <Swatch hex={swatch} />}
+              <span>{text}</span>
+              {value && <span className={styles.value}>{value}</span>}
+            </span>
+          ))}
+        </span>
+      )
+    }
   }
 }

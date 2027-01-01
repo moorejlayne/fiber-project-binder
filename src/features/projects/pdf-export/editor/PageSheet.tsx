@@ -3,8 +3,10 @@ import type { CSSProperties } from 'react'
 import { Button } from '../../../../components/button/Button'
 import { TrashIcon } from '../../../../components/icon/TrashIcon'
 import type { ContentBlock } from '../content/contentTree'
+import type { PrintedProject } from '../file/describeBlock'
 import { type PageFormat, pageSizes } from '../layout/pageFormats'
 import { isPageEmpty, type PdfLayout, type Placement } from '../layout/pdfLayout'
+import { getSectionHeadings, isBelowHeading } from '../layout/sectionHeadings'
 import { BlockPreview } from './BlockPreview'
 import { type CellData, type DraggedData, dragSensors } from './dragging'
 import styles from './PageSheet.module.css'
@@ -19,6 +21,7 @@ export const PageSheet = ({
   layout,
   page,
   blocks,
+  printed,
   cutIds,
   landingPlacement,
   selectedId,
@@ -31,6 +34,7 @@ export const PageSheet = ({
   page: number
   /** Everything in the project that can be printed. */
   blocks: ContentBlock[]
+  printed: PrintedProject
   /** The blocks whose text does not fit. */
   cutIds: string[]
   /** Where the dragged block would go. */
@@ -42,6 +46,7 @@ export const PageSheet = ({
 }) => {
   const { columns, rows, width, height } = pageSizes[format]
   const pageNumber = page + 1
+  const headings = getSectionHeadings(layout, pageSizes[format], blocks, page)
   const deletion = isPageEmpty(layout, page)
     ? { onClick: onDelete }
     : {
@@ -71,7 +76,13 @@ export const PageSheet = ({
             page={page}
             column={index % columns}
             row={Math.floor(index / columns)}
+            isBelowHeading={isBelowHeading(headings, { row: Math.floor(index / columns) })}
           />
+        ))}
+        {headings.map(({ label, ...place }) => (
+          <h3 key={label} className={styles.heading} style={getArea({ ...place, rows: 1 })}>
+            {label}
+          </h3>
         ))}
         {blocks.map((block) => {
           const placement = layout.placements[block.id]
@@ -80,7 +91,10 @@ export const PageSheet = ({
               <PlacedBlock
                 key={block.id}
                 block={block}
+                printed={printed}
+                format={format}
                 placement={placement}
+                isBelowHeading={isBelowHeading(headings, placement)}
                 isCut={cutIds.includes(block.id)}
                 isSelected={block.id === selectedId}
                 onSelect={() => onSelect(block.id)}
@@ -104,7 +118,7 @@ export const PageSheet = ({
   )
 }
 
-const Cell = (place: CellData) => {
+const Cell = ({ isBelowHeading, ...place }: CellData & { isBelowHeading: boolean }) => {
   const { ref } = useDroppable<CellData>({
     id: `${place.page}/${place.column}/${place.row}`,
     data: place,
@@ -114,6 +128,7 @@ const Cell = (place: CellData) => {
       ref={ref}
       className={styles.cell}
       style={getArea({ ...place, columns: 1, rows: 1 })}
+      data-below-heading={isBelowHeading}
       data-cell={`${place.column},${place.row}`}
     />
   )
@@ -121,13 +136,19 @@ const Cell = (place: CellData) => {
 
 const PlacedBlock = ({
   block,
+  printed,
+  format,
   placement,
+  isBelowHeading,
   isCut,
   isSelected,
   onSelect,
 }: {
   block: ContentBlock
+  printed: PrintedProject
+  format: PageFormat
   placement: Placement
+  isBelowHeading: boolean
   isCut: boolean
   isSelected: boolean
   onSelect: () => void
@@ -138,14 +159,19 @@ const PlacedBlock = ({
     sensors: dragSensors,
   })
   return (
-    <div ref={ref} className={styles.block} style={getArea(placement)}>
+    <div
+      ref={ref}
+      className={styles.block}
+      data-below-heading={isBelowHeading}
+      style={getArea(placement)}
+    >
       <Button
         variant="choice"
         aria-label={block.label}
         aria-pressed={isSelected}
         onClick={onSelect}
       >
-        <BlockPreview block={block} />
+        <BlockPreview block={block} printed={printed} format={format} placement={placement} />
       </Button>
       {isCut && <span className={styles.cut}>Text cut off</span>}
     </div>

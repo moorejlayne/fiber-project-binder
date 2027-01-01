@@ -113,7 +113,8 @@ that stops halfway is cleaned up a day later. Never delete rows from `storage.ob
 
 ## PDF export
 
-Each project has a page where its content is arranged for printing, on a grid for Letter and another for A5. Both
+Each project has a page where its content is arranged for printing, on a grid for Letter and another for A5. It
+starts with a default layout, which is not saved until something is changed. Both
 layouts are saved in the `pdf_export_layouts` column of the project, which lists the place and size of each block by
 the id of what it shows. A block whose content was deleted is left out when a layout is read.
 

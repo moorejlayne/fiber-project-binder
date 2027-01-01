@@ -11,6 +11,8 @@ export type ContentBlock = {
   /** Names the block in a saved layout, so it must never change. */
   id: string
   label: string
+  /** The heading it prints under, if it is part of a group. */
+  section?: string
   /** Starts a new page when it is added, if no other such block is placed yet. */
   startsPage?: boolean
 } & (
@@ -126,6 +128,7 @@ export const getContentItems = ({
     }))
   const group = (id: string, label: string, ...lists: ContentItem[][]): ContentItem[] => {
     const items = lists.flat()
+    for (const block of getBlocks(items)) block.section = label
     return items.length > 0 ? [{ id, label, items }] : []
   }
 
