@@ -74,7 +74,7 @@ describe('Note cards', () => {
     notesIn('Brainstorming').eq(2).should('have.text', 'Diamonds in the middle.')
     notesIn('Notes', 'Final Design').should('have.length', 1).and('have.text', 'Eight shafts.')
     cy.contains('[role=tab]', 'Progress Log').click()
-    cy.get('[role=tabpanel] h2').should('not.exist')
+    cy.get('[role=tabpanel]').find('h2, h3').should('have.length', 1).and('have.text', 'Notes')
     cy.get('[role=tabpanel] button[aria-label^="Open note"]')
       .should('have.length', 1)
       .and('have.text', 'Fixed the tension.')

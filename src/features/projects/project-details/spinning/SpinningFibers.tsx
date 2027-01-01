@@ -76,16 +76,18 @@ const FiberRow = ({
         value={fiber.name}
         onChange={(name) => change({ name })}
       />
-      <NumberField
-        label="Ounces"
-        isLabelHidden
-        min={0}
-        max={99999}
-        step="any"
-        value={fiber.weight_oz}
-        onChange={(ounces) => change({ weight_oz: ounces })}
-      />
-      <span aria-hidden="true">oz</span>
+      <div className={styles.weight}>
+        <NumberField
+          label="Ounces"
+          isLabelHidden
+          min={0}
+          max={99999}
+          step="any"
+          value={fiber.weight_oz}
+          onChange={(ounces) => change({ weight_oz: ounces })}
+        />
+        <span aria-hidden="true">oz</span>
+      </div>
       <Button
         variant="warning"
         icon={<TrashIcon />}

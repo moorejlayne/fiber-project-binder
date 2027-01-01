@@ -55,9 +55,9 @@ describe('The yarn of a spinning project', () => {
     })
   })
 
-  it('has notes and images in Planning, without titles', () => {
+  it('has only notes and images in Planning', () => {
     openProject()
-    cy.get('[role=tabpanel]').find('h2, h3').should('not.exist')
+    cy.get('[role=tabpanel]').find('h2, h3').should('have.length', 1).and('have.text', 'Notes')
     cy.get('[role=tabpanel]').contains('button', 'Add note')
     cy.get('[role=tabpanel]').contains('button', /^\+ Add or drop images$/)
   })
@@ -78,6 +78,16 @@ describe('Fibers', () => {
     })
     cy.contains('[role=status]', /^Saved$/)
     fiberRow(1).find('input').eq(1).should('have.value', '2')
+  })
+
+  it('have room between the name, the ounces and the unit', () => {
+    openProject()
+    fiberRow(0).then((row) => {
+      const boxOf = (selector: string) => row.find(selector).get(0)!.getBoundingClientRect()
+      const ounces = boxOf('input[type=number]')
+      expect(ounces.left - boxOf('input[type=text]').right).to.be.at.least(8)
+      expect(boxOf('span:contains(oz)').left - ounces.right).to.be.within(2, 6)
+    })
   })
 
   it('can be added, ready to type in, and says when that fails', () => {

@@ -28,6 +28,10 @@ export const ProjectTabContent = ({ project, tab }: { project: Project; tab: Pro
     <CardList key={section} projectId={project.id} section={section} kinds={kinds} cards={cards} />
   )
 
+  const notesIn = (section: CardSection) => (
+    <Section title="Notes">{cardsIn(section, CardKind.note, CardKind.image)}</Section>
+  )
+
   const isWeaving = project.type === ProjectType.weaving
   const finishingByType: Record<ProjectType, ReactNode> = {
     [ProjectType.weaving]: <WeavingFinishing project={project} />,
@@ -36,7 +40,7 @@ export const ProjectTabContent = ({ project, tab }: { project: Project; tab: Pro
   }
   const contentByTab: Record<ProjectStatus, ReactNode> = {
     [ProjectStatus.planning]: !isWeaving ? (
-      cardsIn(CardSection.planning, CardKind.note, CardKind.image)
+      notesIn(CardSection.planning)
     ) : (
       <>
         <Section title="Brainstorming">
@@ -59,13 +63,11 @@ export const ProjectTabContent = ({ project, tab }: { project: Project; tab: Pro
         </Section>
       </>
     ),
-    [ProjectStatus.inProgress]: cardsIn(CardSection.progress, CardKind.note, CardKind.image),
+    [ProjectStatus.inProgress]: notesIn(CardSection.progress),
     [ProjectStatus.completed]: (
       <>
         {finishingByType[project.type]}
-        <Section title="Notes">
-          {cardsIn(CardSection.completed, CardKind.note, CardKind.image)}
-        </Section>
+        {notesIn(CardSection.completed)}
       </>
     ),
   }

@@ -21,10 +21,18 @@
 
 .row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 84px auto auto;
+  grid-template-columns: minmax(0, 1fr) auto auto;
   align-items: center;
   gap: 8px 14px;
   margin-bottom: 4px;
+}
+
+/* The boxes reach 6px past their text on each side, which leaves room between them and before the unit. */
+.weight {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: 10px;
 }
 
 .footer {
