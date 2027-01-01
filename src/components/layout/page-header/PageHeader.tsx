@@ -5,6 +5,7 @@ import styles from './PageHeader.module.css'
 export const PageHeader = ({
   title,
   heading = title,
+  tabTitle = `${title} · Fiber Project Binder`,
   showBackLink = false,
   backAddress = '/',
   backLabel = 'Back to projects',
@@ -13,6 +14,8 @@ export const PageHeader = ({
   /** Shown in the browser tab, and as the heading unless there is another. */
   title: string
   heading?: ReactNode
+  /** The whole text in the browser tab, if not the title and the name of the app. */
+  tabTitle?: string
   showBackLink?: boolean
   /** Where the back link goes, if not to the project list. */
   backAddress?: string
@@ -21,7 +24,7 @@ export const PageHeader = ({
   children?: ReactNode
 }) => (
   <>
-    <title>{`${title} · Fiber Project Binder`}</title>
+    <title>{tabTitle}</title>
     {showBackLink && (
       <Link to={backAddress} className={styles.back}>
         ← {backLabel}

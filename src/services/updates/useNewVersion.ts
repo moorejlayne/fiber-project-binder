@@ -13,11 +13,15 @@ export const reportNewVersion = () => {
 export const checkOnReturn = (
   _address: string,
   registration?: Pick<ServiceWorkerRegistration, 'update'>,
-) =>
-  document.addEventListener('visibilitychange', () => {
+) => {
+  const check = () => {
     // Without a connection this fails, and the next time will do.
     if (document.visibilityState === 'visible') registration?.update().catch(() => undefined)
-  })
+  }
+  document.addEventListener('visibilitychange', check)
+  // On a computer, a window beside another one stays visible while something else is used.
+  window.addEventListener('focus', check)
+}
 
 /** Starts the service worker, which keeps the app itself on the device. Only the published app has one. */
 const switchVersion = registerServiceWorker({

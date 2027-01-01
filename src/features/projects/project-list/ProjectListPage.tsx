@@ -23,7 +23,8 @@ export const ProjectListPage = () => {
 
   return (
     <>
-      <PageHeader title="My projects">
+      {/* Firefox on the iPhone names a Home Screen icon after the tab, so this is the short name in index.html. */}
+      <PageHeader title="My projects" tabTitle="Fiber Binder">
         <ButtonLink to="/yarn-library">Yarn library</ButtonLink>
         <NewProjectButton projects={projects} />
       </PageHeader>
