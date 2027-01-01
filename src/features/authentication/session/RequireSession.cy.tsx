@@ -215,6 +215,7 @@ describe('RequireSession', () => {
       .then(() => report(signedIn, 'TOKEN_REFRESHED'))
     submitNewPassword('new password', 'another password')
     cy.contains('[role=alert]', 'The two passwords do not match.').should('be.visible')
+    cy.get('input[name=repeatedPassword]').should('have.focus')
     cy.wrap(updateUser).should('not.have.been.called')
     cy.contains('Private page').should('not.exist')
     submitNewPassword('new password', 'new password')
