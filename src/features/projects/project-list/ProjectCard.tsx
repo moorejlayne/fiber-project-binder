@@ -11,6 +11,7 @@ import { Photo } from '../photos/Photo'
 import { DraftPreview } from '../wifs/DraftPreview'
 import { ProjectStatusField } from '../project-status/ProjectStatusField'
 import {
+  dyeTypeLabels,
   fiberLabels,
   formatCount,
   formatProjectDate,
@@ -77,6 +78,14 @@ export const ProjectCard = ({
           {project.type === ProjectType.spinning && (
             <DetailLine
               parts={[project.spinning_details.spinning_type, project.spinning_details.ply]}
+            />
+          )}
+          {project.type === ProjectType.dyeing && (
+            <DetailLine
+              parts={[
+                project.dyeing_details.dye_type && dyeTypeLabels[project.dyeing_details.dye_type],
+                project.dyeing_details.method,
+              ]}
             />
           )}
           {project.fiber && <div>{fiberLabels[project.fiber]}</div>}

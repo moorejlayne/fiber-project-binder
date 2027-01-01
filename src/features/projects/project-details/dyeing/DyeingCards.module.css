@@ -1,0 +1,45 @@
+.fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px;
+  margin: 2px 6px 4px;
+  font-size: 14px;
+  --field-label-width: 80px;
+}
+
+.name {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 4px;
+  font-weight: 500;
+}
+
+.name > label {
+  flex: 1;
+}
+
+/* Below the amount it is worked out from. */
+.calculated {
+  margin-left: 90px;
+  color: var(--color-ink-muted);
+  font-style: italic;
+}
+
+.conditions {
+  color: var(--color-ink-muted);
+  font-family: var(--font-metadata);
+  font-size: 12px;
+}
+
+.description {
+  margin: 4px 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.outcome {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px dashed var(--color-fiber);
+}

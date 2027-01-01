@@ -3,6 +3,7 @@ import { CardSection } from '../../../../enums/cardSection'
 import { ProjectType } from '../../../../enums/projectType'
 import type { Card } from '../../api/cardQueries'
 import type { Palette } from '../../api/palettes/paletteQueries'
+import type { Dye, DyeingStep } from '../../api/dyeing/dyeingSaving'
 import type { ProjectYarn } from '../../api/yarns/yarnQueries'
 import { BlockKind } from '../layout/pageFormats'
 
@@ -20,6 +21,8 @@ export type ContentBlock = {
   | { kind: 'note' | 'image'; card: Card }
   | { kind: 'palette'; palette: Palette; yarns: ProjectYarn[] }
   | { kind: 'yarn'; yarn: ProjectYarn; isFinalDesign: boolean }
+  | { kind: 'dye'; dye: Dye }
+  | { kind: 'step'; step: DyeingStep; stepNumber: number }
   | WifPart
 )
 
@@ -48,6 +51,8 @@ export type ProjectContent = {
   yarns: ProjectYarn[]
   yarnOptions: ProjectYarn[]
   finalYarns: ProjectYarn[]
+  dyes: Dye[]
+  steps: DyeingStep[]
 }
 
 const wifPartLabels: Record<WifPart['kind'], string> = {
@@ -86,6 +91,8 @@ export const getContentItems = ({
   yarns,
   yarnOptions,
   finalYarns,
+  dyes,
+  steps,
 }: ProjectContent): ContentItem[] => {
   const isWeaving = type === ProjectType.weaving
 
@@ -141,7 +148,28 @@ export const getContentItems = ({
         section: 'Project Details',
       },
     },
-    ...group('planning', 'Planning', cardItems(CardSection.planning)),
+    ...group(
+      'planning',
+      'Planning',
+      cardItems(CardSection.planning),
+      dyes.map((dye) => ({
+        block: {
+          id: `dye:${dye.id}`,
+          kind: BlockKind.dye,
+          label: dye.name || 'Unnamed dye',
+          dye,
+        },
+      })),
+      steps.map((step, index) => ({
+        block: {
+          id: `step:${step.id}`,
+          kind: BlockKind.step,
+          label: `${index + 1}. ${step.name || 'Unnamed step'}`,
+          step,
+          stepNumber: index + 1,
+        },
+      })),
+    ),
     ...group(
       'brainstorming',
       'Brainstorming',
@@ -181,9 +209,7 @@ export const getContentItems = ({
     ...group(
       'completed',
       'Completed',
-      isWeaving || type === ProjectType.spinning
-        ? [{ block: { id: 'finishing', kind: BlockKind.finishing, label: 'Finishing' } }]
-        : [],
+      [{ block: { id: 'finishing', kind: BlockKind.finishing, label: 'Finishing' } }],
       cardItems(CardSection.completed),
     ),
   ]

@@ -7,7 +7,7 @@ const coverColumns =
 
 /** What the project list shows of each project. */
 const listColumns =
-  `id, type, status, title, summary, project_date, fiber, favorite, sort_key, weaving_details(kind, shafts, holes_per_tablet), spinning_details(spinning_type, ply), ${coverColumns}` as const
+  `id, type, status, title, summary, project_date, fiber, favorite, sort_key, weaving_details(kind, shafts, holes_per_tablet), spinning_details(spinning_type, ply), dyeing_details(dye_type, method), ${coverColumns}` as const
 
 /** What a project page loads from the projects table, for any type of project. */
 export const sharedDetailColumns =
@@ -16,10 +16,14 @@ export const weavingDetailColumns =
   'kind, shafts, tablet_count, holes_per_tablet, structure, width_on_loom_in, total_ends, sett_epi, length_on_loom_in, picks_per_project, ppi, project_count, fringe_per_project_in, sampling_in, loom_waste_in, length_take_up_pct, width_take_up_pct, length_shrinkage_pct, width_shrinkage_pct, wet_finishing, pre_length_in, pre_width_in, post_length_in, post_width_in'
 export const spinningDetailColumns =
   'spinning_type, ply, singles_thickness, yarn_thickness, yardage_yd, color, wet_finishing'
-export const spinningFiberColumns = 'id, name, weight_oz, sort_key'
+const spinningFiberColumns = 'id, name, weight_oz, sort_key'
+export const dyeingDetailColumns =
+  'dye_type, method, fiber_class, material_format, dry_weight_g, wet_finishing'
+const dyeColumns = 'id, name, brand, hex, amount_g, form, liquid_ml, mixed_with, sort_key'
+const stepColumns = 'id, name, description, temperature, duration, is_done, outcome, sort_key'
 /** Everything a project page loads. The details of a type of project are null until their first edit. */
 export const detailColumns =
-  `${sharedDetailColumns}, weaving_details(${weavingDetailColumns}), spinning_details(${spinningDetailColumns}), spinning_fibers(${spinningFiberColumns})` as const
+  `${sharedDetailColumns}, weaving_details(${weavingDetailColumns}), spinning_details(${spinningDetailColumns}), spinning_fibers(${spinningFiberColumns}), dyeing_details(${dyeingDetailColumns}), dyes(${dyeColumns}), dyeing_steps(${stepColumns})` as const
 
 export const projectListQuery = queryOptions({
   queryKey: ['projects'],

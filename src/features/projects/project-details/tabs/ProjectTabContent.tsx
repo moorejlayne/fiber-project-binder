@@ -13,7 +13,9 @@ import { CardList } from '../cards/CardList'
 import { FinalDesignYarns } from '../yarns/final-design/FinalDesignYarns'
 import { ColorPalettes } from '../palettes/ColorPalettes'
 import { YarnOptions } from '../yarns/YarnOptions'
-import { SpinningFinishing, WeavingFinishing } from '../finishing/Finishing'
+import { Dyes } from '../dyeing/Dyes'
+import { PlannedSteps, StepsToDo } from '../dyeing/DyeingSteps'
+import { DyeingFinishing, SpinningFinishing, WeavingFinishing } from '../finishing/Finishing'
 
 /** What the tab for a status shows. */
 export const ProjectTabContent = ({ project, tab }: { project: Project; tab: ProjectStatus }) => {
@@ -33,14 +35,19 @@ export const ProjectTabContent = ({ project, tab }: { project: Project; tab: Pro
   )
 
   const isWeaving = project.type === ProjectType.weaving
+  const isDyeing = project.type === ProjectType.dyeing
   const finishingByType: Record<ProjectType, ReactNode> = {
     [ProjectType.weaving]: <WeavingFinishing project={project} />,
     [ProjectType.spinning]: <SpinningFinishing project={project} />,
-    [ProjectType.dyeing]: null,
+    [ProjectType.dyeing]: <DyeingFinishing project={project} />,
   }
   const contentByTab: Record<ProjectStatus, ReactNode> = {
     [ProjectStatus.planning]: !isWeaving ? (
-      notesIn(CardSection.planning)
+      <>
+        {notesIn(CardSection.planning)}
+        {isDyeing && <Dyes project={project} />}
+        {isDyeing && <PlannedSteps project={project} />}
+      </>
     ) : (
       <>
         <Section title="Brainstorming">
@@ -63,7 +70,12 @@ export const ProjectTabContent = ({ project, tab }: { project: Project; tab: Pro
         </Section>
       </>
     ),
-    [ProjectStatus.inProgress]: notesIn(CardSection.progress),
+    [ProjectStatus.inProgress]: (
+      <>
+        {notesIn(CardSection.progress)}
+        {isDyeing && <StepsToDo project={project} />}
+      </>
+    ),
     [ProjectStatus.completed]: (
       <>
         {finishingByType[project.type]}

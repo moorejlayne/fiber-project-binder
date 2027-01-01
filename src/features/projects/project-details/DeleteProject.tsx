@@ -12,7 +12,7 @@ export const DeleteProject = ({
   <section aria-label="Delete this project" className={styles.box}>
     <div>
       <h2>Delete this project</h2>
-      <p>Its notes, images, WIFs and yarns are deleted too.</p>
+      <p>Everything in it is deleted too.</p>
     </div>
     <Button
       variant="warning"

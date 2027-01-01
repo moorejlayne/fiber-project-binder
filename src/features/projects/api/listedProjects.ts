@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
 import { useUnsavedChanges } from '../../../services/autosave/useAutosave'
+import { defaultDyeingDetails, type DyeingChanges, dyeingSaveKey } from './dyeing/dyeingSaving'
 import type { ListedProject } from './projectQueries'
 import {
   defaultWeavingDetails,
@@ -26,6 +27,9 @@ export const useEditedProjects = (projects: ListedProject[]) => {
   const spinningChanges = useUnsavedChanges<SpinningChanges>(
     projects.map((project) => spinningSaveKey(project.id)),
   )
+  const dyeingChanges = useUnsavedChanges<DyeingChanges>(
+    projects.map((project) => dyeingSaveKey(project.id)),
+  )
   return useMemo(
     () =>
       projects
@@ -42,9 +46,14 @@ export const useEditedProjects = (projects: ListedProject[]) => {
             ...project.spinning_details,
             ...spinningChanges[index],
           },
+          dyeing_details: {
+            ...defaultDyeingDetails,
+            ...project.dyeing_details,
+            ...dyeingChanges[index],
+          },
         }))
         .sort(compareSortKeys),
-    [projects, sharedChanges, weavingChanges, spinningChanges],
+    [projects, sharedChanges, weavingChanges, spinningChanges, dyeingChanges],
   )
 }
 

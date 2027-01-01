@@ -65,6 +65,156 @@ export type Database = {
           },
         ]
       }
+      dyeing_details: {
+        Row: {
+          dry_weight_g: number | null
+          dye_type: Database['public']['Enums']['dye_type'] | null
+          fiber_class: Database['public']['Enums']['fiber_class'] | null
+          material_format: Database['public']['Enums']['material_format'] | null
+          method: string
+          owner_id: string
+          project_id: string
+          updated_at: string
+          wet_finishing: string
+        }
+        ComputedFields: never
+        Insert: {
+          dry_weight_g?: number | null
+          dye_type?: Database['public']['Enums']['dye_type'] | null
+          fiber_class?: Database['public']['Enums']['fiber_class'] | null
+          material_format?: Database['public']['Enums']['material_format'] | null
+          method?: string
+          owner_id?: string
+          project_id: string
+          updated_at?: string
+          wet_finishing?: string
+        }
+        Update: {
+          dry_weight_g?: number | null
+          dye_type?: Database['public']['Enums']['dye_type'] | null
+          fiber_class?: Database['public']['Enums']['fiber_class'] | null
+          material_format?: Database['public']['Enums']['material_format'] | null
+          method?: string
+          owner_id?: string
+          project_id?: string
+          updated_at?: string
+          wet_finishing?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'dyeing_details_project_id_fkey'
+            columns: ['project_id']
+            isOneToOne: true
+            referencedRelation: 'projects'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      dyeing_steps: {
+        Row: {
+          description: string
+          duration: string
+          id: string
+          is_done: boolean
+          name: string
+          outcome: string
+          owner_id: string
+          project_id: string
+          sort_key: string
+          temperature: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          description?: string
+          duration?: string
+          id?: string
+          is_done?: boolean
+          name?: string
+          outcome?: string
+          owner_id?: string
+          project_id: string
+          sort_key: string
+          temperature?: string
+          updated_at?: string
+        }
+        Update: {
+          description?: string
+          duration?: string
+          id?: string
+          is_done?: boolean
+          name?: string
+          outcome?: string
+          owner_id?: string
+          project_id?: string
+          sort_key?: string
+          temperature?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'dyeing_steps_project_id_fkey'
+            columns: ['project_id']
+            isOneToOne: false
+            referencedRelation: 'projects'
+            referencedColumns: ['id']
+          },
+        ]
+      }
+      dyes: {
+        Row: {
+          amount_g: number | null
+          brand: string
+          form: Database['public']['Enums']['dye_form']
+          hex: string | null
+          id: string
+          liquid_ml: number | null
+          mixed_with: string
+          name: string
+          owner_id: string
+          project_id: string
+          sort_key: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount_g?: number | null
+          brand?: string
+          form?: Database['public']['Enums']['dye_form']
+          hex?: string | null
+          id?: string
+          liquid_ml?: number | null
+          mixed_with?: string
+          name?: string
+          owner_id?: string
+          project_id: string
+          sort_key: string
+          updated_at?: string
+        }
+        Update: {
+          amount_g?: number | null
+          brand?: string
+          form?: Database['public']['Enums']['dye_form']
+          hex?: string | null
+          id?: string
+          liquid_ml?: number | null
+          mixed_with?: string
+          name?: string
+          owner_id?: string
+          project_id?: string
+          sort_key?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'dyes_project_id_fkey'
+            columns: ['project_id']
+            isOneToOne: false
+            referencedRelation: 'projects'
+            referencedColumns: ['id']
+          },
+        ]
+      }
       final_design_yarns: {
         Row: {
           ends: number | null
@@ -805,7 +955,11 @@ export type Database = {
         | 'planning'
         | 'progress'
         | 'completed'
+      dye_form: 'dry' | 'mixed'
+      dye_type: 'natural' | 'acid' | 'reactive' | 'other'
       fiber: 'cotton' | 'tencelBamboo' | 'wool' | 'silk' | 'linen' | 'mixed' | 'other'
+      fiber_class: 'cellulose' | 'animal' | 'blend' | 'other'
+      material_format: 'fiber' | 'yarn' | 'fabric'
       project_status: 'planning' | 'inProgress' | 'completed'
       project_type: 'weaving' | 'spinning' | 'dyeing'
       weaving_kind: 'multiShaft' | 'inkle' | 'tablet' | 'tapestry'
@@ -934,7 +1088,11 @@ export const Constants = {
         'progress',
         'completed',
       ],
+      dye_form: ['dry', 'mixed'],
+      dye_type: ['natural', 'acid', 'reactive', 'other'],
       fiber: ['cotton', 'tencelBamboo', 'wool', 'silk', 'linen', 'mixed', 'other'],
+      fiber_class: ['cellulose', 'animal', 'blend', 'other'],
+      material_format: ['fiber', 'yarn', 'fabric'],
       project_status: ['planning', 'inProgress', 'completed'],
       project_type: ['weaving', 'spinning', 'dyeing'],
       weaving_kind: ['multiShaft', 'inkle', 'tablet', 'tapestry'],

@@ -4,6 +4,7 @@ import { NumberField, TextField } from '../../../../components/field/Field'
 import { FieldTable } from '../../../../components/field/FieldTable'
 import { Section } from '../../../../components/section/Section'
 import type { Project } from '../../api/projectQueries'
+import { useDyeingDetails } from '../../api/dyeing/dyeingSaving'
 import { useWeavingDetails } from '../../api/projectSaving'
 import { useSpinningDetails } from '../../api/spinning/spinningSaving'
 import styles from './Finishing.module.css'
@@ -15,24 +16,28 @@ const measurements = [
 
 /** How a project was finished, with anything else about that after it. */
 const Finishing = ({
+  title = 'Wet finishing process',
+  placeholder = 'Describe the washing, pressing and drying…',
   process,
   onChange,
   children,
 }: {
+  title?: string
+  placeholder?: string
   process: string
   onChange: (process: string) => void
   children?: ReactNode
 }) => (
   <Section title="Finishing">
-    <Section title="Wet finishing process" level={3}>
+    <Section title={title} level={3}>
       <div className={styles.process}>
         <Card element="div">
           <TextField
-            label="Wet finishing process"
+            label={title}
             isLabelHidden
             multiline="scrolls"
             scrollingLineCount={3}
-            placeholder="Describe the washing, pressing and drying…"
+            placeholder={placeholder}
             value={process}
             onChange={onChange}
           />
@@ -47,6 +52,18 @@ export const SpinningFinishing = ({ project }: { project: Project }) => {
   const { details, change } = useSpinningDetails(project)
   return (
     <Finishing
+      process={details.wet_finishing}
+      onChange={(process) => change({ wet_finishing: process })}
+    />
+  )
+}
+
+export const DyeingFinishing = ({ project }: { project: Project }) => {
+  const { details, change } = useDyeingDetails(project)
+  return (
+    <Finishing
+      title="Rinsing and fixing"
+      placeholder="Describe the rinsing, any heat to fix the dye, and the drying…"
       process={details.wet_finishing}
       onChange={(process) => change({ wet_finishing: process })}
     />

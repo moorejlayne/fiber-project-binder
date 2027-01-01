@@ -1,4 +1,4 @@
--- Starting data for the local database only: a test login and three made-up projects.
+-- Starting data for the local database only: a test login and four made-up projects.
 -- Runs when the local database is first created and after every `npm run db:reset`.
 --
 -- The password is public, so this must never reach the hosted project. `npm run hosted:migrate` leaves
@@ -32,7 +32,10 @@ values
     'A made-up project without shafts.', '2026-12-01', 'cotton', 'a1'),
   ('00000000-0000-0000-0000-000000000013', '00000000-0000-0000-0000-000000000001', 'spinning', 'inProgress',
     'Sample hat yarn', 'Soft three-ply for a winter hat',
-    'A made-up spinning project.', '2026-12-20', 'mixed', 'a2');
+    'A made-up spinning project.', '2026-12-20', 'mixed', 'a2'),
+  ('00000000-0000-0000-0000-000000000014', '00000000-0000-0000-0000-000000000001', 'dyeing', 'inProgress',
+    'Sample blue skeins', 'Evenly dyed yarn for a sweater',
+    'A made-up dyeing project.', '2026-12-28', 'wool', 'a3');
 
 insert into public.weaving_details (project_id, owner_id, kind, shafts, tablet_count, holes_per_tablet, structure,
   wet_finishing, pre_length_in, pre_width_in, post_length_in, post_width_in,
@@ -56,6 +59,27 @@ insert into public.spinning_fibers (owner_id, project_id, name, weight_oz, sort_
 values
   ('00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000013', 'Corriedale', 4, 'a0'),
   ('00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000013', 'Silk', 0.5, 'a1');
+
+insert into public.dyeing_details (project_id, owner_id, dye_type, method, fiber_class, material_format, dry_weight_g,
+  wet_finishing)
+values
+  ('00000000-0000-0000-0000-000000000014', '00000000-0000-0000-0000-000000000001', 'acid', 'Immersion', 'animal',
+    'yarn', 226, 'Rinse in lukewarm water until it stays clear. Hang to dry.');
+
+insert into public.dyes (owner_id, project_id, name, brand, hex, amount_g, form, liquid_ml, mixed_with, sort_key)
+values
+  ('00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000014', 'Sapphire', 'Made Up Dyes',
+    '#2D5597', 4.5, 'mixed', 450, 'Water', 'a0');
+
+insert into public.dyeing_steps (owner_id, project_id, name, description, temperature, duration, is_done, outcome,
+  sort_key)
+values
+  ('00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000014', 'Prepare',
+    'Soak in water with a little detergent.', 'Warm', '30 min', true, '', 'a0'),
+  ('00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000014', 'Dye',
+    'Add the dye and citric acid. Heat slowly and stir often.', '185 °F', '30 min', true, 'Held for 40 min.', 'a1'),
+  ('00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000014', 'Cool',
+    'Leave in the pot until cool.', '', 'Overnight', false, '', 'a2');
 
 insert into public.cards (owner_id, project_id, section, kind, body, sort_key)
 values

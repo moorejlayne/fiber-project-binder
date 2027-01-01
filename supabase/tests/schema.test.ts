@@ -851,3 +851,47 @@ test('spinning details and fibers refuse negative numbers, and go with their pro
   for (const tableName of ['spinning_details', 'spinning_fibers'])
     assert.equal((await firstRow(`select count(*)::int as count from ${tableName}`)).count, 0)
 })
+
+test('dyes and dyeing steps refuse impossible values, and go with their project', async () => {
+  const projectId = await createProject()
+  for (const [column, value] of [
+    ['amount_g', -1],
+    ['liquid_ml', -1],
+    ['hex', 'blue'],
+  ])
+    await rejects(
+      () =>
+        database.query(`insert into dyes(project_id,sort_key,${column}) values($1,'a0',$2)`, [
+          projectId,
+          value,
+        ]),
+      /check/,
+    )
+  await rejects(
+    () =>
+      database.query('insert into dyeing_details(project_id,dry_weight_g) values($1,-1)', [
+        projectId,
+      ]),
+    /check/,
+  )
+  await database.query('insert into dyeing_details(project_id) values($1)', [projectId])
+  const dye = await firstRow(
+    `insert into dyes(project_id,sort_key) values($1,'a0') returning form, hex`,
+    [projectId],
+  )
+  assert.deepEqual(dye, { form: 'dry', hex: null })
+  const step = await firstRow(
+    `insert into dyeing_steps(project_id,sort_key) values($1,'a0') returning is_done, outcome`,
+    [projectId],
+  )
+  assert.deepEqual(step, { is_done: false, outcome: '' })
+
+  const tableNames = ['dyeing_details', 'dyes', 'dyeing_steps']
+  await as(OTHER_ACCOUNT)
+  for (const tableName of tableNames)
+    assert.equal((await firstRow(`select count(*)::int as count from ${tableName}`)).count, 0)
+  await as(OWNER)
+  await database.query('delete from projects where id=$1', [projectId])
+  for (const tableName of tableNames)
+    assert.equal((await firstRow(`select count(*)::int as count from ${tableName}`)).count, 0)
+})
