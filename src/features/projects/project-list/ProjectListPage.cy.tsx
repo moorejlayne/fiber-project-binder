@@ -255,6 +255,21 @@ describe('Project cards', () => {
     cy.contains('h1', 'My projects').should('be.visible')
   })
 
+  it('delete the project after asking, and stay on the list', () => {
+    showProjects({ ...scarf }, { ...band })
+    card('Twill scarf').find('button[aria-label="Delete project"]').click()
+    cy.contains('dialog', 'Delete “Twill scarf”?').should('contain', 'cannot be undone')
+    cy.contains('dialog button', 'Cancel').click()
+    card('Twill scarf').find('button[aria-label="Delete project"]').click()
+    cy.intercept('DELETE', projectRequests, { statusCode: 204 }).as('delete')
+    cy.intercept('GET', projectRequests, { body: [{ ...band }] })
+    cy.contains('dialog button', 'Delete project').click()
+    cy.wait('@delete').its('request.query.id').should('equal', 'eq.scarf-id')
+    cy.contains('Twill scarf').should('not.exist')
+    cy.get('dialog').should('not.exist')
+    card('Tablet band').should('be.visible')
+  })
+
   it('keep a change that could not be saved, and offer to retry', () => {
     showProjects({ ...scarf })
     cy.intercept('PATCH', projectRequests, {

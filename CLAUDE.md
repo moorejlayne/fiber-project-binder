@@ -28,6 +28,8 @@ There is no server code of our own.
 - **Database changes are migrations** in `supabase/migrations/`, with tests in `supabase/tests/`. Never
   edit a migration that has reached the hosted project; add a new one. A new table needs
   `owner_id`, row level security, the `owner_only` policy and an explicit grant to `authenticated`.
+- **Old backups must stay restorable.** A new table goes in the `backup_tables` function, and a new column needs a
+  default or must allow null. For any other change to the tables, follow "Backup and restore" in the README.
 - **`supabase/` defines both the local and the hosted database.** Never change the hosted tables or
   settings by hand; the README has the steps to apply them.
 - **The app has its own subdomain,** `fiber.moorejlayne.com`, so other sites on the main domain cannot
@@ -49,6 +51,8 @@ There is no server code of our own.
   that line and say why.
 - When adding new files, nest them inside a hierarchical file structure instead of keeping everything
   at the root level. Only files that a tool looks for at the root belong there.
+- Two files in a folder never have names that differ only in capitals or extension, such as `Backup.tsx` and
+  `backup.ts`. An import on a Mac can find the wrong one, and CI does not notice.
 - Values with a fixed set of choices are Postgres enums of camelCase codes, such as `inProgress` or `tencelBamboo`, in
   the database and in code. The interface maps them to display text. Column names stay snake_case,
   because Postgres lowercases unquoted names.

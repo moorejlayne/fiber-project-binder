@@ -7,7 +7,14 @@ import { SaveStatus } from '../messages/SaveStatus'
 import styles from './AppLayout.module.css'
 
 /** The bar at the top of every page, with the page itself and the version below. */
-export const AppLayout = ({ account }: { account: ReactNode }) => (
+export const AppLayout = ({
+  account,
+  footerLinks,
+}: {
+  account: ReactNode
+  /** Links to pages that are rarely needed. */
+  footerLinks?: ReactNode
+}) => (
   <div className={styles.layout}>
     <header className={styles.bar}>
       <Link to="/" className={styles.name}>
@@ -24,6 +31,7 @@ export const AppLayout = ({ account }: { account: ReactNode }) => (
     </main>
     <AppFooter version={import.meta.env.VITE_APP_VERSION}>
       <InstallButton />
+      {footerLinks}
     </AppFooter>
   </div>
 )

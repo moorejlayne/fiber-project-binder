@@ -51,7 +51,7 @@ const offeredSortLabels = (filteredKinds: WeavingKind[]) =>
       .map((sort) => [sort, sortLabels[sort]]),
   ) as Partial<Record<ProjectSort, string>>
 
-/** Filters the project list, and sorts each type of project in it. On phones, the filters start hidden. */
+/** Filters the project list, and sorts each type of project in it. The filters start hidden. */
 export const ProjectListControls = ({
   choices: { sort, setSort, filters, setFilters },
   hasSeveralTypes,
@@ -66,12 +66,10 @@ export const ProjectListControls = ({
 
   return (
     <div className={styles.controls}>
-      <div className={styles.toggle}>
-        <Button aria-expanded={isOpen} aria-controls={filtersId} onClick={() => setIsOpen(!isOpen)}>
-          Filters{filterCount > 0 && ` (${filterCount})`}{' '}
-          <span aria-hidden="true">{isOpen ? '▴' : '▾'}</span>
-        </Button>
-      </div>
+      <Button aria-expanded={isOpen} aria-controls={filtersId} onClick={() => setIsOpen(!isOpen)}>
+        Filters{filterCount > 0 && ` (${filterCount})`}{' '}
+        <span aria-hidden="true">{isOpen ? '▴' : '▾'}</span>
+      </Button>
       <div
         id={filtersId}
         className={isOpen ? styles.filters : `${styles.filters} ${styles.closed}`}

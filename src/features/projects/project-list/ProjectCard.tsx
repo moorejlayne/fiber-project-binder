@@ -3,9 +3,12 @@ import { Button } from '../../../components/button/Button'
 import { SortableCard } from '../../../components/card/SortableCards'
 import { PdfIcon } from '../../../components/icon/PdfIcon'
 import { StarIcon } from '../../../components/icon/StarIcon'
+import { TrashIcon } from '../../../components/icon/TrashIcon'
 import { ProjectType } from '../../../enums/projectType'
 import { WeavingKind } from '../../../enums/weavingKind'
 import type { EditedListedProject } from '../api/listedProjects'
+import { confirmProjectDeletion } from '../api/projectDeletion'
+import { useDeleteProject } from '../api/projectMutations'
 import { useProjectAutosave } from '../api/projectSaving'
 import { Photo } from '../photos/Photo'
 import { DraftPreview } from '../wifs/DraftPreview'
@@ -33,6 +36,8 @@ export const ProjectCard = ({
 }) => {
   const { change } = useProjectAutosave(project.id)
   const navigate = useNavigate()
+  const deleteProject = useDeleteProject(project.id)
+  const title = titleOrPlaceholder(project.title)
   const coverPath = project.cover_photo?.thumbnail_path
 
   return (
@@ -61,6 +66,14 @@ export const ProjectCard = ({
           <Button icon={<PdfIcon />} onClick={() => void navigate(`/projects/${project.id}/pdf`)}>
             Export PDF
           </Button>
+          <Button
+            variant="warning"
+            icon={<TrashIcon />}
+            busyLabel="Deleting…"
+            confirmation={confirmProjectDeletion(title, () => deleteProject.mutateAsync())}
+          >
+            Delete project
+          </Button>
         </>
       }
     >
@@ -69,7 +82,7 @@ export const ProjectCard = ({
           <ProjectStatusField status={project.status} onChange={(status) => change({ status })} />
         </div>
         <h3 className={styles.title}>
-          <Link to={`/projects/${project.id}`}>{titleOrPlaceholder(project.title)}</Link>
+          <Link to={`/projects/${project.id}`}>{title}</Link>
         </h3>
         {project.summary && <p className={styles.summary}>{project.summary}</p>}
         <div className={styles.metadata}>
