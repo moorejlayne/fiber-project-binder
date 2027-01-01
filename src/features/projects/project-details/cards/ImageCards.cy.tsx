@@ -183,7 +183,7 @@ describe('Image cards', () => {
     cy.wait('@add').its('request.body.sort_key').should('equal', 'a2')
     images().find('img').should('have.length', 3)
     images()
-      .contains('[role=alert]', 'Could not add pattern.pdf.')
+      .contains('[role=alert]', 'Could not add pattern.pdf. Check your connection')
       .should('be.visible')
       .then(() => {
         const oneImage = ['list', 'upload', 'upload', 'add']

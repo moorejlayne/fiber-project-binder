@@ -933,6 +933,7 @@ export type Database = {
         Args: { added: Json; removed: string[]; updated: Json }
         Returns: undefined
       }
+      is_demo: { Args: { account_id: string }; Returns: boolean }
       save_library_yarn: {
         Args: {
           fields: Json

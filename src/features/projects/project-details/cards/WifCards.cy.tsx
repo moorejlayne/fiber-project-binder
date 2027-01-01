@@ -59,11 +59,11 @@ const plain = makeWifCard('plain', 'a1', CardSection.finalWifs, { shafts: 1, tre
 const section = (title: string) =>
   cy.get('[role=tabpanel]').contains('h2, h3', title).closest('section')
 
-const showProject = (cards: object[], project: object = scarf) => {
+const showProject = (cards: object[], project: object = scarf, options = {}) => {
   cy.viewport(1100, 900)
   cy.intercept('GET', projectRequests, { body: [project] })
   cy.intercept('GET', cardRequests, { body: cards })
-  mountApp('/projects/scarf-id')
+  mountApp('/projects/scarf-id', options)
 }
 
 const wifFile = (text: string, fileName: string) => ({
@@ -155,6 +155,23 @@ describe('WIF cards', () => {
       .find('input[type=file]')
       .selectFile(wifFile(makeWif(makeSection('THREADING', [1])), 'threading.wif'), { force: true })
     cy.wait('@add').its('request.body').should('not.have.any.keys', 'shed', 'drive')
+  })
+
+  it('explain the limit of the demo when one cannot be added', () => {
+    cy.intercept('POST', addWifCardRequests, {
+      statusCode: 400,
+      body: { code: 'P0001', message: 'The demo has room for one WIF file.' },
+    })
+    showProject([twill], scarf, { isDemo: true })
+    section('WIF')
+      .find('input[type=file]')
+      .selectFile(wifFile(twillWif, 'second.wif'), { force: true })
+    section('WIF')
+      .contains(
+        '[role=alert]',
+        'Could not add second.wif. The demo has room for one WIF and two images',
+      )
+      .should('be.visible')
   })
 
   it('share Brainstorming with images, and go by the name of a dropped file', () => {

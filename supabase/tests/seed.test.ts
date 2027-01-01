@@ -45,6 +45,17 @@ test('creates a login that owns every sample row', async () => {
   }
 })
 
+test('creates a demo login without any projects', async () => {
+  await database.query(seed)
+  const { rows } = await database.query(
+    `select encrypted_password = extensions.crypt('local-demo', encrypted_password) as password_matches,
+       public.is_demo(id::text) as is_demo,
+       (select count(*)::int from public.projects where owner_id = accounts.id) as projects
+     from auth.users as accounts where email = 'demo@example.com'`,
+  )
+  assert.deepEqual(rows, [{ password_matches: true, is_demo: true, projects: 0 }])
+})
+
 test('refuses a database that already has an account', async () => {
   await database.query('insert into auth.users (id) values (gen_random_uuid())')
   await assert.rejects(() => database.query(seed), /already has an account/)

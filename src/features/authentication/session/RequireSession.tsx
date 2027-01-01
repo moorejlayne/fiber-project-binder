@@ -3,6 +3,7 @@ import { AppLoading } from '../../../components/layout/app-layout/AppLoading'
 import { ForgotPasswordForm } from '../forms/ForgotPasswordForm'
 import { NewPasswordForm } from '../forms/NewPasswordForm'
 import { SignInForm } from '../forms/SignInForm'
+import { SessionContext } from './useIsDemo'
 import { type AuthenticationClient, useSession } from './useSession'
 
 /**
@@ -19,7 +20,8 @@ export const RequireSession = ({
   const { session, isResettingPassword } = useSession(client)
   if (session === undefined) return <AppLoading />
   if (!session) return <SignedOutForms client={client} />
-  return isResettingPassword ? <NewPasswordForm client={client} /> : children
+  if (isResettingPassword) return <NewPasswordForm client={client} />
+  return <SessionContext value={session}>{children}</SessionContext>
 }
 
 const SignedOutForms = ({ client }: { client: AuthenticationClient }) => {

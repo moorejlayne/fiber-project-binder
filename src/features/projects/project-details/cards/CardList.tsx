@@ -7,6 +7,7 @@ import { SortableCardGrid } from '../../../../components/card/SortableCards'
 import { StatusMessage } from '../../../../components/layout/messages/StatusMessage'
 import { CardKind } from '../../../../enums/cardKind'
 import type { CardSection } from '../../../../enums/cardSection'
+import { useIsDemo } from '../../../authentication/session/useIsDemo'
 import { useAddNote, useMoveCard, useSortedCards } from '../../api/cardMutations'
 import type { Card as CardData } from '../../api/cardQueries'
 import { useIsPhone } from '../../../../services/device/useIsPhone'
@@ -47,6 +48,7 @@ export const CardList = ({
   cards: CardData[]
 }) => {
   const isPhone = useIsPhone()
+  const isDemo = useIsDemo()
   const [addedCardId, setAddedCardId] = useState<string>()
   const [hasEmptyDrop, setHasEmptyDrop] = useState(false)
   const addNote = useAddNote(projectId, section, setAddedCardId)
@@ -125,8 +127,11 @@ export const CardList = ({
       )}
       {addFiles.failedNames.length > 0 && (
         <StatusMessage isError>
-          Could not add {addFiles.failedNames.join(', ')}. Check your connection and that each file
-          is {textsOfFileKinds.map(({ description }) => description).join(' or ')}, then try again.
+          Could not add {addFiles.failedNames.join(', ')}.{' '}
+          {isDemo &&
+            'The demo has room for one WIF and two images at a time, so you may have to delete one first. '}
+          Check your connection and that each file is{' '}
+          {textsOfFileKinds.map(({ description }) => description).join(' or ')}, then try again.
         </StatusMessage>
       )}
     </>

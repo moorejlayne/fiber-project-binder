@@ -1,6 +1,8 @@
 import { MemoryRouter } from 'react-router'
 import { AppRoutes } from '../../src/app/AppRoutes'
 import { DataProvider } from '../../src/app/DataProvider'
+import { SessionContext } from '../../src/features/authentication/session/useIsDemo'
+import { demoSession } from './signedInAccount'
 
 /** Requests for projects. Tests answer them, so they need no database. */
 export const projectRequests = 'http://127.0.0.1:54321/rest/v1/projects*'
@@ -34,15 +36,17 @@ export const addToLibraryRequests =
 /** Uploads, deletions and links of photo files. */
 export const storageRequests = 'http://127.0.0.1:54321/storage/v1/object/**'
 
-/** Shows the signed-in app at an address. */
-export const mountApp = (address: string) => {
+/** Shows the signed-in app at an address, as the demo login if asked. */
+export const mountApp = (address: string, { isDemo = false } = {}) => {
   // Asked for as the app opens.
   cy.intercept({ method: 'GET', url: unusedFileRequests, times: 1 }, { body: [] })
   return cy.mount(
-    <DataProvider>
-      <MemoryRouter initialEntries={[address]}>
-        <AppRoutes />
-      </MemoryRouter>
-    </DataProvider>,
+    <SessionContext value={isDemo ? demoSession : null}>
+      <DataProvider>
+        <MemoryRouter initialEntries={[address]}>
+          <AppRoutes />
+        </MemoryRouter>
+      </DataProvider>
+    </SessionContext>,
   )
 }
