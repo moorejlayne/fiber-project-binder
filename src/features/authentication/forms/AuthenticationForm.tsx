@@ -1,5 +1,6 @@
-import { type ReactNode, useState } from 'react'
+import { type ReactNode, type Ref, useState } from 'react'
 import { Button } from '../../../components/button/Button'
+import { Form } from '../../../components/form/Form'
 import styles from './AuthenticationForm.module.css'
 
 /** The page around every login form: heading, fields, submit button and error message. */
@@ -35,13 +36,7 @@ export const AuthenticationForm = ({
 
   return (
     <AuthenticationPage heading={heading}>
-      <form
-        className={styles.form}
-        onSubmit={(event) => {
-          event.preventDefault()
-          void submit(new FormData(event.currentTarget))
-        }}
-      >
+      <Form className={styles.form} onSubmit={(form) => void submit(form)}>
         {children}
         <Button type="submit" variant="primary" isBusy={isSubmitting} busyLabel={submittingLabel}>
           {submitLabel}
@@ -52,7 +47,7 @@ export const AuthenticationForm = ({
           </p>
         )}
         {footer}
-      </form>
+      </Form>
     </AuthenticationPage>
   )
 }
@@ -80,6 +75,7 @@ export const AuthenticationField = ({
   name: string
   type: 'email' | 'password'
   autoComplete: 'username' | 'current-password' | 'new-password'
+  ref?: Ref<HTMLInputElement>
 }) => (
   <label className={styles.field}>
     {label}

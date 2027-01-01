@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { ColorField } from '../../../components/field/ColorField'
 import { SelectField, TextField } from '../../../components/field/Field'
+import { Form } from '../../../components/form/Form'
 import { fiberLabels } from '../../projects/projectLabels'
 import type { YarnFields } from './yarnFields'
 import styles from './YarnForm.module.css'
@@ -21,14 +22,7 @@ export const YarnForm = ({
   /** More fields. */
   children?: ReactNode
 }) => (
-  <form
-    id={id}
-    className={styles.form}
-    onSubmit={(event) => {
-      event.preventDefault()
-      onSubmit()
-    }}
-  >
+  <Form id={id} className={styles.form} onSubmit={() => onSubmit()}>
     <TextField
       label="Name"
       isRequired
@@ -59,5 +53,5 @@ export const YarnForm = ({
     />
     {children}
     <p className={styles.explanation}>* Required</p>
-  </form>
+  </Form>
 )

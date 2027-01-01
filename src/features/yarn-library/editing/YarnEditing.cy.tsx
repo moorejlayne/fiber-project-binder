@@ -41,10 +41,13 @@ describe('Custom yarns', () => {
     cy.get('dialog :user-invalid').should('not.exist')
     pressInDialog('Add yarn')
     cy.get('dialog :user-invalid').should('have.length', 2)
+    field('Name').should('have.focus')
     field('Fiber').select('Wool')
     // Spaces are not a name.
     field('Name').type('  ')
+    field('Brand').focus()
     pressInDialog('Add yarn')
+    field('Name').should('have.focus')
     cy.get('dialog :user-invalid').should('have.length', 1)
     cy.get('@add').should('not.have.been.called')
   })
