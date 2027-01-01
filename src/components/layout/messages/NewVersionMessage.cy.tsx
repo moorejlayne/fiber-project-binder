@@ -5,7 +5,7 @@ describe('NewVersionMessage', () => {
   it('looks for a new version on returning to the app, and offers it once it is there', () => {
     // It fails without a connection, which nobody has to know.
     const update = cy.stub().rejects(new Error('Made-up failure'))
-    checkOnReturn('/sw.js', { update })
+    checkOnReturn({ update })
     cy.document().trigger('visibilitychange')
     cy.wrap(update).should('have.been.called')
     cy.then(() => update.resetHistory())
