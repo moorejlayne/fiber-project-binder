@@ -5,10 +5,9 @@ export const CardSection = {
   finalNotes: 'finalNotes',
   finalMockups: 'finalMockups',
   finalWifs: 'finalWifs',
-  progressNotes: 'progressNotes',
-  progressImages: 'progressImages',
-  completedNotes: 'completedNotes',
-  completedImages: 'completedImages',
+  planning: 'planning',
+  progress: 'progress',
+  completed: 'completed',
 } as const satisfies DatabaseEnum<'card_section'>
 
 export type CardSection = keyof typeof CardSection

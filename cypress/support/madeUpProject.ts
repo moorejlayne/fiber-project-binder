@@ -3,6 +3,10 @@ import type { CardSection } from '../../src/enums/cardSection'
 import { ProjectStatus } from '../../src/enums/projectStatus'
 import { ProjectType } from '../../src/enums/projectType'
 import type { Card } from '../../src/features/projects/api/cardQueries'
+import type {
+  SpinningDetails,
+  SpinningFiber,
+} from '../../src/features/projects/api/spinning/spinningSaving'
 
 /** A weaving project as the database answers with it, for tests. */
 export const scarf = {
@@ -19,6 +23,8 @@ export const scarf = {
   fiber_details: '',
   favorite: false,
   weaving_details: null,
+  spinning_details: null as Partial<SpinningDetails> | null,
+  spinning_fibers: [] as SpinningFiber[],
   pdf_export_layouts: {} as object,
 }
 

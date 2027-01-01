@@ -1,4 +1,4 @@
-import { useId, useState } from 'react'
+import { type ReactNode, useId, useState } from 'react'
 import { Button, ButtonLink } from '../../../components/button/Button'
 import { DateField, NumberField, SelectField, TextField } from '../../../components/field/Field'
 import { StarIcon } from '../../../components/icon/StarIcon'
@@ -7,6 +7,7 @@ import { ProjectType } from '../../../enums/projectType'
 import { WeavingKind } from '../../../enums/weavingKind'
 import type { Project } from '../api/projectQueries'
 import { type ProjectChanges, useWeavingDetails } from '../api/projectSaving'
+import { useSpinningDetails } from '../api/spinning/spinningSaving'
 import { ProjectStatusField } from '../project-status/ProjectStatusField'
 import {
   fiberLabels,
@@ -15,6 +16,7 @@ import {
   weavingKindLabels,
 } from '../projectLabels'
 import styles from './ProjectHeader.module.css'
+import { SpinningFibers } from './spinning/SpinningFibers'
 
 /** The project's main details, shown above everything else and saved as they are edited. */
 export const ProjectHeader = ({
@@ -31,6 +33,15 @@ export const ProjectHeader = ({
   const title = titleOrPlaceholder(project.title)
   const [showsDetails, setShowsDetails] = useState(startsWithDetails)
   const detailsId = useId()
+  const fiberField = (
+    <SelectField
+      label="Fiber"
+      emptyLabel="Not set"
+      choiceLabels={fiberLabels}
+      value={project.fiber}
+      onChange={(fiber) => change({ fiber })}
+    />
+  )
 
   return (
     <>
@@ -88,32 +99,32 @@ export const ProjectHeader = ({
           value={project.description}
           onChange={(description) => change({ description })}
         />
-        {project.type === ProjectType.weaving ? (
-          <WeavingFields project={project} />
+        {project.type === ProjectType.spinning ? (
+          <SpinningFields project={project} fiberField={fiberField} />
         ) : (
-          <div className={styles.row}>
-            <ProjectTypeLabel type={project.type} />
-          </div>
+          <>
+            {project.type === ProjectType.weaving ? (
+              <WeavingFields project={project} />
+            ) : (
+              <div className={styles.row}>
+                <ProjectTypeLabel type={project.type} />
+              </div>
+            )}
+            <div className={styles.row}>
+              {fiberField}
+              <TextField
+                label="Size"
+                value={project.fiber_size}
+                onChange={(size) => change({ fiber_size: size })}
+              />
+              <TextField
+                label="Fiber Details"
+                value={project.fiber_details}
+                onChange={(details) => change({ fiber_details: details })}
+              />
+            </div>
+          </>
         )}
-        <div className={styles.row}>
-          <SelectField
-            label="Fiber"
-            emptyLabel="Not set"
-            choiceLabels={fiberLabels}
-            value={project.fiber}
-            onChange={(fiber) => change({ fiber })}
-          />
-          <TextField
-            label="Size"
-            value={project.fiber_size}
-            onChange={(size) => change({ fiber_size: size })}
-          />
-          <TextField
-            label="Fiber Details"
-            value={project.fiber_details}
-            onChange={(details) => change({ fiber_details: details })}
-          />
-        </div>
       </div>
     </>
   )
@@ -122,6 +133,55 @@ export const ProjectHeader = ({
 const ProjectTypeLabel = ({ type }: { type: ProjectType }) => (
   <span className={styles.type}>{projectTypeLabels[type]}</span>
 )
+
+/** The yarn to spin. Its fibers and their weights take the place of the fiber size and details. */
+const SpinningFields = ({ project, fiberField }: { project: Project; fiberField: ReactNode }) => {
+  const { details, change } = useSpinningDetails(project)
+
+  return (
+    <>
+      <div className={styles.typeRow}>
+        <ProjectTypeLabel type={project.type} />
+        <div className={styles.structure}>
+          <TextField
+            label="Type of spinning"
+            placeholder="Such as worsted or woolen"
+            value={details.spinning_type}
+            onChange={(spinningType) => change({ spinning_type: spinningType })}
+          />
+        </div>
+      </div>
+      <div className={styles.row}>
+        {fiberField}
+        <TextField label="Ply" value={details.ply} onChange={(ply) => change({ ply })} />
+        <TextField
+          label="Singles thickness"
+          placeholder="Such as 30 wpi"
+          value={details.singles_thickness}
+          onChange={(thickness) => change({ singles_thickness: thickness })}
+        />
+      </div>
+      <div className={styles.row}>
+        <TextField label="Color" value={details.color} onChange={(color) => change({ color })} />
+        <NumberField
+          label="Yards"
+          min={0}
+          max={999999}
+          step="any"
+          value={details.yardage_yd}
+          onChange={(yards) => change({ yardage_yd: yards })}
+        />
+        <TextField
+          label="Yarn thickness"
+          placeholder="Such as 14 wpi"
+          value={details.yarn_thickness}
+          onChange={(thickness) => change({ yarn_thickness: thickness })}
+        />
+      </div>
+      <SpinningFibers project={project} />
+    </>
+  )
+}
 
 /** Shows only the fields that fit the kind of weaving. The others keep their values. */
 const WeavingFields = ({ project }: { project: Project }) => {

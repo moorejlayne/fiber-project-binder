@@ -1,9 +1,11 @@
+import type { ReactNode } from 'react'
 import { Card } from '../../../../components/card/Card'
 import { NumberField, TextField } from '../../../../components/field/Field'
 import { FieldTable } from '../../../../components/field/FieldTable'
 import { Section } from '../../../../components/section/Section'
 import type { Project } from '../../api/projectQueries'
 import { useWeavingDetails } from '../../api/projectSaving'
+import { useSpinningDetails } from '../../api/spinning/spinningSaving'
 import styles from './Finishing.module.css'
 
 const measurements = [
@@ -11,8 +13,48 @@ const measurements = [
   { name: 'Width', beforeColumn: 'pre_width_in', afterColumn: 'post_width_in' },
 ] as const
 
-/** How a woven piece was finished, and its size before and after. */
-export const Finishing = ({ project }: { project: Project }) => {
+/** How a project was finished, with anything else about that after it. */
+const Finishing = ({
+  process,
+  onChange,
+  children,
+}: {
+  process: string
+  onChange: (process: string) => void
+  children?: ReactNode
+}) => (
+  <Section title="Finishing">
+    <Section title="Wet finishing process" level={3}>
+      <div className={styles.process}>
+        <Card element="div">
+          <TextField
+            label="Wet finishing process"
+            isLabelHidden
+            multiline="scrolls"
+            scrollingLineCount={3}
+            placeholder="Describe the washing, pressing and drying…"
+            value={process}
+            onChange={onChange}
+          />
+        </Card>
+      </div>
+    </Section>
+    {children}
+  </Section>
+)
+
+export const SpinningFinishing = ({ project }: { project: Project }) => {
+  const { details, change } = useSpinningDetails(project)
+  return (
+    <Finishing
+      process={details.wet_finishing}
+      onChange={(process) => change({ wet_finishing: process })}
+    />
+  )
+}
+
+/** With the size of the woven piece before and after. */
+export const WeavingFinishing = ({ project }: { project: Project }) => {
   const { details, change } = useWeavingDetails(project)
 
   const measurementField = (
@@ -31,22 +73,10 @@ export const Finishing = ({ project }: { project: Project }) => {
   )
 
   return (
-    <Section title="Finishing">
-      <Section title="Wet finishing process" level={3}>
-        <div className={styles.process}>
-          <Card element="div">
-            <TextField
-              label="Wet finishing process"
-              isLabelHidden
-              multiline="scrolls"
-              scrollingLineCount={3}
-              placeholder="Describe the washing, pressing and drying…"
-              value={details.wet_finishing}
-              onChange={(process) => change({ wet_finishing: process })}
-            />
-          </Card>
-        </div>
-      </Section>
+    <Finishing
+      process={details.wet_finishing}
+      onChange={(process) => change({ wet_finishing: process })}
+    >
       <Section title="Measurements" level={3}>
         <FieldTable
           columnTitles={['Pre-finish', 'Post-finish']}
@@ -59,6 +89,6 @@ export const Finishing = ({ project }: { project: Project }) => {
           }))}
         />
       </Section>
-    </Section>
+    </Finishing>
   )
 }

@@ -26,9 +26,9 @@ const cards = [
   makeWifCard('first-draft', CardSection.brainstorming, 0),
   makeNoteCard('blank', CardSection.finalNotes, ''),
   makeWifCard('final-draft', CardSection.finalWifs),
-  { ...makeImageCard('loom', CardSection.progressImages), body: 'On the loom' },
-  makeNoteCard('long', CardSection.progressNotes, `A long thought.\n${'It goes on. '.repeat(50)}`),
-  makeNoteCard('warping', CardSection.progressNotes, 'Warped the loom'),
+  { ...makeImageCard('loom', CardSection.progress), body: 'On the loom' },
+  makeNoteCard('long', CardSection.progress, `A long thought.\n${'It goes on. '.repeat(50)}`),
+  makeNoteCard('warping', CardSection.progress, 'Warped the loom'),
 ]
 const indigo = makeProjectYarn(makeYarn('Indigo'), 'a0', {
   final_design: { sort_key: 'a0', yardage_role: YardageRole.warp, ends: 4, picks: null },
@@ -120,6 +120,17 @@ describe('Choosing what to print', () => {
     cy.contains('label', 'Project details')
     cy.contains('label', 'Calculations').should('not.exist')
     cy.contains('label', 'Finishing').should('not.exist')
+  })
+
+  it('has the planning and finishing of a spinning project', () => {
+    openPage({ type: ProjectType.spinning, pdf_export_layouts: {} })
+    cy.intercept('GET', cardRequests, {
+      body: [makeNoteCard('goal', CardSection.planning, 'Enough for a hat')],
+    })
+    cy.contains('label', 'Calculations').should('not.exist')
+    for (const label of ['Project details', 'Enough for a hat', 'Finishing'])
+      placed(label).should('exist')
+    page(1).contains('h3', 'Planning').should('be.visible')
   })
 
   it('adds the parts of a draft one by one, and starts a page for the Final Design', () => {

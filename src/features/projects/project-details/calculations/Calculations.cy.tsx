@@ -45,6 +45,7 @@ const showProject = (
         fiber_details: '',
         favorite: false,
         weaving_details: weavingDetails,
+        spinning_fibers: [],
       },
     ],
   })
@@ -220,7 +221,7 @@ describe('Calculations', () => {
 
   it('is only for weaving', () => {
     showProject(null, ProjectType.spinning)
-    cy.contains('h2', 'Final Design').should('exist')
+    cy.contains('button', 'Add note').should('exist')
     cy.contains('h2', 'Calculations').should('not.exist')
   })
 })

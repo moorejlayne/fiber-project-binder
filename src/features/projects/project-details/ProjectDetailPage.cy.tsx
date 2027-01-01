@@ -333,7 +333,7 @@ describe('Edit project', () => {
   })
 
   it('shows no weaving fields for another type of project', () => {
-    cy.intercept('GET', projectRequests, { body: [{ ...scarf, type: ProjectType.spinning }] })
+    cy.intercept('GET', projectRequests, { body: [{ ...scarf, type: ProjectType.dyeing }] })
     openWithDetails()
     field('Fiber').should('be.visible')
     cy.contains('label', 'Kind').should('not.exist')

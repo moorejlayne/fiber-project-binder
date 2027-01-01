@@ -19,15 +19,15 @@ export const addBlocks = (
   }, layout)
 
 /**
- * What a project prints until its layout is changed: its details, the Final Design and what was completed. The
- * preview of a WIF is left out, because its parts show the same and more.
+ * What a project prints until its layout is changed: its details, the Final Design, or Planning for a project
+ * without one, and what was completed. The preview of a WIF is left out, because its parts show the same and more.
  */
 export const getDefaultLayout = (items: ContentItem[], format: PageFormat): PdfLayout => {
   const blocks = getBlocks(
     items.filter((item) =>
       'block' in item
         ? item.block.id === 'metadata'
-        : item.id === 'finalDesign' || item.id === 'completed',
+        : ['planning', 'finalDesign', 'completed'].includes(item.id),
     ),
   ).filter(({ kind }) => kind !== BlockKind.wifPreview)
   return addBlocks(blankLayout, format, blocks, blocks)

@@ -5,6 +5,7 @@ import { type TextLine, TextStyle } from '../../../../services/pdf/textLayout'
 import type { Project } from '../../api/projectQueries'
 import type { WeavingDetails } from '../../api/projectSaving'
 import { compareSortKeys } from '../../api/sortKeys'
+import type { SpinningDetails, SpinningFiber } from '../../api/spinning/spinningSaving'
 import type { ProjectYarn } from '../../api/yarns/yarnQueries'
 import {
   describeMissing,
@@ -20,6 +21,7 @@ import {
   fillInPairs,
   inchesPerYard,
 } from '../../project-details/calculations/weavingCalculations'
+import { formatOunces } from '../../project-details/spinning/describeFibers'
 import {
   fiberLabels,
   formatCount,
@@ -35,7 +37,12 @@ import type { ContentBlock } from '../content/contentTree'
 import { BlockKind } from '../layout/pageFormats'
 
 /** A project with its edits, also those that are not saved yet. */
-export type PrintedProject = { project: Project; details: WeavingDetails }
+export type PrintedProject = {
+  project: Project
+  details: WeavingDetails
+  spinningDetails: SpinningDetails
+  fibers: SpinningFiber[]
+}
 
 const title = (text: string): TextLine => ({ text, style: TextStyle.title })
 /** Blank texts are left out, rather than printed as blank lines. */
@@ -49,7 +56,29 @@ const number = (label: string, value: string): TextLine => ({
   style: TextStyle.body,
 })
 
-const describeProject = ({ project, details }: PrintedProject): TextLine[] => {
+/** The yarn to spin, and the fibers in it. */
+const describeSpinning = ({ spinningDetails, fibers }: PrintedProject): TextLine[] => {
+  const { singles_thickness, yarn_thickness, yardage_yd, color } = spinningDetails
+  return [
+    ...text(
+      TextStyle.body,
+      singles_thickness && `Singles ${singles_thickness}`,
+      yarn_thickness && `Yarn ${yarn_thickness}`,
+      yardage_yd !== null && formatYards(yardage_yd),
+      color,
+    ),
+    ...text(
+      TextStyle.body,
+      ...fibers.map(({ name, weight_oz }) =>
+        [name, weight_oz !== null && formatOunces(weight_oz)].filter(Boolean).join(' '),
+      ),
+    ),
+  ]
+}
+
+const describeProject = (printed: PrintedProject): TextLine[] => {
+  const { project, details, spinningDetails } = printed
+  const isSpinning = project.type === ProjectType.spinning
   const isWeaving = project.type === ProjectType.weaving
   const loomCounts = {
     [WeavingKind.multiShaft]: [formatCount(details.shafts, 'shaft')],
@@ -69,6 +98,7 @@ const describeProject = ({ project, details }: PrintedProject): TextLine[] => {
       projectStatusLabels[project.status],
       projectTypeLabels[project.type],
       ...(isWeaving ? [weavingKindLabels[details.kind], ...loomCounts, details.structure] : []),
+      ...(isSpinning ? [spinningDetails.spinning_type, spinningDetails.ply] : []),
     ),
     ...text(
       TextStyle.label,
@@ -76,6 +106,7 @@ const describeProject = ({ project, details }: PrintedProject): TextLine[] => {
       project.fiber_size,
       project.fiber_details,
     ),
+    ...(isSpinning ? describeSpinning(printed) : []),
     ...text(TextStyle.body, project.description),
   ]
 }
@@ -110,7 +141,9 @@ const describeCalculations = ({ details }: PrintedProject): TextLine[] => {
   ]
 }
 
-const describeFinishing = ({ details }: PrintedProject): TextLine[] => {
+const describeFinishing = ({ project, details, spinningDetails }: PrintedProject): TextLine[] => {
+  if (project.type === ProjectType.spinning)
+    return [title('Finishing'), ...text(TextStyle.body, spinningDetails.wet_finishing)]
   const size = (label: string, before: number | null, after: number | null) =>
     before === null && after === null
       ? []
@@ -133,7 +166,7 @@ const describeFinishing = ({ details }: PrintedProject): TextLine[] => {
 const describeYarn = (
   yarn: ProjectYarn,
   isFinalDesign: boolean,
-  { project, details }: PrintedProject,
+  { details }: PrintedProject,
 ): TextLine[] => {
   const { brand, line, color_name, color_number, hex, fiber, size, final_design: entry } = yarn
   const describeThreads = (threads: number | null, unit: string, yards: string) =>
@@ -144,7 +177,7 @@ const describeYarn = (
     { ...title(color_name || 'Unnamed yarn'), swatch: hex },
     ...text(TextStyle.body, brand, line),
     ...text(TextStyle.label, color_number, size, fiber && fiberLabels[fiber]),
-    ...(isFinalDesign && entry && project.type === ProjectType.weaving
+    ...(isFinalDesign && entry
       ? [
           ...text(TextStyle.label, `Used for: ${yardageRoleLabels[entry.yardage_role]}`),
           ...(entry.yardage_role === YardageRole.weft

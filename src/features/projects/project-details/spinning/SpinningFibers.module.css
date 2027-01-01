@@ -1,0 +1,51 @@
+.fibers {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+/* Like the label of a field. */
+.label {
+  flex: none;
+  width: var(--field-label-width);
+  color: var(--color-ink-muted);
+  font-family: var(--font-metadata);
+  font-size: 12px;
+}
+
+.list {
+  flex: 1;
+  min-width: 0;
+  max-width: 420px;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 8px 14px;
+  margin-bottom: 4px;
+}
+
+/* The boxes reach 6px past their text on each side, which leaves room between them and before the unit. */
+.weight {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: 10px;
+}
+
+.footer {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  color: var(--color-ink-muted);
+  font-size: 13px;
+}
+
+/* A name needs the whole width there. */
+@media (max-width: 760px) {
+  .fibers {
+    display: block;
+  }
+}

@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { generateKeyBetween } from 'fractional-indexing'
-import { ProjectType } from '../../../enums/projectType'
+import type { ProjectType } from '../../../enums/projectType'
 import { useAutosaveStore } from '../../../services/autosave/useAutosave'
 import { supabase } from '../../../services/supabase/client'
 import { libraryQuery } from '../../yarn-library/api/libraryQueries'
@@ -17,21 +17,27 @@ const todayAsIsoDate = () => {
 }
 
 /**
- * Creates a blank weaving project. It takes the sort key of the first project, or null when there is
- * none, and puts the new project before it.
+ * Creates a blank project. firstSortKey is that of the first project, or null when there is none. The new
+ * project goes before it.
  *
- * There is no weaving_details row yet. A project without one has the default details, and the first
- * edit to them creates it, so this stays a single request that cannot half-finish.
+ * It has no row in weaving_details or spinning_details yet. A project without one has the default details,
+ * and the first edit to them creates it, so this stays a single request that cannot half-finish.
  */
 export const useCreateProject = () => {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: async (firstSortKey: string | null) => {
+    mutationFn: async ({
+      type,
+      firstSortKey,
+    }: {
+      type: ProjectType
+      firstSortKey: string | null
+    }) => {
       const { data } = await supabase
         .from('projects')
         .insert({
           id: crypto.randomUUID(),
-          type: ProjectType.weaving,
+          type,
           project_date: todayAsIsoDate(),
           sort_key: generateKeyBetween(null, firstSortKey),
         })

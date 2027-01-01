@@ -1,4 +1,4 @@
--- Starting data for the local database only: a test login and two made-up projects.
+-- Starting data for the local database only: a test login and three made-up projects.
 -- Runs when the local database is first created and after every `npm run db:reset`.
 --
 -- The password is public, so this must never reach the hosted project. `npm run hosted:migrate` leaves
@@ -29,7 +29,10 @@ values
     'A made-up finished project.', '2026-08-12', 'other', 'a0'),
   ('00000000-0000-0000-0000-000000000012', '00000000-0000-0000-0000-000000000001', 'weaving', 'planning',
     'Sample tablet band', 'Narrow patterned band',
-    'A made-up project without shafts.', '2026-12-01', 'cotton', 'a1');
+    'A made-up project without shafts.', '2026-12-01', 'cotton', 'a1'),
+  ('00000000-0000-0000-0000-000000000013', '00000000-0000-0000-0000-000000000001', 'spinning', 'inProgress',
+    'Sample hat yarn', 'Soft three-ply for a winter hat',
+    'A made-up spinning project.', '2026-12-20', 'mixed', 'a2');
 
 insert into public.weaving_details (project_id, owner_id, kind, shafts, tablet_count, holes_per_tablet, structure,
   wet_finishing, pre_length_in, pre_width_in, post_length_in, post_width_in,
@@ -43,11 +46,26 @@ values
     'Double-face tablet weave', '', null, null, null, null,
     96, null, null, null, 1, null, null, null, null, null, null, null);
 
+insert into public.spinning_details (project_id, owner_id, spinning_type, ply, singles_thickness, yarn_thickness,
+  yardage_yd, color, wet_finishing)
+values
+  ('00000000-0000-0000-0000-000000000013', '00000000-0000-0000-0000-000000000001', 'Short forward draw', '3-ply',
+    '30 wpi', '12 wpi', 210, 'Heather gray', 'Warm soak, then snapped and hung without weight.');
+
+insert into public.spinning_fibers (owner_id, project_id, name, weight_oz, sort_key)
+values
+  ('00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000013', 'Corriedale', 4, 'a0'),
+  ('00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000013', 'Silk', 0.5, 'a1');
+
 insert into public.cards (owner_id, project_id, section, kind, body, sort_key)
 values
-  ('00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000011', 'progressNotes', 'note',
+  ('00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000011', 'progress', 'note',
     'Fixed uneven tension on the left with an extra lease stick.', 'a0'),
-  ('00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000011', 'completedNotes', 'note',
+  ('00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000011', 'completed', 'note',
     'Hem came out slightly wavy. Weigh it down while drying next time.', 'a0'),
   ('00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000012', 'brainstorming', 'note',
-    'Try a darker border.', 'a0');
+    'Try a darker border.', 'a0'),
+  ('00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000013', 'planning', 'note',
+    'Blend the silk in on hand cards before spinning.', 'a0'),
+  ('00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000013', 'progress', 'note',
+    'Two bobbins of singles done.', 'a0');

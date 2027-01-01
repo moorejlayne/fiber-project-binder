@@ -74,6 +74,11 @@ export const ProjectCard = ({
           {project.type === ProjectType.weaving && (
             <WeavingKindLine details={project.weaving_details} />
           )}
+          {project.type === ProjectType.spinning && (
+            <DetailLine
+              parts={[project.spinning_details.spinning_type, project.spinning_details.ply]}
+            />
+          )}
           {project.fiber && <div>{fiberLabels[project.fiber]}</div>}
           {project.project_date && (
             <time dateTime={project.project_date}>{formatProjectDate(project.project_date)}</time>
@@ -92,5 +97,11 @@ const WeavingKindLine = ({ details }: { details: EditedListedProject['weaving_de
     [WeavingKind.inkle]: null,
     [WeavingKind.tapestry]: null,
   }[details.kind]
-  return <div>{[weavingKindLabels[details.kind], count].filter(Boolean).join(' · ')}</div>
+  return <DetailLine parts={[weavingKindLabels[details.kind], count]} />
+}
+
+/** Some details on one line, without the blank ones. */
+const DetailLine = ({ parts }: { parts: (string | null)[] }) => {
+  const text = parts.filter(Boolean).join(' · ')
+  return text && <div>{text}</div>
 }

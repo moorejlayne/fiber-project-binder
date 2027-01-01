@@ -13,7 +13,7 @@ import { CardList } from '../cards/CardList'
 import { FinalDesignYarns } from '../yarns/final-design/FinalDesignYarns'
 import { ColorPalettes } from '../palettes/ColorPalettes'
 import { YarnOptions } from '../yarns/YarnOptions'
-import { Finishing } from '../finishing/Finishing'
+import { SpinningFinishing, WeavingFinishing } from '../finishing/Finishing'
 
 /** What the tab for a status shows. */
 export const ProjectTabContent = ({ project, tab }: { project: Project; tab: ProjectStatus }) => {
@@ -28,15 +28,27 @@ export const ProjectTabContent = ({ project, tab }: { project: Project; tab: Pro
     <CardList key={section} projectId={project.id} section={section} kinds={kinds} cards={cards} />
   )
 
+  const notesIn = (section: CardSection) => (
+    <Section title="Notes">{cardsIn(section, CardKind.note, CardKind.image)}</Section>
+  )
+
+  const isWeaving = project.type === ProjectType.weaving
+  const finishingByType: Record<ProjectType, ReactNode> = {
+    [ProjectType.weaving]: <WeavingFinishing project={project} />,
+    [ProjectType.spinning]: <SpinningFinishing project={project} />,
+    [ProjectType.dyeing]: null,
+  }
   const contentByTab: Record<ProjectStatus, ReactNode> = {
-    [ProjectStatus.planning]: (
+    [ProjectStatus.planning]: !isWeaving ? (
+      notesIn(CardSection.planning)
+    ) : (
       <>
         <Section title="Brainstorming">
           {cardsIn(CardSection.brainstorming, CardKind.note, CardKind.image, CardKind.wif)}
           <ColorPalettes projectId={project.id} />
           <YarnOptions projectId={project.id} />
         </Section>
-        {project.type === ProjectType.weaving && <Calculations project={project} />}
+        <Calculations project={project} />
         <Section title="Final Design">
           <Section title="Notes" level={3}>
             {cardsIn(CardSection.finalNotes, CardKind.note)}
@@ -45,25 +57,17 @@ export const ProjectTabContent = ({ project, tab }: { project: Project; tab: Pro
           <Section title="Mockup" level={3}>
             {cardsIn(CardSection.finalMockups, CardKind.image)}
           </Section>
-          {project.type === ProjectType.weaving && (
-            <Section title="WIF" level={3}>
-              {cardsIn(CardSection.finalWifs, CardKind.wif)}
-            </Section>
-          )}
+          <Section title="WIF" level={3}>
+            {cardsIn(CardSection.finalWifs, CardKind.wif)}
+          </Section>
         </Section>
       </>
     ),
-    [ProjectStatus.inProgress]: (
-      <>
-        <Section title="Notes">{cardsIn(CardSection.progressNotes, CardKind.note)}</Section>
-        <Section title="Images">{cardsIn(CardSection.progressImages, CardKind.image)}</Section>
-      </>
-    ),
+    [ProjectStatus.inProgress]: notesIn(CardSection.progress),
     [ProjectStatus.completed]: (
       <>
-        {project.type === ProjectType.weaving && <Finishing project={project} />}
-        <Section title="Notes">{cardsIn(CardSection.completedNotes, CardKind.note)}</Section>
-        <Section title="Images">{cardsIn(CardSection.completedImages, CardKind.image)}</Section>
+        {finishingByType[project.type]}
+        {notesIn(CardSection.completed)}
       </>
     ),
   }

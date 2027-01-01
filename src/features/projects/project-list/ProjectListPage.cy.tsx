@@ -25,6 +25,11 @@ const scarf = {
   weaving_details: { kind: WeavingKind.multiShaft, shafts: 8, holes_per_tablet: null },
 }
 
+const createProject = (type: string) => {
+  cy.contains('button', 'New project').click()
+  cy.contains('dialog button', type).click()
+}
+
 describe('New project', () => {
   it('creates a weaving project dated today, before the others, and opens it', () => {
     // Late evening, when the date in UTC can already be tomorrow.
@@ -34,7 +39,7 @@ describe('New project', () => {
       request.reply({ statusCode: 201, body: { ...scarf, id: request.body.id, title: '' } })
     }).as('create')
     mountApp('/')
-    cy.contains('button', 'New project').click()
+    createProject('Weaving')
     cy.wait('@create')
       .its('request.body')
       .then((project) => {
@@ -53,7 +58,7 @@ describe('New project', () => {
     cy.intercept('GET', projectRequests, { body: [] })
     cy.intercept('POST', projectRequests, { statusCode: 201, body: scarf }).as('create')
     mountApp('/')
-    cy.contains('button', 'New project').click()
+    createProject('Weaving')
     cy.wait('@create').its('request.body.sort_key').should('be.a', 'string').and('not.be.empty')
     cy.get('h1 textarea').should('have.value', 'Twill scarf')
   })
@@ -66,10 +71,25 @@ describe('New project', () => {
       delay: 200,
     })
     mountApp('/')
-    cy.contains('button', 'New project').click()
+    createProject('Spinning')
     cy.contains('button', 'Creating…').should('be.disabled')
-    cy.contains('[role=alert]', 'could not be created').should('be.visible')
-    cy.contains('button', 'New project').should('be.enabled')
+    cy.contains('dialog [role=alert]', 'could not be created').should('be.visible')
+    cy.contains('dialog button', 'Spinning').should('be.enabled')
+    cy.contains('dialog button', 'Cancel').click()
+    cy.get('dialog').should('not.exist')
+    cy.contains('button', 'New project').click()
+    cy.get('dialog [role=alert]').should('not.exist')
+  })
+
+  it('creates a spinning project, with its own fields', () => {
+    cy.intercept('GET', projectRequests, { body: [] })
+    cy.intercept('POST', projectRequests, (request) => {
+      request.reply({ statusCode: 201, body: { ...scarf, ...request.body, spinning_fibers: [] } })
+    }).as('create')
+    mountApp('/')
+    createProject('Spinning')
+    cy.wait('@create').its('request.body.type').should('equal', ProjectType.spinning)
+    cy.contains('label', 'Singles thickness').should('be.visible')
   })
 })
 
@@ -197,7 +217,7 @@ describe('Project cards', () => {
   })
 
   it('open the page for a PDF with their button', () => {
-    showProjects({ ...scarf, pdf_export_layouts: {} })
+    showProjects({ ...scarf, pdf_export_layouts: {}, spinning_fibers: [] })
     card('Twill scarf').find('button[aria-label="Export PDF"]').click()
     cy.contains('h1', 'PDF of Twill scarf')
   })
