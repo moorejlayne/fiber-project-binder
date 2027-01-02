@@ -47,6 +47,14 @@ input {
   color: inherit;
 }
 
+/* Room above a field that is scrolled to, also for its outline. */
+label,
+input,
+select,
+textarea {
+  scroll-margin-block: 16px;
+}
+
 :focus-visible {
   outline: 2px solid var(--color-status-planning);
   outline-offset: 2px;

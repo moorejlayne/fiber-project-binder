@@ -110,6 +110,17 @@
   margin: 0;
 }
 
+/* While a phone's keyboard is open. fitAboveKeyboard sets these sizes. */
+.dialog[data-above-keyboard] {
+  inset-block: var(--visible-top) auto;
+  max-height: calc(var(--visible-height) - 16px);
+  margin-block: 8px 0;
+}
+
+.window[data-above-keyboard] {
+  height: calc(var(--visible-height) - 16px);
+}
+
 .dialog::backdrop {
   background: rgb(43 42 40 / 45%);
 }
