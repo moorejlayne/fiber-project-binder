@@ -1,5 +1,7 @@
 import { type ReactNode, useId, useLayoutEffect, useRef } from 'react'
 import styles from './Dialog.module.css'
+import { fitAboveKeyboard } from './fitAboveKeyboard'
+import { holdPageStill } from './holdPageStill'
 
 /** A box over the page that must be answered before going on. Open for as long as it is rendered. */
 export const Dialog = ({
@@ -28,9 +30,16 @@ export const Dialog = ({
 
   useLayoutEffect(() => {
     const dialog = dialogReference.current
-    dialog?.showModal()
-    // Closed before it is removed, or the browser would not return the focus to where it was.
-    return () => dialog?.close()
+    if (!dialog) return
+    dialog.showModal()
+    const stopFitting = fitAboveKeyboard(dialog)
+    const releasePage = holdPageStill(dialog)
+    return () => {
+      stopFitting()
+      releasePage()
+      // Closed before it is removed, or the browser would not return the focus to where it was.
+      dialog.close()
+    }
   }, [])
 
   const isWindow = layout === 'window' || layout === 'narrowWindow'

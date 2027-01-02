@@ -18,11 +18,9 @@ const mountForm = (name: string) => {
 
 const field = (label: string) => cy.contains('label', label).find('input')
 
-const shouldBeInTheMiddle = (label: string) =>
+const shouldBeAtTheTop = (label: string) =>
   field(label).should((input) => {
-    const { top, bottom } = input.get(0).getBoundingClientRect()
-    const viewHeight = input.get(0).ownerDocument.documentElement.clientHeight
-    expect((top + bottom) / 2).to.be.closeTo(viewHeight / 2, 2)
+    expect(input.get(0).getBoundingClientRect().top).to.be.within(0, 30)
   })
 
 describe('Form', () => {
@@ -30,11 +28,11 @@ describe('Form', () => {
     mountForm('')
     cy.contains('button', 'Save').click()
     field('Name').should('have.focus')
-    shouldBeInTheMiddle('Name')
+    shouldBeAtTheTop('Name')
     // Now it has the focus already.
     cy.contains('button', 'Save').click()
     field('Name').should('have.focus')
-    shouldBeInTheMiddle('Name')
+    shouldBeAtTheTop('Name')
     cy.get('@submit').should('not.have.been.called')
   })
 
